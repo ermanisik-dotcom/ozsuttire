@@ -265,19 +265,19 @@
 
 <script src="images.js"></script>
 <script>
-    const STORAGE_KEY = 'ozsut_menu_v3';
+    const STORAGE_KEY = 'ozsut_menu_v4';
     const PROFILE_KEY = 'ozsut_customer_profile_v1';
     const WHATSAPP_PHONE = '905374271737';
-    const FALLBACK_IMG = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="%23f0eef2"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="%236d2c5a" font-size="11" font-family="sans-serif">Özsüt</text></svg>';
-const FALLBACK_IMG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#f0eef2"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#6d2c5a" font-size="11" font-family="sans-serif">Ozsut</text></svg>'
-);
+    const FALLBACK_IMG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#f0eef2"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#6d2c5a" font-size="11" font-family="sans-serif">Ozsut</text></svg>'
+    );
 
-function handleImgError(img) {
-    if (!img || img.dataset.fallbackApplied) return;
-    img.dataset.fallbackApplied = '1';
-    img.src = FALLBACK_IMG;
-}
+    function handleImgError(img) {
+        if (!img || img.dataset.fallbackApplied) return;
+        img.dataset.fallbackApplied = '1';
+        img.src = FALLBACK_IMG;
+    }
+
     const DEFAULT_MENU = {
         categories: [
             { id: "ozsut_butun", name: "Bütün Pastalar" },
@@ -286,7 +286,7 @@ function handleImgError(img) {
             { id: "ozsut_mini", name: "Mini Miss Tin" },
             { id: "ozsut_dilim", name: "Dilim Pastalar" },
             { id: "ozsut_adet", name: "Adet Pastalar" },
-            { id: "ozsut_cheesecake", name: "Cheesecake'ler" }
+            { id: "ozsut_cheesecake", name: "Cheesecakeler" }
         ],
         products: {
             ozsut_butun: [
@@ -593,8 +593,7 @@ function handleImgError(img) {
                         <div class="p-price">${formatTL(item.p)}</div>
                     </div>
                     <div class="p-img-box">
-                    <img class="p-img" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.n)}" onload="this.classList.add('loaded')" onerror="handleImgError(this)">
-                        
+                        <img class="p-img" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.n)}" onload="this.classList.add('loaded')" onerror="handleImgError(this)">
                         <div class="add-btn">+</div>
                     </div>
                 `;

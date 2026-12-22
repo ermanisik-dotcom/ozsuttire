@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Venüs Bowling - QR Menü</title>
+    <title>Özsüt - QR Menü</title>
     <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root { --primary: #7b4d9b; --accent: #fa0050; --bg: #f8f9fa; --text: #1a1a1a; --gray: #707070; }
+        :root { --primary: #6d2c5a; --accent: #c81e53; --bg: #f8f9fa; --text: #1a1a1a; --gray: #707070; }
         * { box-sizing: border-box; font-family: 'Open Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
         body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 120px; }
 
@@ -14,14 +14,15 @@
             background: white; padding: 20px; text-align: center;
             box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-bottom: 1px solid #f0f0f0;
         }
-        .header-container img { max-width: 200px; height: auto; display: block; margin: 0 auto; cursor: pointer; }
+        .header-title { font-size: 24px; font-weight: 800; color: var(--primary); letter-spacing: 0.5px; cursor: pointer; display: inline-block; }
+        .header-sub { font-size: 12px; color: var(--gray); margin-top: 4px; font-weight: 600; }
         .status-badge {
             display: inline-block; margin-top: 10px; background: #e8f5e9; color: #2e7d32;
             padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; border: 1px solid #c8e6c9;
         }
         .location-pill {
-            display: inline-block; margin-top: 8px; margin-left: 6px; background: #f3e8ff; color: var(--primary);
-            padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; border: 1px solid #e0c8f7;
+            display: inline-block; margin-top: 8px; margin-left: 6px; background: #f8eaf3; color: var(--primary);
+            padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; border: 1px solid #e6c6dc;
         }
 
         .cat-nav { position: sticky; top: 0; background: white; display: flex; overflow-x: auto; padding: 12px 15px; gap: 15px; border-bottom: 1px solid #eee; z-index: 1000; scrollbar-width: none; }
@@ -56,7 +57,7 @@
         .p-img { width: 80px; height: 80px; border-radius: 10px; object-fit: cover; background: #eee; }
         .add-btn { position: absolute; bottom: -5px; right: -5px; background: white; color: var(--accent); border: 1px solid #ddd; width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
 
-        .cart-bar { position: fixed; bottom: 20px; left: 15px; right: 15px; background: var(--accent); color: white; padding: 16px 20px; border-radius: 15px; display: none; justify-content: space-between; align-items: center; box-shadow: 0 10px 25px rgba(250,0,80,0.3); z-index: 1500; cursor: pointer; }
+        .cart-bar { position: fixed; bottom: 20px; left: 15px; right: 15px; background: var(--accent); color: white; padding: 16px 20px; border-radius: 15px; display: none; justify-content: space-between; align-items: center; box-shadow: 0 10px 25px rgba(200,30,83,0.3); z-index: 1500; cursor: pointer; }
 
         .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: none; z-index: 2000; align-items: flex-end; justify-content: center; }
         .modal-box { background: white; width: 100%; max-width: 550px; border-radius: 25px 25px 0 0; padding: 20px; animation: slideUp 0.3s ease-out; max-height: 90vh; overflow-y: auto; }
@@ -73,7 +74,7 @@
         .mode-tab.active { background: var(--primary); color: white; border-color: var(--primary); }
 
         .qr-locked-banner {
-            background: #f3e8ff; border: 1px solid #dfc3fa; color: var(--primary);
+            background: #f8eaf3; border: 1px solid #e6c6dc; color: var(--primary);
             padding: 12px 14px; border-radius: 12px; font-weight: 800; font-size: 14px;
             display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
         }
@@ -119,18 +120,19 @@
 <body>
 
 <div class="header-container">
-    <img src="https://i.imgur.com/JdlJSWi_d.jpeg?maxwidth=520&shape=thumb&fidelity=high" alt="Venüs Bowling Logo" onclick="handleLogoClick()">
+    <div class="header-title" onclick="handleLogoClick()">ÖZSÜT</div>
+    <div class="header-sub">1938'den Beri Tatlı &amp; Pastane</div>
     <div>
-        <div class="status-badge">● Restoran Açık</div>
+        <div class="status-badge">● Açık</div>
         <div class="location-pill" id="header-location-pill">Genel Menü</div>
     </div>
 </div>
-<div class="callout" id="callout-text">📱 Masanızdan veya pistinizden siparişinizi seçin, sepetinizi kontrol edin ve WhatsApp üzerinden gönderin.</div>
+<div class="callout" id="callout-text">🍰 Masanızdan tatlı ve pastalarınızı seçin, sepetinizi kontrol edin ve WhatsApp üzerinden gönderin.</div>
 
 <div class="cat-nav" id="main-nav"></div>
 <div class="search-wrap">
     <div class="search-box">
-        <input type="search" id="menu-search" class="search-input" placeholder="Ürün veya içerik ara... (Örn: Kazandibi, Köfte)" oninput="onSearchInput()">
+        <input type="search" id="menu-search" class="search-input" placeholder="Tatlı, pasta veya cheesecake ara... (Örn: Kazandibi)" oninput="onSearchInput()">
         <button type="button" id="search-clear" class="search-clear" onclick="clearSearch()" aria-label="Aramayı temizle">✕</button>
     </div>
 </div>
@@ -142,7 +144,7 @@
     <div class="modal-box">
         <h3 id="m-title" style="margin:0">Ürün Adı</h3>
         <p style="font-size:12px; color:gray; margin-top:5px;">İstediğiniz bir değişiklik var mı?</p>
-        <textarea id="m-note" placeholder="Örn: Soğan olmasın, sosu bol olsun..."></textarea>
+        <textarea id="m-note" placeholder="Örn: Kaymaklı olsun, çatal/peçete eklensin..."></textarea>
         <button class="btn-confirm" onclick="addToCartFinal()">Sepete Ekle</button>
         <button onclick="closeModal('modal-note')" style="width:100%; background:none; color:gray; border:none; margin-top:10px; cursor:pointer;">Vazgeç</button>
     </div>
@@ -157,7 +159,7 @@
         </div>
 
         <div id="mode-tabs-wrap" class="mode-tabs">
-            <button type="button" class="mode-tab active" id="tab-masa" onclick="setOrderMode('masa')">Masa / Pist</button>
+            <button type="button" class="mode-tab active" id="tab-masa" onclick="setOrderMode('masa')">Masa</button>
             <button type="button" class="mode-tab" id="tab-paket" onclick="setOrderMode('paket')">Ev / Paket</button>
         </div>
 
@@ -168,7 +170,7 @@
             </div>
             <div id="manual-masa-wrap">
                 <select id="table-select" onchange="onManualTableChange()">
-                    <option value="">Masa / Pist Seçin (Opsiyonel)</option>
+                    <option value="">Masa Seçin (Opsiyonel)</option>
                 </select>
             </div>
         </div>
@@ -205,7 +207,7 @@
 <div class="modal" id="modal-admin">
     <div class="modal-box">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-            <h3 style="margin:0; color:var(--primary);">⚙️ Yönetici Paneli</h3>
+            <h3 style="margin:0; color:var(--primary);">⚙️ Özsüt Yönetici Paneli</h3>
             <button onclick="closeModal('modal-admin')" style="border:none; background:none; font-size:22px; cursor:pointer;">✕</button>
         </div>
         <hr style="border:0; border-top:1px solid #eee; margin:10px 0;">
@@ -216,12 +218,11 @@
             <input type="file" id="json-file-input" accept="application/json,.json" style="display:none" onchange="importMenuJSON(event)">
         </div>
 
-        <h4>🔗 Masa / Pist / Paket QR Link Üretici</h4>
+        <h4>🔗 Masa / Paket QR Link Üretici</h4>
         <div style="display:flex; gap:8px;">
             <select id="qr-group-select" onchange="renderQrList()" style="margin:0;">
                 <option value="ic">İç Masa (1 - 10)</option>
                 <option value="balkon">Balkon (11 - 24)</option>
-                <option value="bowling">Bowling (1 - 6)</option>
                 <option value="paket">Ev / Paket QR</option>
             </select>
         </div>
@@ -253,7 +254,7 @@
         <select id="admin-filter-cat" onchange="renderAdminProductList()" style="margin-bottom:8px;"></select>
         <div id="admin-product-list" style="max-height: 240px; overflow-y: auto;"></div>
 
-        <button onclick="resetMenuToDefault()" style="background:#e74c3c; color:white; border:none; padding:8px; border-radius:8px; width:100%; margin-top:15px; font-size:12px; cursor:pointer;">Varsayılan Menüye Sıfırla</button>
+        <button onclick="resetMenuToDefault()" style="background:#e74c3c; color:white; border:none; padding:8px; border-radius:8px; width:100%; margin-top:15px; font-size:12px; cursor:pointer;">Varsayılan Özsüt Menüsüne Sıfırla</button>
     </div>
 </div>
 
@@ -263,41 +264,20 @@
 </div>
 
 <script>
-    const STORAGE_KEY = 'venus_menu_v6';
-    const PROFILE_KEY = 'venus_customer_profile_v1';
+    const STORAGE_KEY = 'ozsut_menu_v1';
+    const PROFILE_KEY = 'ozsut_customer_profile_v1';
     const WHATSAPP_PHONE = '905374271737';
 
     const DEFAULT_MENU = {
         categories: [
-            { id: "penneler", name: "Makarnalar" },
-            { id: "tavuk", name: "Tavuk Menü" },
-            { id: "aperatif", name: "Aperatif & Burger" },
-            { id: "izgara", name: "Izgara & Mantı" },
-            { id: "salata", name: "Salatalar" },
-            { id: "ozsut_sutlu", name: "Özsüt - Sütlü & Şerbetli Tatlılar" },
-            { id: "ozsut_kutu", name: "Özsüt - Kutu Pastalar" },
-            { id: "ozsut_mini", name: "Özsüt - Mini Miss Tin" },
-            { id: "ozsut_dilim", name: "Özsüt - Dilim Pastalar" },
-            { id: "ozsut_adet", name: "Özsüt - Adet Pastalar" },
-            { id: "ozsut_cheesecake", name: "Özsüt - Cheesecake'ler" }
+            { id: "ozsut_sutlu", name: "Sütlü & Şerbetli Tatlılar" },
+            { id: "ozsut_kutu", name: "Kutu Pastalar" },
+            { id: "ozsut_mini", name: "Mini Miss Tin" },
+            { id: "ozsut_dilim", name: "Dilim Pastalar" },
+            { id: "ozsut_adet", name: "Adet Pastalar" },
+            { id: "ozsut_cheesecake", name: "Cheesecake'ler" }
         ],
         products: {
-            penneler: [
-                {n:"Tavuklu Penne", p:290, d:"Tavuk Fleto, Sebzeler, Venüs Sos, Barilla Penne", i:"https://i.imgur.com/ZeeomJh_d.jpeg?maxwidth=520&shape=thumb&fidelity=high", available: true},
-                {n:"Sebzeli Penne", p:260, d:"Yeşil/Kırmızı Biber, Mantar, Venüs Sos, Barilla Penne", i:"https://i.imgur.com/ZeeomJh_d.jpeg?maxwidth=520&shape=thumb&fidelity=high", available: true}
-            ],
-            tavuk: [
-                {n:"Barbekü Soslu Tavuk Menü", p:350, d:"Barbekü Tavuk + Mevsim Salata + Makarna", i:"https://i.imgur.com/WHTo1TA_d.jpeg?maxwidth=520&shape=thumb&fidelity=high", available: true}
-            ],
-            aperatif: [
-                {n:"Hamburger Menü", p:320, d:"Ev Yapımı Köfte + Patates Cipsi", i:"https://i.imgur.com/Tl0hZh1_d.jpeg?maxwidth=520&shape=thumb&fidelity=high", available: true}
-            ],
-            izgara: [
-                {n:"Izgara Köfte", p:380, d:"Ev yapımı Köfte, Cips, Salata", i:"https://i.imgur.com/UbGRGFI.jpeg", available: true}
-            ],
-            salata: [
-                {n:"Akdeniz Salata", p:190, d:"Taze Yeşillikler, Beyaz Peynir", i:"https://i.imgur.com/JIuEpuL_d.jpeg?maxwidth=520&shape=thumb&fidelity=high", available: true}
-            ],
             ozsut_sutlu: [
                 {n: "Kazandibi", p: 280, d: "Özsüt Tatlı Menüsü", i: "", available: true},
                 {n: "Fıstıklı Kazandibi", p: 315, d: "Özsüt Tatlı Menüsü", i: "", available: true},
@@ -342,7 +322,7 @@
                 {n: "Kanaş", p: 350, d: "Porsiyon Dilim Pasta", i: "", available: true},
                 {n: "Meyve Bahçesi", p: 350, d: "Porsiyon Dilim Pasta", i: "", available: true},
                 {n: "Tiramisu", p: 345, d: "Porsiyon Dilim Pasta", i: "", available: true},
-                {n: "Özsüt'ün Aynası", p: 345, d: "Porsiyon Dilim Pasta", i: "", available: true},
+                {n: "Özsüt'ün Aynası", p: 345, d: "Porsiyon Dilim Pasta", i: "images/ozsutun-aynasi-dilim.jpeg", available: true},
                 {n: "Çikolata Trio", p: 345, d: "Porsiyon Dilim Pasta", i: "", available: true},
                 {n: "Çilek & Badem", p: 345, d: "Porsiyon Dilim Pasta", i: "", available: true},
                 {n: "Yaban Mersini & Limon", p: 345, d: "Porsiyon Dilim Pasta", i: "", available: true}
@@ -375,9 +355,7 @@
         }
     };
 
-    function cloneDefault() {
-        return JSON.parse(JSON.stringify(DEFAULT_MENU));
-    }
+    function cloneDefault() { return JSON.parse(JSON.stringify(DEFAULT_MENU)); }
 
     function loadMenu() {
         try {
@@ -386,9 +364,7 @@
             const parsed = JSON.parse(raw);
             if (!Array.isArray(parsed.categories) || !parsed.products) return cloneDefault();
             return parsed;
-        } catch {
-            return cloneDefault();
-        }
+        } catch { return cloneDefault(); }
     }
 
     let menuData = loadMenu();
@@ -403,17 +379,9 @@
     let logoClickTimer = null;
 
     function escapeHtml(str = '') {
-        return String(str)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;');
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
-
-    function normalizeTR(str = '') {
-        return String(str).toLocaleLowerCase('tr-TR').trim();
-    }
-
+    function normalizeTR(str = '') { return String(str).toLocaleLowerCase('tr-TR').trim(); }
     function formatMasaLabel(rawMasa) {
         const cleaned = String(rawMasa || '').trim();
         const num = parseInt(cleaned.replace(/\D/g, ''), 10);
@@ -429,14 +397,11 @@
         if (!select) return;
         const options = [
             ...Array.from({ length: 10 }, (_, i) => `İç Masa ${i + 1}`),
-            ...Array.from({ length: 14 }, (_, i) => `Balkon ${i + 11}`),
-            ...Array.from({ length: 6 }, (_, i) => `Bowling ${i + 1}`)
+            ...Array.from({ length: 14 }, (_, i) => `Balkon ${i + 11}`)
         ];
         options.forEach(label => {
             const opt = document.createElement('option');
-            opt.value = label;
-            opt.textContent = label;
-            select.appendChild(opt);
+            opt.value = label; opt.textContent = label; select.appendChild(opt);
         });
     }
 
@@ -462,12 +427,9 @@
     function initQrContext() {
         populateTableSelect();
         loadSavedProfile();
-
         const params = new URLSearchParams(window.location.search);
         const tip = (params.get('tip') || '').toLowerCase();
-        const pist = params.get('pist');
         const masa = params.get('masa');
-
         const pill = document.getElementById('header-location-pill');
         const callout = document.getElementById('callout-text');
         const banner = document.getElementById('qr-locked-banner');
@@ -479,30 +441,12 @@
             orderMode = 'paket';
             pill.textContent = 'Ev / Paket Sipariş';
             callout.textContent = '🛵 Paket sipariş: Gel-Al ile tek tıkla veya Kurye ile konum + Bina/Daire No gönder.';
-        } else if (pist) {
-            const pistNum = parseInt(pist, 10);
-            const label = !isNaN(pistNum) ? `Bowling ${pistNum}` : `Bowling ${pist}`;
-            orderMode = 'masa';
-            qrLockedLocation = label;
-            pill.textContent = label;
-            callout.textContent = `🎳 ${label} aktif — masa numarası girmeye gerek yok, doğrudan mutfağa gider.`;
-            banner.style.display = 'flex';
-            bannerLabel.textContent = `📍 ${label}`;
-            manualWrap.style.display = 'none';
-            modeTabsWrap.style.display = 'none';
         } else if (masa) {
             const label = formatMasaLabel(masa);
-            orderMode = 'masa';
-            qrLockedLocation = label;
-            pill.textContent = label;
-            callout.textContent = `🍽️ ${label} aktif — masa numarası girmeye gerek yok, doğrudan mutfağa gider.`;
-            banner.style.display = 'flex';
-            bannerLabel.textContent = `📍 ${label}`;
-            manualWrap.style.display = 'none';
-            modeTabsWrap.style.display = 'none';
-        } else {
-            orderMode = 'masa';
-            pill.textContent = 'Genel Menü';
+            orderMode = 'masa'; qrLockedLocation = label; pill.textContent = label;
+            callout.textContent = `🍰 ${label} aktif — masa numarası girmeye gerek yok.`;
+            banner.style.display = 'flex'; bannerLabel.textContent = `📍 ${label}`;
+            manualWrap.style.display = 'none'; modeTabsWrap.style.display = 'none';
         }
         syncOrderModeUI();
     }
@@ -514,12 +458,7 @@
         document.getElementById('order-paket-fields').style.display = orderMode === 'paket' ? 'block' : 'none';
         updateSendButtonLabel();
     }
-
-    function setOrderMode(mode) {
-        orderMode = mode;
-        syncOrderModeUI();
-    }
-
+    function setOrderMode(mode) { orderMode = mode; syncOrderModeUI(); }
     function setPaketSubMode(sub) {
         paketSubMode = sub;
         document.getElementById('subtab-gelal').classList.toggle('active', sub === 'gelal');
@@ -527,59 +466,38 @@
         document.getElementById('kurye-location-wrap').style.display = sub === 'kurye' ? 'block' : 'none';
         updateSendButtonLabel();
     }
-
     function updateSendButtonLabel() {
         const btn = document.getElementById('btn-final-send');
-        if (orderMode === 'masa') {
-            btn.textContent = qrLockedLocation ? `${qrLockedLocation} İçin Gönder` : 'Mutfağa Gönder';
-        } else {
-            btn.textContent = paketSubMode === 'gelal' ? 'Gel-Al Siparişi Gönder' : 'Kurye Siparişi Gönder';
-        }
+        btn.textContent = orderMode === 'masa'
+            ? (qrLockedLocation ? `${qrLockedLocation} İçin Gönder` : 'Masaya Gönder')
+            : (paketSubMode === 'gelal' ? 'Gel-Al Siparişi Gönder' : 'Kurye Siparişi Gönder');
     }
-
     function captureGpsLocation() {
         const status = document.getElementById('gps-status');
-        if (!navigator.geolocation) {
-            alert('Bu cihazda konum paylaşımı desteklenmiyor.');
-            return;
-        }
-        status.style.display = 'block';
-        status.textContent = 'Konum alınıyor...';
+        if (!navigator.geolocation) { alert('Bu cihazda konum paylaşımı desteklenmiyor.'); return; }
+        status.style.display = 'block'; status.textContent = 'Konum alınıyor...';
         navigator.geolocation.getCurrentPosition(
             (pos) => {
-                const { latitude, longitude } = pos.coords;
-                gpsLink = `https://maps.google.com/?q=${latitude.toFixed(6)},${longitude.toFixed(6)}`;
+                gpsLink = `https://maps.google.com/?q=${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`;
                 status.textContent = '✓ Konum eklendi (Bina No ve Daire No yeterli)';
             },
-            () => {
-                status.textContent = 'Konum alınamadı; Bina No ve Daire No ile devam edebilirsiniz.';
-            },
+            () => { status.textContent = 'Konum alınamadı; Bina No ve Daire No ile devam edebilirsiniz.'; },
             { enableHighAccuracy: true, timeout: 10000 }
         );
     }
-
     function onManualTableChange() {
         const val = document.getElementById('table-select').value;
         if (val) document.getElementById('header-location-pill').textContent = val;
     }
-
-    function saveMenuToStorage() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData));
-        initUI();
-    }
-
+    function saveMenuToStorage() { localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData)); initUI(); }
     function onSearchInput() {
-        const input = document.getElementById('menu-search');
-        searchQuery = normalizeTR(input.value);
+        searchQuery = normalizeTR(document.getElementById('menu-search').value);
         document.getElementById('search-clear').style.display = searchQuery ? 'block' : 'none';
         initUI();
     }
-
     function clearSearch() {
-        document.getElementById('menu-search').value = '';
-        searchQuery = '';
-        document.getElementById('search-clear').style.display = 'none';
-        initUI();
+        document.getElementById('menu-search').value = ''; searchQuery = '';
+        document.getElementById('search-clear').style.display = 'none'; initUI();
     }
 
     function initUI() {
@@ -588,12 +506,8 @@
         const adminSelect = document.getElementById('admin-cat-select');
         const filterSelect = document.getElementById('admin-filter-cat');
         const prevFilter = filterSelect?.value || 'all';
-
-        nav.innerHTML = "";
-        container.innerHTML = "";
-        adminSelect.innerHTML = "";
-        if (filterSelect) filterSelect.innerHTML = `<option value="all">Tüm Kategoriler (Sıralama İçin Kategori Seç)</option>`;
-
+        nav.innerHTML = ""; container.innerHTML = ""; adminSelect.innerHTML = "";
+        if (filterSelect) filterSelect.innerHTML = `<option value="all">Tüm Kategoriler</option>`;
         let totalShown = 0;
 
         menuData.categories.forEach((cat, index) => {
@@ -602,21 +516,13 @@
             if (filterSelect) filterSelect.innerHTML += `<option value="${escapeHtml(cat.id)}">${escapeHtml(cat.name)}</option>`;
 
             let productsHTML = "";
-            const items = menuData.products[cat.id] || [];
-
-            items.forEach((item) => {
+            (menuData.products[cat.id] || []).forEach((item) => {
                 if (item.available === false) return;
-
-                if (searchQuery) {
-                    const haystack = normalizeTR(`${item.n} ${item.d || ''} ${cat.name}`);
-                    if (!haystack.includes(searchQuery)) return;
-                }
-
+                if (searchQuery && !normalizeTR(`${item.n} ${item.d || ''} ${cat.name}`).includes(searchQuery)) return;
                 totalShown++;
                 const imgTag = item.i
                     ? `<img class="p-img" src="${escapeHtml(item.i)}" alt="${escapeHtml(item.n)}" onerror="this.style.display='none';">`
-                    : `<div class="p-img" style="display:flex;align-items:center;justify-content:center;font-size:11px;color:#888;">Görsel Yok</div>`;
-
+                    : `<div class="p-img" style="display:flex;align-items:center;justify-content:center;font-size:11px;color:#888;">Özsüt</div>`;
                 productsHTML += `
                     <div class="product-card" onclick="openNoteModal(${JSON.stringify(item.n).replace(/"/g, '&quot;')}, ${Number(item.p) || 0})">
                         <div class="p-info">
@@ -624,118 +530,55 @@
                             <p class="p-desc">${escapeHtml(item.d || '')}</p>
                             <p class="p-price">${Number(item.p).toFixed(2).replace('.', ',')} ₺</p>
                         </div>
-                        <div class="p-img-box">
-                            ${imgTag}
-                            <div class="add-btn">+</div>
-                        </div>
-                    </div>
-                `;
+                        <div class="p-img-box">${imgTag}<div class="add-btn">+</div></div>
+                    </div>`;
             });
-
             if (searchQuery && !productsHTML) return;
-
-            container.innerHTML += `
-                <div class="section-box" id="section-${escapeHtml(cat.id)}">
-                    <div class="section-title">${escapeHtml(cat.name)}</div>
-                    <div>${productsHTML || '<p style="font-size:12px; color:gray;">Bu kategoride aktif ürün bulunmamaktadır.</p>'}</div>
-                </div>
-            `;
+            container.innerHTML += `<div class="section-box" id="section-${escapeHtml(cat.id)}"><div class="section-title">${escapeHtml(cat.name)}</div><div>${productsHTML || '<p style="font-size:12px; color:gray;">Bu kategoride aktif ürün bulunmamaktadır.</p>'}</div></div>`;
         });
-
-        if (filterSelect) {
-            filterSelect.value = menuData.categories.some(c => c.id === prevFilter) ? prevFilter : 'all';
-        }
-
-        if (searchQuery && totalShown === 0) {
-            container.innerHTML = `<div class="empty-state">“${escapeHtml(document.getElementById('menu-search').value.trim())}” için sonuç bulunamadı.</div>`;
-        }
-
-        renderAdminCategoryList();
-        renderAdminProductList();
-        renderQrList();
+        if (filterSelect) filterSelect.value = menuData.categories.some(c => c.id === prevFilter) ? prevFilter : 'all';
+        if (searchQuery && totalShown === 0) container.innerHTML = `<div class="empty-state">“${escapeHtml(document.getElementById('menu-search').value.trim())}” için sonuç bulunamadı.</div>`;
+        renderAdminCategoryList(); renderAdminProductList(); renderQrList();
     }
 
     function buildQrUrl(entry) {
         const base = `${window.location.origin}${window.location.pathname}`;
-        if (entry.param === 'tip') return `${base}?tip=paket`;
-        return `${base}?${entry.param}=${encodeURIComponent(entry.value)}`;
+        return entry.param === 'tip' ? `${base}?tip=paket` : `${base}?${entry.param}=${encodeURIComponent(entry.value)}`;
     }
-
     function getQrEntriesByGroup(group) {
-        if (group === 'ic') {
-            return Array.from({ length: 10 }, (_, idx) => {
-                const n = idx + 1;
-                return { label: `İç Masa ${n}`, param: 'masa', value: String(n) };
-            });
-        }
-        if (group === 'balkon') {
-            return Array.from({ length: 14 }, (_, idx) => {
-                const n = idx + 11;
-                return { label: `Balkon ${n}`, param: 'masa', value: String(n) };
-            });
-        }
-        if (group === 'bowling') {
-            return Array.from({ length: 6 }, (_, idx) => {
-                const n = idx + 1;
-                return { label: `Bowling ${n}`, param: 'pist', value: String(n) };
-            });
-        }
+        if (group === 'ic') return Array.from({ length: 10 }, (_, i) => ({ label: `İç Masa ${i + 1}`, param: 'masa', value: String(i + 1) }));
+        if (group === 'balkon') return Array.from({ length: 14 }, (_, i) => ({ label: `Balkon ${i + 11}`, param: 'masa', value: String(i + 11) }));
         return [{ label: 'Ev / Paket Sipariş', param: 'tip', value: 'paket' }];
     }
-
     function renderQrList() {
         const group = document.getElementById('qr-group-select')?.value || 'ic';
         const list = document.getElementById('admin-qr-list');
         if (!list) return;
-        const entries = getQrEntriesByGroup(group);
         list.innerHTML = '';
-
-        entries.forEach(entry => {
+        getQrEntriesByGroup(group).forEach(entry => {
             const url = buildQrUrl(entry);
-            list.innerHTML += `
-                <div class="admin-item-row">
-                    <span><b>${escapeHtml(entry.label)}</b></span>
-                    <div class="admin-actions">
-                        <button type="button" class="admin-btn-sm btn-move" onclick="previewQrCode('${escapeHtml(entry.label)}', '${escapeHtml(url)}')">QR Gör</button>
-                        <button type="button" class="admin-btn-sm btn-copy" onclick="copyQrUrl('${escapeHtml(url)}')">Kopyala</button>
-                    </div>
-                </div>
-            `;
+            list.innerHTML += `<div class="admin-item-row"><span><b>${escapeHtml(entry.label)}</b></span><div class="admin-actions"><button type="button" class="admin-btn-sm btn-move" onclick="previewQrCode('${escapeHtml(entry.label)}', '${escapeHtml(url)}')">QR Gör</button><button type="button" class="admin-btn-sm btn-copy" onclick="copyQrUrl('${escapeHtml(url)}')">Kopyala</button></div></div>`;
         });
     }
-
     function previewQrCode(label, url) {
-        const box = document.getElementById('qr-preview-box');
-        const img = document.getElementById('qr-preview-img');
         document.getElementById('qr-preview-label').textContent = label;
         document.getElementById('qr-preview-url').textContent = url;
-        img.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
-        box.style.display = 'block';
+        document.getElementById('qr-preview-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
+        document.getElementById('qr-preview-box').style.display = 'block';
     }
-
     function copyQrUrl(url) {
-        if (navigator.clipboard?.writeText) {
-            navigator.clipboard.writeText(url).then(() => alert('Link kopyalandı.'));
-        } else {
-            prompt('QR Linki:', url);
-        }
+        if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(() => alert('Link kopyalandı.'));
+        else prompt('QR Linki:', url);
     }
 
     function slugifyCatId(name) {
-        const base = String(name || '')
-            .toLocaleLowerCase('tr-TR')
-            .replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's')
-            .replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ç/g, 'c')
-            .replace(/[^a-z0-9]+/g, '_')
-            .replace(/^_+|_+$/g, '') || 'kategori';
-        let id = base;
-        let i = 2;
-        while (menuData.categories.some(c => c.id === id)) {
-            id = `${base}_${i++}`;
-        }
+        const base = String(name || '').toLocaleLowerCase('tr-TR')
+            .replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ç/g,'c')
+            .replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'') || 'kategori';
+        let id = base, i = 2;
+        while (menuData.categories.some(c => c.id === id)) id = `${base}_${i++}`;
         return id;
     }
-
     function addCategory() {
         const input = document.getElementById('admin-new-cat-name');
         const name = input.value.trim();
@@ -743,89 +586,50 @@
         const id = slugifyCatId(name);
         menuData.categories.push({ id, name });
         if (!menuData.products[id]) menuData.products[id] = [];
-        input.value = "";
-        saveMenuToStorage();
+        input.value = ""; saveMenuToStorage();
     }
-
     function editCategory(index) {
-        const cat = menuData.categories[index];
-        if (!cat) return;
+        const cat = menuData.categories[index]; if (!cat) return;
         const newName = prompt("Yeni kategori adını girin:", cat.name);
         if (newName === null) return;
-        const trimmed = newName.trim();
-        if (!trimmed) { alert("Kategori adı boş olamaz."); return; }
-        cat.name = trimmed;
-        saveMenuToStorage();
+        if (!newName.trim()) { alert("Kategori adı boş olamaz."); return; }
+        cat.name = newName.trim(); saveMenuToStorage();
     }
-
     function deleteCategory(index) {
-        const cat = menuData.categories[index];
-        if (!cat) return;
+        const cat = menuData.categories[index]; if (!cat) return;
         const count = (menuData.products[cat.id] || []).length;
-        const msg = count > 0
-            ? `"${cat.name}" kategorisi ve içindeki ${count} ürün silinecek. Emin misiniz?`
-            : `"${cat.name}" kategorisini silmek istediğinize emin misiniz?`;
-        if (!confirm(msg)) return;
-        delete menuData.products[cat.id];
-        menuData.categories.splice(index, 1);
-        saveMenuToStorage();
+        if (!confirm(count > 0 ? `"${cat.name}" ve ${count} ürün silinecek. Emin misiniz?` : `"${cat.name}" silinsin mi?`)) return;
+        delete menuData.products[cat.id]; menuData.categories.splice(index, 1); saveMenuToStorage();
     }
-
     function renderAdminCategoryList() {
         const catList = document.getElementById('admin-cat-list');
         catList.innerHTML = "";
         menuData.categories.forEach((cat, index) => {
-            catList.innerHTML += `
-                <div class="admin-item-row">
-                    <span><b>${index + 1}.</b> ${escapeHtml(cat.name)}</span>
-                    <div class="admin-actions">
-                        ${index > 0 ? `<button type="button" class="admin-btn-sm btn-move" onclick="moveCategory(${index}, -1)">⬆️</button>` : ''}
-                        ${index < menuData.categories.length - 1 ? `<button type="button" class="admin-btn-sm btn-move" onclick="moveCategory(${index}, 1)">⬇️</button>` : ''}
-                        <button type="button" class="admin-btn-sm btn-edit" onclick="editCategory(${index})">Düzenle</button>
-                        <button type="button" class="admin-btn-sm btn-del" onclick="deleteCategory(${index})">Sil</button>
-                    </div>
-                </div>
-            `;
+            catList.innerHTML += `<div class="admin-item-row"><span><b>${index + 1}.</b> ${escapeHtml(cat.name)}</span><div class="admin-actions">${index>0?`<button type="button" class="admin-btn-sm btn-move" onclick="moveCategory(${index},-1)">⬆️</button>`:''}${index<menuData.categories.length-1?`<button type="button" class="admin-btn-sm btn-move" onclick="moveCategory(${index},1)">⬇️</button>`:''}<button type="button" class="admin-btn-sm btn-edit" onclick="editCategory(${index})">Düzenle</button><button type="button" class="admin-btn-sm btn-del" onclick="deleteCategory(${index})">Sil</button></div></div>`;
         });
     }
-
     function moveCategory(index, direction) {
-        const targetIndex = index + direction;
-        if (targetIndex < 0 || targetIndex >= menuData.categories.length) return;
-        const temp = menuData.categories[index];
-        menuData.categories[index] = menuData.categories[targetIndex];
-        menuData.categories[targetIndex] = temp;
+        const t = index + direction;
+        if (t < 0 || t >= menuData.categories.length) return;
+        [menuData.categories[index], menuData.categories[t]] = [menuData.categories[t], menuData.categories[index]];
         saveMenuToStorage();
     }
-
     function moveProduct(catId, index, direction) {
-        const list = menuData.products[catId];
-        if (!Array.isArray(list)) return;
-        const targetIndex = index + direction;
-        if (targetIndex < 0 || targetIndex >= list.length) return;
-        const temp = list[index];
-        list[index] = list[targetIndex];
-        list[targetIndex] = temp;
+        const list = menuData.products[catId]; if (!Array.isArray(list)) return;
+        const t = index + direction;
+        if (t < 0 || t >= list.length) return;
+        [list[index], list[t]] = [list[t], list[index]];
         saveMenuToStorage();
     }
-
     function handleLogoClick() {
-        logoClickCount++;
-        clearTimeout(logoClickTimer);
+        logoClickCount++; clearTimeout(logoClickTimer);
         if (logoClickCount === 5) {
             logoClickCount = 0;
             const pass = prompt("Yönetici Şifresini Girin:");
-            if (pass === "1234") {
-                document.getElementById('modal-admin').style.display = 'flex';
-                renderQrList();
-            } else if (pass !== null) {
-                alert("Hatalı Şifre!");
-            }
-        } else {
-            logoClickTimer = setTimeout(() => { logoClickCount = 0; }, 2000);
-        }
+            if (pass === "1234") { document.getElementById('modal-admin').style.display = 'flex'; renderQrList(); }
+            else if (pass !== null) alert("Hatalı Şifre!");
+        } else { logoClickTimer = setTimeout(() => { logoClickCount = 0; }, 2000); }
     }
-
     function saveProduct() {
         const catId = document.getElementById('admin-cat-select').value;
         const name = document.getElementById('admin-p-name').value.trim();
@@ -834,182 +638,75 @@
         const img = document.getElementById('admin-p-img').value.trim();
         const editCat = document.getElementById('admin-edit-cat').value;
         const editIdx = document.getElementById('admin-edit-index').value;
-
-        if (!name || isNaN(price) || price < 0) {
-            alert("Lütfen ürün adı ve geçerli bir fiyat girin!");
-            return;
-        }
-
+        if (!name || isNaN(price) || price < 0) { alert("Lütfen ürün adı ve geçerli bir fiyat girin!"); return; }
         if (!menuData.products[catId]) menuData.products[catId] = [];
-
         if (editIdx !== "" && editCat && menuData.products[editCat]?.[editIdx]) {
             const prev = menuData.products[editCat][editIdx];
-            const isAvail = prev.available !== false;
-            const updated = { n: name, p: price, d: desc, i: img, available: isAvail };
-            if (editCat === catId) {
-                menuData.products[catId][Number(editIdx)] = updated;
-            } else {
-                menuData.products[editCat].splice(Number(editIdx), 1);
-                menuData.products[catId].push(updated);
-            }
-            document.getElementById('admin-edit-cat').value = "";
-            document.getElementById('admin-edit-index').value = "";
-        } else {
-            menuData.products[catId].push({ n: name, p: price, d: desc, i: img, available: true });
-        }
-
+            const updated = { n: name, p: price, d: desc, i: img, available: prev.available !== false };
+            if (editCat === catId) menuData.products[catId][Number(editIdx)] = updated;
+            else { menuData.products[editCat].splice(Number(editIdx), 1); menuData.products[catId].push(updated); }
+            document.getElementById('admin-edit-cat').value = ""; document.getElementById('admin-edit-index').value = "";
+        } else { menuData.products[catId].push({ n: name, p: price, d: desc, i: img, available: true }); }
         saveMenuToStorage();
-        document.getElementById('admin-p-name').value = "";
-        document.getElementById('admin-p-price').value = "";
-        document.getElementById('admin-p-desc').value = "";
-        document.getElementById('admin-p-img').value = "";
+        ['admin-p-name','admin-p-price','admin-p-desc','admin-p-img'].forEach(id => document.getElementById(id).value = "");
         alert("Ürün Başarıyla Kaydedildi!");
     }
-
     function renderAdminProductList() {
         const list = document.getElementById('admin-product-list');
         const filterCat = document.getElementById('admin-filter-cat')?.value || 'all';
         list.innerHTML = "";
-
-        const catIds = filterCat === 'all'
-            ? menuData.categories.map(c => c.id)
-            : [filterCat];
-
+        const catIds = filterCat === 'all' ? menuData.categories.map(c => c.id) : [filterCat];
         catIds.forEach(catId => {
-            const items = menuData.products[catId] || [];
-            items.forEach((item, index) => {
+            (menuData.products[catId] || []).forEach((item, index) => {
                 const isChecked = item.available !== false ? 'checked' : '';
-                const upBtn = index > 0
-                    ? `<button type="button" class="admin-btn-sm btn-move" onclick="moveProduct('${escapeHtml(catId)}', ${index}, -1)">⬆️</button>`
-                    : '';
-                const downBtn = index < items.length - 1
-                    ? `<button type="button" class="admin-btn-sm btn-move" onclick="moveProduct('${escapeHtml(catId)}', ${index}, 1)">⬇️</button>`
-                    : '';
-
-                list.innerHTML += `
-                    <div class="admin-item-row">
-                        <span style="${item.available === false ? 'text-decoration:line-through; color:gray;' : ''}"><b>${index + 1}. ${escapeHtml(item.n)}</b> - ${Number(item.p)}₺</span>
-                        <div class="admin-actions">
-                            ${upBtn}
-                            ${downBtn}
-                            <label class="stock-toggle">
-                                <input type="checkbox" ${isChecked} onchange="toggleStock('${escapeHtml(catId)}', ${index})">
-                                Var
-                            </label>
-                            <button type="button" class="admin-btn-sm btn-edit" onclick="editProduct('${escapeHtml(catId)}', ${index})">Düzenle</button>
-                            <button type="button" class="admin-btn-sm btn-del" onclick="deleteProduct('${escapeHtml(catId)}', ${index})">Sil</button>
-                        </div>
-                    </div>
-                `;
+                list.innerHTML += `<div class="admin-item-row"><span style="${item.available===false?'text-decoration:line-through;color:gray;':''}"><b>${index+1}. ${escapeHtml(item.n)}</b> - ${Number(item.p)}₺</span><div class="admin-actions">${index>0?`<button type="button" class="admin-btn-sm btn-move" onclick="moveProduct('${escapeHtml(catId)}',${index},-1)">⬆️</button>`:''}${index<(menuData.products[catId]||[]).length-1?`<button type="button" class="admin-btn-sm btn-move" onclick="moveProduct('${escapeHtml(catId)}',${index},1)">⬇️</button>`:''}<label class="stock-toggle"><input type="checkbox" ${isChecked} onchange="toggleStock('${escapeHtml(catId)}',${index})"> Var</label><button type="button" class="admin-btn-sm btn-edit" onclick="editProduct('${escapeHtml(catId)}',${index})">Düzenle</button><button type="button" class="admin-btn-sm btn-del" onclick="deleteProduct('${escapeHtml(catId)}',${index})">Sil</button></div></div>`;
             });
         });
     }
-
-    function toggleStock(catId, index) {
-        const item = menuData.products[catId]?.[index];
-        if (!item) return;
-        item.available = item.available === false ? true : false;
-        saveMenuToStorage();
-    }
-
+    function toggleStock(catId, index) { const item = menuData.products[catId]?.[index]; if (!item) return; item.available = item.available === false; saveMenuToStorage(); }
     function editProduct(catId, index) {
-        const item = menuData.products[catId]?.[index];
-        if (!item) return;
-        document.getElementById('admin-cat-select').value = catId;
-        document.getElementById('admin-p-name').value = item.n;
-        document.getElementById('admin-p-price').value = item.p;
-        document.getElementById('admin-p-desc').value = item.d || '';
-        document.getElementById('admin-p-img').value = item.i || '';
-        document.getElementById('admin-edit-cat').value = catId;
+        const item = menuData.products[catId]?.[index]; if (!item) return;
+        document.getElementById('admin-cat-select').value = catId; document.getElementById('admin-p-name').value = item.n;
+        document.getElementById('admin-p-price').value = item.p; document.getElementById('admin-p-desc').value = item.d || '';
+        document.getElementById('admin-p-img').value = item.i || ''; document.getElementById('admin-edit-cat').value = catId;
         document.getElementById('admin-edit-index').value = index;
     }
-
-    function deleteProduct(catId, index) {
-        if (confirm("Bu ürünü silmek istediğinize emin misiniz?")) {
-            menuData.products[catId].splice(index, 1);
-            saveMenuToStorage();
-        }
-    }
-
-    function resetMenuToDefault() {
-        if (confirm("Tüm değişiklikler sıfırlanıp varsayılan tam menüye dönülecektir. Onaylıyor musunuz?")) {
-            localStorage.removeItem(STORAGE_KEY);
-            menuData = cloneDefault();
-            saveMenuToStorage();
-        }
-    }
-
+    function deleteProduct(catId, index) { if (confirm("Bu ürünü silmek istediğinize emin misiniz?")) { menuData.products[catId].splice(index, 1); saveMenuToStorage(); } }
+    function resetMenuToDefault() { if (confirm("Varsayılan Özsüt menüsüne dönülsün mü?")) { localStorage.removeItem(STORAGE_KEY); menuData = cloneDefault(); saveMenuToStorage(); } }
     function exportMenuJSON() {
         const blob = new Blob([JSON.stringify(menuData, null, 2)], { type: 'application/json;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `venus-menu-${new Date().toISOString().slice(0, 10)}.json`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
+        const url = URL.createObjectURL(blob); const a = document.createElement('a');
+        a.href = url; a.download = `ozsut-menu-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
     }
-
     function importMenuJSON(event) {
-        const file = event.target.files?.[0];
-        if (!file) return;
+        const file = event.target.files?.[0]; if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
             try {
                 const parsed = JSON.parse(String(reader.result || ''));
-                if (!Array.isArray(parsed.categories) || !parsed.products || typeof parsed.products !== 'object') {
-                    alert("Geçersiz JSON formatı: categories ve products gerekli.");
-                    return;
-                }
-                menuData = parsed;
-                saveMenuToStorage();
-                alert("Menü JSON içe aktarıldı.");
-            } catch {
-                alert("JSON dosyası okunamadı.");
-            }
+                if (!Array.isArray(parsed.categories) || !parsed.products) { alert("Geçersiz JSON formatı."); return; }
+                menuData = parsed; saveMenuToStorage(); alert("Menü JSON içe aktarıldı.");
+            } catch { alert("JSON dosyası okunamadı."); }
             event.target.value = '';
         };
         reader.readAsText(file, 'utf-8');
     }
-
-    function openNoteModal(n, p) {
-        tempItem = { n, p };
-        document.getElementById('m-title').innerText = n;
-        document.getElementById('modal-note').style.display = 'flex';
-    }
-
-    function closeModal(id) {
-        document.getElementById(id).style.display = 'none';
-        if (id === 'modal-note') document.getElementById('m-note').value = '';
-    }
-
+    function openNoteModal(n, p) { tempItem = { n, p }; document.getElementById('m-title').innerText = n; document.getElementById('modal-note').style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; if (id === 'modal-note') document.getElementById('m-note').value = ''; }
     function addToCartFinal() {
         if (!tempItem) return;
         const note = document.getElementById('m-note').value.trim();
         const existing = cart.find(i => i.n === tempItem.n && i.p === tempItem.p && i.note === note);
-
-        if (existing) {
-            existing.qty += 1;
-        } else {
-            cart.push({ id: Date.now() + Math.random(), ...tempItem, note, qty: 1 });
-        }
-        updateUI();
-        closeModal('modal-note');
+        if (existing) existing.qty += 1;
+        else cart.push({ id: Date.now() + Math.random(), ...tempItem, note, qty: 1 });
+        updateUI(); closeModal('modal-note');
     }
-
     function changeQty(id, delta) {
-        const item = cart.find(i => i.id === id);
-        if (!item) return;
-        item.qty += delta;
-        if (item.qty <= 0) {
-            cart = cart.filter(i => i.id !== id);
-        }
-        updateUI();
-        if (cart.length === 0) closeModal('modal-cart');
-        else openCartModal();
+        const item = cart.find(i => i.id === id); if (!item) return;
+        item.qty += delta; if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+        updateUI(); if (cart.length === 0) closeModal('modal-cart'); else openCartModal();
     }
-
     function updateUI() {
         const totalCount = cart.reduce((s, i) => s + (i.qty || 1), 0);
         const total = cart.reduce((s, i) => s + Number(i.p || 0) * (i.qty || 1), 0);
@@ -1017,47 +714,26 @@
         document.getElementById('cart-total').innerText = total.toFixed(2).replace('.', ',') + " ₺";
         document.getElementById('cart-bar').style.display = totalCount > 0 ? 'flex' : 'none';
     }
-
     function openCartModal() {
         syncOrderModeUI();
-        const checkList = document.getElementById('cart-check-list');
-        checkList.innerHTML = "";
+        const checkList = document.getElementById('cart-check-list'); checkList.innerHTML = "";
         cart.forEach(item => {
-            const qty = item.qty || 1;
-            const lineTotal = Number(item.p || 0) * qty;
-            checkList.innerHTML += `
-                <div class="cart-row">
-                    <div style="flex:1">
-                        <div style="font-weight:700;">${escapeHtml(item.n)}</div>
-                        <div style="font-size:12px; color:var(--accent);">${item.note ? '📝 ' + escapeHtml(item.note) : ''}</div>
-                        <div style="font-weight:700; margin-top:4px;">${lineTotal.toFixed(2).replace('.', ',')} ₺</div>
-                    </div>
-                    <div class="qty-box">
-                        <button type="button" class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
-                        <span class="qty-val">${qty}</span>
-                        <button type="button" class="qty-btn plus" onclick="changeQty(${item.id}, 1)">+</button>
-                    </div>
-                </div>
-            `;
+            const qty = item.qty || 1, lineTotal = Number(item.p || 0) * qty;
+            checkList.innerHTML += `<div class="cart-row"><div style="flex:1"><div style="font-weight:700;">${escapeHtml(item.n)}</div><div style="font-size:12px;color:var(--accent);">${item.note?'📝 '+escapeHtml(item.note):''}</div><div style="font-weight:700;margin-top:4px;">${lineTotal.toFixed(2).replace('.', ',')} ₺</div></div><div class="qty-box"><button type="button" class="qty-btn" onclick="changeQty(${item.id},-1)">-</button><span class="qty-val">${qty}</span><button type="button" class="qty-btn plus" onclick="changeQty(${item.id},1)">+</button></div></div>`;
         });
         const total = cart.reduce((s, i) => s + Number(i.p || 0) * (i.qty || 1), 0);
         document.getElementById('final-price').innerText = total.toFixed(2).replace('.', ',') + " ₺";
         document.getElementById('modal-cart').style.display = 'flex';
     }
-
     function go(id) {
-        const section = document.getElementById("section-" + id);
-        if (!section) return;
+        const section = document.getElementById("section-" + id); if (!section) return;
         window.scrollTo({ top: section.offsetTop - 110, behavior: "smooth" });
         document.querySelectorAll(".cat-item").forEach(i => i.classList.remove("active"));
-        const navItem = document.querySelector(`.cat-item[data-cat="${id}"]`);
-        if (navItem) navItem.classList.add("active");
+        document.querySelector(`.cat-item[data-cat="${id}"]`)?.classList.add("active");
     }
-
     function sendToWhatsApp() {
         if (cart.length === 0) return;
-
-        let txt = "*VENÜS BOWLING SİPARİŞİ*\n--------------------------\n";
+        let txt = "*ÖZSÜT SİPARİŞİ*\n--------------------------\n";
         if (orderMode === 'paket') {
             saveProfile();
             const customerName = document.getElementById('customer-name').value.trim();
@@ -1067,34 +743,25 @@
             if (paketSubMode === 'kurye') {
                 const buildingNo = document.getElementById('customer-building-no').value.trim();
                 const apartmentNo = document.getElementById('customer-apartment-no').value.trim();
-                if (!buildingNo || !apartmentNo) {
-                    alert("Lütfen Bina No ve Daire No giriniz!");
-                    return;
-                }
+                if (!buildingNo || !apartmentNo) { alert("Lütfen Bina No ve Daire No giriniz!"); return; }
                 if (gpsLink) txt += `*Konum:* ${gpsLink}\n`;
                 txt += `*Bina No:* ${buildingNo}\n*Daire No:* ${apartmentNo}\n`;
                 if (shortNote) txt += `*Tarif:* ${shortNote}\n`;
             }
         } else {
-            const selected = document.getElementById('table-select').value;
-            const tableNum = qrLockedLocation || formatMasaLabel(selected) || 'Genel (Masa Seçilmedi)';
-            txt += `*Masa / Pist:* ${tableNum}\n`;
+            const tableNum = qrLockedLocation || formatMasaLabel(document.getElementById('table-select').value) || 'Genel (Masa Seçilmedi)';
+            txt += `*Masa:* ${tableNum}\n`;
         }
         txt += "--------------------------\n";
-
         cart.forEach((item, i) => {
-            const qty = item.qty || 1;
-            const lineTotal = Number(item.p || 0) * qty;
+            const qty = item.qty || 1, lineTotal = Number(item.p || 0) * qty;
             txt += `*${i+1}. ${item.n}* x${qty} (${lineTotal.toFixed(2)}₺)\n`;
             if (item.note) txt += `   _Not: ${item.note}_\n`;
         });
         const total = cart.reduce((s, i) => s + Number(i.p || 0) * (i.qty || 1), 0);
         txt += `\n*Toplam: ${total.toFixed(2)} ₺*\n--------------------------`;
-
         window.open(`https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(txt)}`, '_blank');
-        cart = [];
-        updateUI();
-        closeModal('modal-cart');
+        cart = []; updateUI(); closeModal('modal-cart');
     }
 
     initQrContext();

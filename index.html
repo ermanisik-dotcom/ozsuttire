@@ -265,21 +265,28 @@
 
 <script src="images.js"></script>
 <script>
-    const STORAGE_KEY = 'ozsut_menu_v2';
+    const STORAGE_KEY = 'ozsut_menu_v3';
     const PROFILE_KEY = 'ozsut_customer_profile_v1';
     const WHATSAPP_PHONE = '905374271737';
     const FALLBACK_IMG = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="%23f0eef2"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="%236d2c5a" font-size="11" font-family="sans-serif">Özsüt</text></svg>';
 
     const DEFAULT_MENU = {
         categories: [
+            { id: "ozsut_butun", name: "Bütün Pastalar" },
             { id: "ozsut_sutlu", name: "Sütlü & Şerbetli Tatlılar" },
             { id: "ozsut_kutu", name: "Kutu Pastalar" },
             { id: "ozsut_mini", name: "Mini Miss Tin" },
             { id: "ozsut_dilim", name: "Dilim Pastalar" },
             { id: "ozsut_adet", name: "Adet Pastalar" },
-            { id: "ozsut_cheesecake", name: "Cheesecakeler" }
+            { id: "ozsut_cheesecake", name: "Cheesecake'ler" }
         ],
         products: {
+            ozsut_butun: [
+                {n: "Karaorman Frambuaz (6'lık)", p: 1750, d: "Bütün Pasta (6 Kişilik)", i: "", available: true},
+                {n: "Karaorman Krokan (6'lık)", p: 1750, d: "Bütün Pasta (6 Kişilik)", i: "", available: true},
+                {n: "Karaorman Fıstık (6'lık)", p: 1750, d: "Bütün Pasta (6 Kişilik)", i: "", available: true},
+                {n: "Özsüt'ün Aynası (4'lük)", p: 1350, d: "Bütün Pasta (4 Kişilik)", i: "", available: true}
+            ],
             ozsut_sutlu: [
                 {n: "Kazandibi", p: 280, d: "Özsüt Tatlı Menüsü", i: "", available: true},
                 {n: "Fıstıklı Kazandibi", p: 315, d: "Özsüt Tatlı Menüsü", i: "", available: true},

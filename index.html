@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Özsüt - QR Menü</title>
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root { --primary: #6d2c5a; --accent: #c81e53; --bg: #f8f9fa; --text: #1a1a1a; --gray: #707070; }
         * { box-sizing: border-box; font-family: 'Open Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -14,8 +14,16 @@
             background: white; padding: 20px; text-align: center;
             box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-bottom: 1px solid #f0f0f0;
         }
-        .header-title { font-size: 24px; font-weight: 800; color: var(--primary); letter-spacing: 0.5px; cursor: pointer; display: inline-block; }
-        .header-sub { font-size: 12px; color: var(--gray); margin-top: 4px; font-weight: 600; }
+        .brand-logo-wrap {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-height: 44px; cursor: pointer; user-select: none;
+        }
+        .brand-logo-img {
+            max-height: 54px; max-width: 220px; object-fit: contain; display: none;
+        }
+        .brand-logo-img.visible { display: block; }
+        .header-title { font-size: 26px; font-weight: 800; color: var(--primary); letter-spacing: 0.6px; line-height: 1.1; }
+        .header-sub { font-size: 12px; color: var(--gray); margin-top: 6px; font-weight: 600; }
         .status-badge {
             display: inline-block; margin-top: 10px; background: #e8f5e9; color: #2e7d32;
             padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; border: 1px solid #c8e6c9;
@@ -107,6 +115,7 @@
         .btn-del { background: #e74c3c; color: white; }
         .btn-move { background: #3498db; color: white; }
         .btn-copy { background: #16a085; color: white; }
+        .btn-lock { background: #7f8c8d; color: white; padding: 6px 10px; border-radius: 7px; border: none; font-size: 11px; font-weight: 700; cursor: pointer; }
 
         .stock-toggle { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; background: #f0f0f0; padding: 4px 8px; border-radius: 6px; cursor: pointer; }
         .stock-toggle input { cursor: pointer; margin: 0; }
@@ -121,7 +130,10 @@
 <body>
 
 <div class="header-container">
-    <div class="header-title" onclick="handleLogoClick()">ÖZSÜT</div>
+    <div class="brand-logo-wrap" onclick="handleLogoClick()" title="Yönetici paneli için 5 kez dokunun">
+        <img id="brand-logo-img" class="brand-logo-img" alt="Özsüt Logo" onload="onBrandLogoLoad()" onerror="onBrandLogoError()">
+        <div id="brand-logo-text" class="header-title">ÖZSÜT</div>
+    </div>
     <div class="header-sub">1938'den Beri Tatlı &amp; Pastane</div>
     <div>
         <div class="status-badge">● Açık</div>
@@ -207,9 +219,12 @@
 <!-- YÖNETİCİ PANELİ MODALI -->
 <div class="modal" id="modal-admin">
     <div class="modal-box">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <h3 style="margin:0; color:var(--primary);">⚙️ Özsüt Yönetici Paneli</h3>
-            <button onclick="closeModal('modal-admin')" style="border:none; background:none; font-size:22px; cursor:pointer;">✕</button>
+            <div style="display:flex; align-items:center; gap:6px;">
+                <button class="btn-lock" onclick="lockAdminPanel()">Kilitle</button>
+                <button onclick="closeModal('modal-admin')" style="border:none; background:none; font-size:22px; cursor:pointer;">✕</button>
+            </div>
         </div>
         <hr style="border:0; border-top:1px solid #eee; margin:10px 0;">
 
@@ -220,6 +235,12 @@
             <input type="file" id="json-file-input" accept="application/json,.json" style="display:none" onchange="importMenuJSON(event)">
         </div>
         <div id="sync-status-msg" style="font-size:12px; color:#555; margin-bottom:10px;"></div>
+
+        <h4>🖼️ Üst Logo Görseli (Opsiyonel)</h4>
+        <div style="display:flex; gap:6px; margin-bottom:12px;">
+            <input type="text" id="admin-logo-url" placeholder="Logo görsel linki (boş bırakılırsa ÖZSÜT yazısı görünür)" style="margin:0;">
+            <button type="button" class="admin-btn-sm btn-copy" style="white-space:nowrap; padding:0 12px;" onclick="saveLogoUrl()">Kaydet</button>
+        </div>
 
         <h4>🔗 Masa / Paket QR Link Üretici</h4>
         <div style="display:flex; gap:8px;">
@@ -270,10 +291,74 @@
 <script>
     const STORAGE_KEY = 'ozsut_menu_v4';
     const PROFILE_KEY = 'ozsut_customer_profile_v1';
-    const WHATSAPP_PHONE = '905374271737';
+    const LOGO_STORAGE_KEY = 'ozsut_brand_logo_url_v1';
     const ADMIN_SESSION_KEY = 'ozsut_admin_unlocked_v1';
-    // Varsayılan örnek PIN: 1938 (SHA-256 hex)
+    const WHATSAPP_PHONE = '905374271737';
+
+    // İsteğe bağlı varsayılan logo URL'si (boş bırakılırsa ÖZSÜT yazısı görünür)
+    const DEFAULT_LOGO_URL = '';
+
+    // Varsayılan PIN: 1938 (SHA-256 hex)
     const ADMIN_PIN_HASH = '1216236451699184775575361547364587565788591418407290910035682221';
+
+    // JSONBin.io ayarları
+    const JSONBIN_ID = '6b2aad7820bef432c73f7b29';
+    const JSONBIN_API_KEY = '$2a$10$JtYi9rAiksYZcx6gaym2eeSae2VkPJ12bqqa.jgajAcEYa8wXa1Ki';
+
+    const FALLBACK_IMG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#f0eef2"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#6d2c5a" font-size="11" font-family="sans-serif">Ozsut</text></svg>'
+    );
+
+    function handleImgError(img) {
+        if (!img || img.dataset.fallbackApplied) return;
+        img.dataset.fallbackApplied = '1';
+        img.src = FALLBACK_IMG;
+    }
+
+    function getLogoUrl() {
+        return (localStorage.getItem(LOGO_STORAGE_KEY) || DEFAULT_LOGO_URL || '').trim();
+    }
+
+    function applyBrandLogo() {
+        const url = getLogoUrl();
+        const img = document.getElementById('brand-logo-img');
+        const txt = document.getElementById('brand-logo-text');
+        if (!img || !txt) return;
+        if (url) {
+            img.src = url;
+        } else {
+            img.removeAttribute('src');
+            img.classList.remove('visible');
+            txt.style.display = 'block';
+        }
+    }
+
+    function onBrandLogoLoad() {
+        const img = document.getElementById('brand-logo-img');
+        const txt = document.getElementById('brand-logo-text');
+        if (img && txt && img.getAttribute('src')) {
+            img.classList.add('visible');
+            txt.style.display = 'none';
+        }
+    }
+
+    function onBrandLogoError() {
+        const img = document.getElementById('brand-logo-img');
+        const txt = document.getElementById('brand-logo-text');
+        if (img && txt) {
+            img.classList.remove('visible');
+            txt.style.display = 'block';
+        }
+    }
+
+    function saveLogoUrl() {
+        const inp = document.getElementById('admin-logo-url');
+        const val = (inp?.value || '').trim();
+        if (val) localStorage.setItem(LOGO_STORAGE_KEY, val);
+        else localStorage.removeItem(LOGO_STORAGE_KEY);
+        applyBrandLogo();
+        alert(val ? 'Üst logo görseli güncellendi.' : 'Üst logo metnine geri dönüldü.');
+    }
 
     async function sha256Hex(text) {
         const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -299,20 +384,6 @@
     function lockAdminPanel() {
         sessionStorage.removeItem(ADMIN_SESSION_KEY);
         closeModal('modal-admin');
-    }
-
-    // JSONBin.io ayarları
-    const JSONBIN_ID = '6b2aad7820bef432c73f7b29';
-    const JSONBIN_API_KEY = '$2a$10$JtYi9rAiksYZcx6gaym2eeSae2VkPJ12bqqa.jgajAcEYa8wXa1Ki';
-
-    const FALLBACK_IMG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#f0eef2"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#6d2c5a" font-size="11" font-family="sans-serif">Ozsut</text></svg>'
-    );
-
-    function handleImgError(img) {
-        if (!img || img.dataset.fallbackApplied) return;
-        img.dataset.fallbackApplied = '1';
-        img.src = FALLBACK_IMG;
     }
 
     const DEFAULT_MENU = {
@@ -856,11 +927,12 @@
         logoClickTimer = setTimeout(() => { logoClickCount = 0; }, 1200);
         if (logoClickCount >= 5) {
             logoClickCount = 0;
-            openAdminModal();
+            requestAdminUnlock();
         }
     }
 
     function openAdminModal() {
+        document.getElementById('admin-logo-url').value = getLogoUrl();
         renderQrList();
         renderAdminCatList();
         renderAdminProductList();
@@ -1092,6 +1164,7 @@
         renderAdminProductList();
     }
 
+    applyBrandLogo();
     initQrContext();
     initUI();
     fetchCloudConfig();

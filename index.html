@@ -271,6 +271,35 @@
     const STORAGE_KEY = 'ozsut_menu_v4';
     const PROFILE_KEY = 'ozsut_customer_profile_v1';
     const WHATSAPP_PHONE = '905374271737';
+    const ADMIN_SESSION_KEY = 'ozsut_admin_unlocked_v1';
+    // Varsayılan örnek PIN: 1938 (SHA-256 hex)
+    const ADMIN_PIN_HASH = '1216236451699184775575361547364587565788591418407290910035682221';
+
+    async function sha256Hex(text) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function requestAdminUnlock() {
+        if (sessionStorage.getItem(ADMIN_SESSION_KEY) === '1') {
+            openAdminModal();
+            return;
+        }
+        const pin = prompt('Yönetici PIN kodunu girin:');
+        if (pin === null) return;
+        const hash = await sha256Hex(pin.trim());
+        if (hash === ADMIN_PIN_HASH) {
+            sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+            openAdminModal();
+        } else {
+            alert('PIN hatalı.');
+        }
+    }
+
+    function lockAdminPanel() {
+        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        closeModal('modal-admin');
+    }
 
     // JSONBin.io ayarları
     const JSONBIN_ID = '6b2aad7820bef432c73f7b29';

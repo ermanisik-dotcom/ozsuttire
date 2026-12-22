@@ -285,13 +285,9 @@
     const ADMIN_SESSION_KEY = 'ozsut_admin_unlocked_v1';
     const WHATSAPP_PHONE = '905374271737';
 
-    // İsteğe bağlı varsayılan logo URL'si
     const DEFAULT_LOGO_URL = '';
-
-    // İstersen sabit SHA-256 özeti tanımlayabilirsin; boşsa ilk açılışta kendi PIN'ini belirlersin
     const HARDCODED_PIN_HASH = '';
 
-    // JSONBin.io ayarları
     const JSONBIN_ID = '6b2aad7820bef432c73f7b29';
     const JSONBIN_API_KEY = '$2a$10$JtYi9rAiksYZcx6gaym2eeSae2VkPJ12bqqa.jgajAcEYa8wXa1Ki';
 
@@ -336,22 +332,14 @@
         const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
         return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
-
-    function getActivePinHash() {
-        return (localStorage.getItem(ADMIN_PIN_HASH_KEY) || HARDCODED_PIN_HASH || '').trim();
-    }
-
+    function getActivePinHash() { return (localStorage.getItem(ADMIN_PIN_HASH_KEY) || HARDCODED_PIN_HASH || '').trim(); }
     async function requestAdminUnlock() {
-        if (sessionStorage.getItem(ADMIN_SESSION_KEY) === '1') {
-            openAdminModal();
-            return;
-        }
+        if (sessionStorage.getItem(ADMIN_SESSION_KEY) === '1') { openAdminModal(); return; }
         const savedHash = getActivePinHash();
         if (!savedHash) {
             const newPin = prompt('İlk kurulum: Yeni yönetici PIN kodunu belirleyin (en az 4 karakter):');
             if (!newPin || newPin.trim().length < 4) { alert('En az 4 karakterlik PIN girin.'); return; }
-            const hash = await sha256Hex(newPin.trim());
-            localStorage.setItem(ADMIN_PIN_HASH_KEY, hash);
+            localStorage.setItem(ADMIN_PIN_HASH_KEY, await sha256Hex(newPin.trim()));
             sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
             alert('PIN kaydedildi.');
             openAdminModal();
@@ -359,27 +347,16 @@
         }
         const pin = prompt('Yönetici PIN kodunu girin:');
         if (pin === null) return;
-        const hash = await sha256Hex(pin.trim());
-        if (hash === savedHash) {
-            sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
-            openAdminModal();
-        } else {
-            alert('PIN hatalı.');
-        }
+        if (await sha256Hex(pin.trim()) === savedHash) { sessionStorage.setItem(ADMIN_SESSION_KEY, '1'); openAdminModal(); }
+        else alert('PIN hatalı.');
     }
-
     async function changeAdminPin() {
         const nextPin = prompt('Yeni yönetici PIN kodunu girin (en az 4 karakter):');
         if (!nextPin || nextPin.trim().length < 4) { alert('En az 4 karakterlik PIN girin.'); return; }
-        const hash = await sha256Hex(nextPin.trim());
-        localStorage.setItem(ADMIN_PIN_HASH_KEY, hash);
+        localStorage.setItem(ADMIN_PIN_HASH_KEY, await sha256Hex(nextPin.trim()));
         alert('Yeni PIN bu cihazda kaydedildi.');
     }
-
-    function lockAdminPanel() {
-        sessionStorage.removeItem(ADMIN_SESSION_KEY);
-        closeModal('modal-admin');
-    }
+    function lockAdminPanel() { sessionStorage.removeItem(ADMIN_SESSION_KEY); closeModal('modal-admin'); }
 
     const DEFAULT_MENU = {
         categories: [
@@ -389,43 +366,48 @@
             { id: "ozsut_mini", name: "Mini Miss Tin" },
             { id: "ozsut_dilim", name: "Dilim Pastalar" },
             { id: "ozsut_adet", name: "Adet Pastalar" },
-            { id: "ozsut_cheesecake", name: "Cheesecakeler" }
+            { id: "ozsut_cheesecake", name: "Cheesecakeler" },
+            { id: "ozsut_unlu", name: "Unlu Mamuller" },
+            { id: "ozsut_dondurma", name: "Dondurmalar" }
         ],
         products: {
             ozsut_butun: [
-                {n: "Karaorman Frambuaz (6'lık)", p: 1750, d: "Bütün Pasta (6 Kişilik)", i: "", available: true},
-                {n: "Karaorman Krokan (6'lık)", p: 1750, d: "Bütün Pasta (6 Kişilik)", i: "", available: true},
-                {n: "Karaorman Fıstık (6'lık)", p: 1750, d: "Bütün Pasta (6 Kişilik)", i: "", available: true},
-                {n: "Özsüt'ün Aynası (4'lük)", p: 1350, d: "Bütün Pasta (4 Kişilik)", i: "", available: true}
+                {n: "Karaorman Frambuaz (6'lık)", p: 1750, d: "Yaprak beyaz çikolata ile süslenmiş, sade genoise kek katları arasında frambuaz ve krema (6-8 Kişilik)", i: "", available: true},
+                {n: "Karaorman Krokan (6'lık)", p: 1750, d: "Fındıklı çikolata ile kaplı, kakaolu genoise kek katları arasında çikolatalı mus (6-8 Kişilik)", i: "", available: true},
+                {n: "Karaorman Krokan (4 Kişilik)", p: 1280, d: "Fındıklı çikolata ile kaplı, kakaolu genoise kek katları arasında çikolatalı mus", i: "", available: true},
+                {n: "Karaorman Fıstık (6'lık)", p: 1750, d: "Bitter çikolata ve Antep fıstığı ile süslenmiş kakaolu genoise kek katları arasında krema", i: "", available: true},
+                {n: "Karaorman Fıstık (4 Kişilik)", p: 1360, d: "Bitter çikolata ve Antep fıstığı ile süslenmiş kakaolu genoise kek katları arasında krema", i: "", available: true},
+                {n: "Çikolata Trio (6-8 Kişilik)", p: 1360, d: "Kakaolu kek katları arasında bitter, sütlü ve fildişi çikolatalı 3 kat krema", i: "", available: true},
+                {n: "Özsüt'ün Aynası (4'lük)", p: 1350, d: "Kakaolu kek katları arasında yaban mersini ile hazırlanmış özel mus, meyve katmanları (4 Kişilik)", i: "", available: true}
             ],
             ozsut_sutlu: [
-                {n: "Kazandibi", p: 280, d: "Özsüt Tatlı Menüsü", i: "", available: true},
+                {n: "Kazandibi", p: 280, d: "Süt, şeker, sübye, süt kreması", i: "", available: true},
                 {n: "Fıstıklı Kazandibi", p: 315, d: "Özsüt Tatlı Menüsü", i: "", available: true},
                 {n: "Tavukgöğsü", p: 290, d: "Özsüt Tatlı Menüsü", i: "", available: true},
-                {n: "Tavukgöğsü Kazandibi", p: 290, d: "Özsüt Tatlı Menüsü", i: "", available: true},
-                {n: "Profiterol", p: 305, d: "Özsüt Tatlı Menüsü", i: "", available: true},
-                {n: "Supangle", p: 305, d: "Özsüt Tatlı Menüsü", i: "", available: true},
-                {n: "Fırın Sütlaç", p: 290, d: "Özsüt Tatlı Menüsü", i: "", available: true},
-                {n: "Aşure", p: 280, d: "Özsüt Tatlı Menüsü", i: "", available: true},
-                {n: "Keşkül", p: 280, d: "Özsüt Tatlı Menüsü", i: "", available: true},
+                {n: "Tavukgöğsü Kazandibi", p: 290, d: "Tavukgöğsünün dibinin özel ocaklarda karamelize edilmesiyle hazırlanmaktadır", i: "", available: true},
+                {n: "Profiterol", p: 305, d: "Özel çikolata sosu, şu hamuru, süt kreması, süt", i: "", available: true},
+                {n: "Supangle", p: 305, d: "Kakaolu kek, damla çikolata, özel çikolatalı supangle kreması", i: "", available: true},
+                {n: "Fırın Sütlaç", p: 290, d: "Süt, şeker, sübye, yumurta, pirinç", i: "", available: true},
+                {n: "Aşure", p: 280, d: "Buğday, fasulye, nohut, şeker, incir, kuş üzümü, susam, ceviz, pirinç unu", i: "", available: true},
+                {n: "Keşkül", p: 280, d: "Süt, şeker, sübye, badem, vanilya, yumurta", i: "", available: true},
                 {n: "Sakızlı Muhallebi", p: 280, d: "Özsüt Tatlı Menüsü", i: "", available: true},
                 {n: "Antep Fıstıklı Muhallebi", p: 475, d: "Özsüt Tatlı Menüsü", i: "", available: true},
                 {n: "Vişneli Muhallebi", p: 335, d: "Özsüt Tatlı Menüsü", i: "", available: true},
                 {n: "İncirli Muhallebi", p: 335, d: "Özsüt Tatlı Menüsü", i: "", available: true},
                 {n: "Çilekli Çikolatalı Muhallebi", p: 335, d: "Özsüt Tatlı Menüsü", i: "", available: true},
-                {n: "Karamelli Trileçe", p: 280, d: "Özsüt Tatlı Menüsü", i: "", available: true},
+                {n: "Karamelli Trileçe", p: 280, d: "Krema ve süt karışımı ile ıslatılmış, fındıklı özel kek, karamel sos ile", i: "", available: true},
                 {n: "Zerdeli Sütlaç", p: 335, d: "Özsüt Tatlı Menüsü", i: "", available: true},
-                {n: "Ekmek Kadayıfı", p: 280, d: "Kaymaklı Opsiyonu: 425 ₺", i: "", available: true},
+                {n: "Ekmek Kadayıfı", p: 280, d: "En kaliteli malzemelerle ve geleneksel yöntemlerle hazırlanan Osmanlı saray tatlısı (Kaymaklı Opsiyonu: 425 ₺)", i: "", available: true},
                 {n: "Peynir Tatlısı", p: 280, d: "Kaymaklı Opsiyonu: 425 ₺", i: "", available: true},
-                {n: "Asansör", p: 525, d: "Özsüt Tatlı Menüsü", i: "", available: true},
+                {n: "Asansör", p: 525, d: "Ekmek kadayıfı üzerine yarım porsiyon kazandibi, 2 top kaymaklı dondurma", i: "", available: true},
                 {n: "Nostalji", p: 525, d: "Özsüt Tatlı Menüsü", i: "", available: true},
-                {n: "Kaymak", p: 145, d: "Porsiyon Kaymak", i: "", available: true}
+                {n: "Kaymak", p: 145, d: "Günlük çiftlik sütünden (40 gr.)", i: "", available: true}
             ],
             ozsut_kutu: [
-                {n: "Frambuazlı", p: 375, d: "Porsiyon Kutu Pasta", i: "", available: true},
+                {n: "Frambuazlı", p: 375, d: "Frambuazlı şurup ile ıslatılmış kakaolu genoise kek, çikolatalı pastacı kreması", i: "", available: true},
                 {n: "Krokanlı", p: 340, d: "Porsiyon Kutu Pasta", i: "", available: true},
                 {n: "Çikolatalı", p: 340, d: "Porsiyon Kutu Pasta", i: "", available: true},
-                {n: "Özsüt Muzlu Mag", p: 375, d: "Porsiyon Kutu Pasta", i: "", available: true},
+                {n: "Özsüt Muzlu Mag", p: 375, d: "Vanilyalı özel mag kreması, bisküvi parçaları, taze muz dilimleri", i: "", available: true},
                 {n: "Özsüt Çilekli Mag", p: 375, d: "Porsiyon Kutu Pasta", i: "", available: true},
                 {n: "Yer Fıstıklı & Çikolatalı", p: 340, d: "Porsiyon Kutu Pasta", i: "", available: true}
             ],
@@ -441,19 +423,19 @@
                 {n: "Karaorman Vişne", p: 345, d: "Porsiyon Dilim Pasta", i: "", available: true},
                 {n: "Kanaş", p: 350, d: "Porsiyon Dilim Pasta", i: "", available: true},
                 {n: "Meyve Bahçesi", p: 350, d: "Porsiyon Dilim Pasta", i: "", available: true},
-                {n: "Tiramisu", p: 345, d: "Porsiyon Dilim Pasta", i: "", available: true},
-                {n: "Özsüt'ün Aynası", p: 345, d: "Porsiyon Dilim Pasta", i: "", available: true},
+                {n: "Tiramisu", p: 345, d: "Kahveli şurup ile ıslatılmış sade tiramisu keki, orijinal mascarpone peyniri ile", i: "", available: true},
+                {n: "Özsüt'ün Aynası", p: 345, d: "Kakaolu kek katları arasında yaban mersini ile hazırlanmış özel mus, meyve katmanları", i: "", available: true},
                 {n: "Çikolata Trio", p: 345, d: "Porsiyon Dilim Pasta", i: "", available: true},
                 {n: "Çilek & Badem", p: 345, d: "Porsiyon Dilim Pasta", i: "", available: true},
                 {n: "Yaban Mersini & Limon", p: 345, d: "Porsiyon Dilim Pasta", i: "", available: true}
             ],
             ozsut_adet: [
-                {n: "Mozaik Pasta", p: 310, d: "Porsiyon Adet Pasta", i: "", available: true},
+                {n: "Mozaik Pasta", p: 310, d: "Çifte kavrulmuş bisküvi, bitter çikolatalı özel sos, portakal parçaları", i: "", available: true},
                 {n: "Frambuaz Küpü", p: 375, d: "Porsiyon Adet Pasta", i: "", available: true},
-                {n: "Meyve Küpü", p: 375, d: "Porsiyon Adet Pasta", i: "", available: true},
+                {n: "Meyve Küpü", p: 375, d: "Sade kek katları arasında özel Özsüt kreması, şeftali, ananas, armut parçaları", i: "", available: true},
                 {n: "Özsüt'ün Aynası", p: 375, d: "Porsiyon Adet Pasta", i: "", available: true},
-                {n: "Gülücük", p: 375, d: "Porsiyon Adet Pasta", i: "", available: true},
-                {n: "Balım", p: 500, d: "Porsiyon Adet Pasta", i: "", available: true},
+                {n: "Gülücük", p: 375, d: "Çocuklar için; alt kısmında kakaolu kek, üzerine muzlu mus, üst kısımda özel süsleme", i: "", available: true},
+                {n: "Balım", p: 500, d: "Sade kek katları arasında karamel sos, karamel çikolatalı mus, bal ile karamelize sunum", i: "", available: true},
                 {n: "Sufle", p: 500, d: "Porsiyon Adet Pasta", i: "", available: true},
                 {n: "Rituelle", p: 460, d: "Porsiyon Adet Pasta", i: "", available: true},
                 {n: "Limmu", p: 375, d: "Porsiyon Adet Pasta", i: "", available: true},
@@ -465,12 +447,19 @@
                 {n: "Miss Unicorn", p: 635, d: "Porsiyon Adet Pasta", i: "", available: true}
             ],
             ozsut_cheesecake: [
-                {n: "Frambuazlı Cheesecake", p: 345, d: "Porsiyon Cheesecake", i: "", available: true},
-                {n: "Vişneli Cheesecake", p: 345, d: "Porsiyon Cheesecake", i: "", available: true},
-                {n: "Limonlu Cheesecake", p: 345, d: "Porsiyon Cheesecake", i: "", available: true},
+                {n: "Frambuazlı Cheesecake", p: 345, d: "Bademli kıtır sable üstüne özel krema, frambuaz sosu", i: "", available: true},
+                {n: "Vişneli Cheesecake", p: 345, d: "Bademli kıtır sable üstüne özel krema, vişne sosu", i: "", available: true},
+                {n: "Limonlu Cheesecake", p: 345, d: "Bademli kıtır sable üstüne özel krema, limon sosu", i: "", available: true},
                 {n: "Çikolatalı Cheesecake", p: 345, d: "Porsiyon Cheesecake", i: "", available: true},
                 {n: "Çilekli Cheesecake", p: 345, d: "Porsiyon Cheesecake", i: "", available: true},
-                {n: "Özsüt San Sebastian Cheesecake", p: 395, d: "Porsiyon Cheesecake", i: "", available: true}
+                {n: "Özsüt San Sebastian Cheesecake", p: 395, d: "Tek kişilik", i: "", available: true}
+            ],
+            ozsut_unlu: [
+                {n: "Çikolatalı Kruvasan", p: 272, d: "Çikolata", i: "", available: true}
+            ],
+            ozsut_dondurma: [
+                {n: "Dondurma (Top)", p: 92, d: "Seçeceğiniz çeşit ile", i: "", available: true},
+                {n: "Dondurma (1 kg.)", p: 1400, d: "Tek kişilik", i: "", available: true}
             ]
         }
     };

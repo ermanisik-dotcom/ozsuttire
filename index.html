@@ -88,6 +88,7 @@
         .btn-final { width: 100%; background: #27ae60; color: white; border: none; padding: 16px; border-radius: 12px; font-weight: 700; font-size: 16px; margin-top: 10px; cursor: pointer; }
         .btn-admin { background: var(--primary); color: white; border: none; padding: 10px; border-radius: 8px; font-weight: 700; cursor: pointer; width: 100%; margin-top: 10px; }
         .btn-io { background: #34495e; color: white; border: none; padding: 9px; border-radius: 8px; font-weight: 700; cursor: pointer; flex: 1; font-size: 12px; }
+        .btn-stock-copy { background: #16a085; color: white; border: none; padding: 9px; border-radius: 8px; font-weight: 700; cursor: pointer; flex: 1.2; font-size: 12px; }
 
         .cart-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #f2f2f2; }
         .qty-box { display: flex; align-items: center; gap: 8px; background: #f4f4f6; padding: 4px; border-radius: 8px; }
@@ -212,9 +213,10 @@
         </div>
         <hr style="border:0; border-top:1px solid #eee; margin:10px 0;">
 
-        <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
             <button class="btn-io" onclick="exportMenuJSON()">JSON İndir</button>
             <button class="btn-io" onclick="document.getElementById('json-file-input').click()">JSON Yükle</button>
+            <button class="btn-stock-copy" onclick="copyStockConfig()">Stok Kodu Kopyala</button>
             <input type="file" id="json-file-input" accept="application/json,.json" style="display:none" onchange="importMenuJSON(event)">
         </div>
 
@@ -264,8 +266,10 @@
 </div>
 
 <script src="images.js"></script>
+<script src="stock.js"></script>
 <script>
     const STORAGE_KEY = 'ozsut_menu_v4';
+    const STOCK_DIRTY_KEY = 'ozsut_stock_dirty_v1';
     const PROFILE_KEY = 'ozsut_customer_profile_v1';
     const WHATSAPP_PHONE = '905374271737';
     const FALLBACK_IMG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
@@ -394,8 +398,26 @@
         });
     }
 
+    function applyExternalStock({ force = false } = {}) {
+        const stockMap = window.MENU_STOCK;
+        if (!stockMap || typeof stockMap !== 'object') return;
+        const isDirty = localStorage.getItem(STOCK_DIRTY_KEY) === '1';
+        if (isDirty && !force) return;
+
+        Object.keys(menuData.products || {}).forEach(catId => {
+            (menuData.products[catId] || []).forEach(item => {
+                const key = `${catId}:${item.n}`;
+                if (typeof stockMap[key] === 'boolean') {
+                    item.available = stockMap[key];
+                }
+            });
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData));
+    }
+
     let menuData = loadMenu();
     applyExternalImages();
+    applyExternalStock();
 
     let cart = [];
     let tempItem = null;
@@ -848,6 +870,7 @@
     function toggleStock(catId, idx, checked) {
         if (!menuData.products[catId]?.[idx]) return;
         menuData.products[catId][idx].available = checked;
+        localStorage.setItem(STOCK_DIRTY_KEY, '1');
         saveMenuToStorage();
     }
 
@@ -887,6 +910,7 @@
                 const parsed = JSON.parse(reader.result);
                 if (!Array.isArray(parsed.categories) || !parsed.products) throw new Error();
                 menuData = parsed;
+                localStorage.setItem(STOCK_DIRTY_KEY, '1');
                 saveMenuToStorage();
                 renderAdminCatList();
                 renderAdminProductList();
@@ -894,6 +918,24 @@
             } catch { alert('Geçersiz JSON dosyası.'); }
         };
         reader.readAsText(file);
+    }
+
+    function copyStockConfig() {
+        const out = {};
+        menuData.categories.forEach(cat => {
+            (menuData.products[cat.id] || []).forEach(item => {
+                if (item.available === false) out[`${cat.id}:${item.n}`] = false;
+            });
+        });
+        const text = `window.MENU_STOCK = ${JSON.stringify(out, null, 4)};`;
+        if (navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(text).then(
+                () => alert('Stok kodu kopyalandı. GitHub kök dizinindeki stock.js içine yapıştır.'),
+                () => prompt('Aşağıdaki kodu kopyalayıp stock.js içine yapıştır:', text)
+            );
+        } else {
+            prompt('Aşağıdaki kodu kopyalayıp stock.js içine yapıştır:', text);
+        }
     }
 
     function renderQrList() {
@@ -931,15 +973,24 @@
     }
 
     function copyText(encodedUrl) {
-        navigator.clipboard?.writeText(decodeURIComponent(encodedUrl));
-        alert('Link kopyalandı.');
+        const text = decodeURIComponent(encodedUrl);
+        if (navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(text).then(
+                () => alert('Link kopyalandı.'),
+                () => prompt('Linki kopyala:', text)
+            );
+        } else {
+            prompt('Linki kopyala:', text);
+        }
     }
 
     function resetMenuToDefault() {
         if (!confirm('Menüyü varsayılan Özsüt listesine sıfırlamak istiyor musunuz?')) return;
         localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(STOCK_DIRTY_KEY);
         menuData = cloneDefault();
         applyExternalImages();
+        applyExternalStock({ force: true });
         saveMenuToStorage();
         renderAdminCatList();
         renderAdminProductList();

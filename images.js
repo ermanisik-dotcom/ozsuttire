@@ -1,6 +1,6 @@
 window.MENU_IMAGES = {
     // Sütlü & Şerbetli Tatlılar
-    "ozsut_sutlu:Kazandibi": "",
+    "ozsut_sutlu:Kazandibi": "Kazandibi.jpeg",
     "ozsut_sutlu:Fıstıklı Kazandibi": "",
     "ozsut_sutlu:Tavukgöğsü": "",
     "ozsut_sutlu:Tavukgöğsü Kazandibi": "",

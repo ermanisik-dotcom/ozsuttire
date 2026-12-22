@@ -1,15 +1,21 @@
 window.MENU_IMAGES = {
+    // Bütün Pastalar (6'lık: 1750 TL, 4'lük: 1350 TL)
+    "ozsut_butun:Karaorman Frambuaz (6'lık)": "Karaorman Frambuaz 6.jpeg",
+    "ozsut_butun:Karaorman Krokan (6'lık)": "Karaorman Krokan 6.jpeg",
+    "ozsut_butun:Karaorman Fıstık (6'lık)": "Karaorman Fıstık 6lık.jpeg",
+    "ozsut_butun:Özsüt'ün Aynası (4'lük)": "Özsütün Aynası 4lük.jpeg",
+
     // Sütlü & Şerbetli Tatlılar
     "ozsut_sutlu:Kazandibi": "Kazandibi.jpeg",
     "ozsut_sutlu:Fıstıklı Kazandibi": "",
     "ozsut_sutlu:Tavukgöğsü": "",
-    "ozsut_sutlu:Tavukgöğsü Kazandibi": "Tavakgöğsü Kazandibi.jpeg",
+    "ozsut_sutlu:Tavukgöğsü Kazandibi": "Tavukgöğsü Kazandibi.jpeg",
     "ozsut_sutlu:Profiterol": "Profiterol.jpeg",
     "ozsut_sutlu:Supangle": "Supangle.jpeg",
     "ozsut_sutlu:Fırın Sütlaç": "Fırın Sütlaç.jpeg",
     "ozsut_sutlu:Aşure": "Aşure.jpeg",
     "ozsut_sutlu:Keşkül": "Keşkül.jpeg",
-    "ozsut_sutlu:Sakızlı Muhallebi": "Sakızl Muhallebi.jpeg",
+    "ozsut_sutlu:Sakızlı Muhallebi": "Sakızlı Muhallebi.jpeg",
     "ozsut_sutlu:Antep Fıstıklı Muhallebi": "",
     "ozsut_sutlu:Vişneli Muhallebi": "",
     "ozsut_sutlu:İncirli Muhallebi": "",
@@ -26,7 +32,7 @@ window.MENU_IMAGES = {
     "ozsut_adet:Mozaik Pasta": "Mozaik.jpeg",
     "ozsut_adet:Frambuaz Küpü": "Frambuaz Küpü.jpeg",
     "ozsut_adet:Meyve Küpü": "Meyve Küpü.jpeg",
-    "ozsut_adet:Özsüt'ün Aynası": "Özsüt'ün Aynası",
+    "ozsut_adet:Özsüt'ün Aynası": "Özsüt'ün Aynası.jpeg",
     "ozsut_adet:Gülücük": "Gülücük.jpeg",
     "ozsut_adet:Balım": "",
     "ozsut_adet:Sufle": "",

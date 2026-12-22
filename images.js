@@ -1,9 +1,9 @@
 window.MENU_IMAGES = {
     // Özsüt - Dilim Pastalar
-    "ozsut_dilim:Özsüt'ün Aynası": "images/ozsutun-aynasi-dilim.jpeg",
-    "ozsut_dilim:Karaorman Frambuaz": "images/Karaorman Frambuaz dilim.jpeg",
-    "ozsut_dilim:Karaorman Krokan": "images/Karaorman Krokan 4.jpeg",
-    "ozsut_dilim:Karaorman Fıstık": "images/Karaorman Fıstık 4lük.jpeg",
+    "ozsut_dilim:Özsüt'ün Aynası": "ozsutun-aynasi-dilim.jpeg",
+    "ozsut_dilim:Karaorman Frambuaz": "Karaorman Frambuaz dilim.jpeg",
+    "ozsut_dilim:Karaorman Krokan": "Karaorman Krokan 4.jpeg",
+    "ozsut_dilim:Karaorman Fıstık": "Karaorman Fıstık 4lük.jpeg",
     "ozsut_dilim:Karaorman Muz": "",
     "ozsut_dilim:Karaorman Vişne": "",
     "ozsut_dilim:Kanaş": "",
@@ -20,7 +20,7 @@ window.MENU_IMAGES = {
     "ozsut_sutlu:Tavukgöğsü Kazandibi": "",
     "ozsut_sutlu:Profiterol": "",
     "ozsut_sutlu:Supangle": "",
-    "ozsut_sutlu:Fırın Sütlaç": "images/Fırın Sütlaç.jpeg",
+    "ozsut_sutlu:Fırın Sütlaç": "Fırın Sütlaç.jpeg",
     "ozsut_sutlu:Aşure": "",
     "ozsut_sutlu:Keşkül": "",
     "ozsut_sutlu:Sakızlı Muhallebi": "",
@@ -30,14 +30,14 @@ window.MENU_IMAGES = {
     "ozsut_sutlu:Çilekli Çikolatalı Muhallebi": "",
     "ozsut_sutlu:Karamelli Trileçe": "",
     "ozsut_sutlu:Zerdeli Sütlaç": "",
-    "ozsut_sutlu:Ekmek Kadayıfı": "images/Ekmek Kadayıfı.jpeg",
+    "ozsut_sutlu:Ekmek Kadayıfı": "Ekmek Kadayıfı.jpeg",
     "ozsut_sutlu:Peynir Tatlısı": "",
     "ozsut_sutlu:Asansör": "",
     "ozsut_sutlu:Nostalji": "",
-    "ozsut_sutlu:Kaymak": "images/Kaymak.jpeg",
+    "ozsut_sutlu:Kaymak": "Kaymak.jpeg",
 
     // Özsüt - Kutu Pastalar
-    "ozsut_kutu:Frambuazlı Kutu Pasta": "images/Framboazlı Bardak Pasta.jpeg",
+    "ozsut_kutu:Frambuazlı Kutu Pasta": "Framboazlı Bardak Pasta.jpeg",
     "ozsut_kutu:Krokanlı Kutu Pasta": "",
     "ozsut_kutu:Çikolatalı Kutu Pasta": "",
     "ozsut_kutu:Özsüt Muzlu Mag": "",
@@ -53,7 +53,7 @@ window.MENU_IMAGES = {
     "ozsut_adet:Frambuaz Köpük": "",
     "ozsut_adet:Meyve Küpü": "",
     "ozsut_adet:Özsüt'ün Aynası": "",
-    "ozsut_adet:Gülücük": "images/Gülücük.jpeg",
+    "ozsut_adet:Gülücük": "Gülücük.jpeg",
     "ozsut_adet:Balım": "",
     "ozsut_adet:Sufle": "",
     "ozsut_adet:Rituelle": "",
@@ -66,7 +66,7 @@ window.MENU_IMAGES = {
     "ozsut_adet:Miss Unicorn": "",
 
     // Özsüt - Cheesecake'ler
-    "ozsut_cheesecake:Frambuazlı Cheesecake": "images/Framboaz Cheesecake dilim.jpeg",
+    "ozsut_cheesecake:Frambuazlı Cheesecake": "Framboaz Cheesecake dilim.jpeg",
     "ozsut_cheesecake:Vişneli Cheesecake": "",
     "ozsut_cheesecake:Limonlu Cheesecake": "",
     "ozsut_cheesecake:Çikolatalı Cheesecake": "",

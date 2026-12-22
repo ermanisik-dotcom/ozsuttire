@@ -1,28 +1,75 @@
 window.MENU_IMAGES = {
-    // Bütün Pastalar (4'lük / 6'lık — kategori kodunu index.html'dekiyle aynı tut)
-    "ozsut_butun:Karaorman Frambuaz": "Karaorman Frambuaz 6.jpeg",
-    "ozsut_butun:Karaorman Krokan": "Karaorman Krokan 6.jpeg",
-    "ozsut_butun:Karaorman Fıstık": "Karaorman Fıstık 6lık.jpeg",
-    "ozsut_butun:Özsüt'ün Aynası": "Özsütün Aynası 4lük.jpeg",
+    // Sütlü & Şerbetli Tatlılar
+    "ozsut_sutlu:Kazandibi": "",
+    "ozsut_sutlu:Fıstıklı Kazandibi": "",
+    "ozsut_sutlu:Tavukgöğsü": "",
+    "ozsut_sutlu:Tavukgöğsü Kazandibi": "",
+    "ozsut_sutlu:Profiterol": "",
+    "ozsut_sutlu:Supangle": "",
+    "ozsut_sutlu:Fırın Sütlaç": "Fırın Sütlaç.jpeg",
+    "ozsut_sutlu:Aşure": "",
+    "ozsut_sutlu:Keşkül": "",
+    "ozsut_sutlu:Sakızlı Muhallebi": "",
+    "ozsut_sutlu:Antep Fıstıklı Muhallebi": "",
+    "ozsut_sutlu:Vişneli Muhallebi": "",
+    "ozsut_sutlu:İncirli Muhallebi": "",
+    "ozsut_sutlu:Çilekli Çikolatalı Muhallebi": "",
+    "ozsut_sutlu:Karamelli Trileçe": "",
+    "ozsut_sutlu:Zerdeli Sütlaç": "",
+    "ozsut_sutlu:Ekmek Kadayıfı": "Ekmek Kadayıfı.jpeg",
+    "ozsut_sutlu:Peynir Tatlısı": "",
+    "ozsut_sutlu:Asansör": "",
+    "ozsut_sutlu:Nostalji": "",
+    "ozsut_sutlu:Kaymak": "Kaymak.jpeg",
+
+    // Adet Pastalar
+    "ozsut_adet:Mozaik Pasta": "",
+    "ozsut_adet:Frambuaz Küpü": "",
+    "ozsut_adet:Meyve Küpü": "",
+    "ozsut_adet:Özsüt'ün Aynası": "",
+    "ozsut_adet:Gülücük": "Gülücük.jpeg",
+    "ozsut_adet:Balım": "",
+    "ozsut_adet:Sufle": "",
+    "ozsut_adet:Rituelle": "",
+    "ozsut_adet:Limmu": "",
+    "ozsut_adet:Tiramisu": "",
+    "ozsut_adet:Vanilyalı Cheesecake": "",
+    "ozsut_adet:Mini Ahtapot": "",
+    "ozsut_adet:Bay Kurbağa": "",
+    "ozsut_adet:Bayan Kuzu": "",
+    "ozsut_adet:Miss Unicorn": "",
+
+    // Kutu Pastalar
+    "ozsut_kutu:Frambuazlı": "Framboazlı Bardak Pasta.jpeg",
+    "ozsut_kutu:Krokanlı": "",
+    "ozsut_kutu:Çikolatalı": "",
+    "ozsut_kutu:Özsüt Muzlu Mag": "",
+    "ozsut_kutu:Özsüt Çilekli Mag": "",
+    "ozsut_kutu:Yer Fıstıklı & Çikolatalı": "",
+
+    // Mini Miss Tin
+    "ozsut_mini:Mini Miss Tin Tiramisu": "",
+    "ozsut_mini:Mini Miss Tin Ananas & Badem": "",
 
     // Dilim Pastalar
     "ozsut_dilim:Karaorman Frambuaz": "Karaorman Frambuaz dilim.jpeg",
     "ozsut_dilim:Karaorman Krokan": "Karaorman Krokan 4.jpeg",
     "ozsut_dilim:Karaorman Fıstık": "Karaorman Fıstık 4lük.jpeg",
+    "ozsut_dilim:Karaorman Muz": "",
+    "ozsut_dilim:Karaorman Vişne": "",
+    "ozsut_dilim:Kanaş": "",
+    "ozsut_dilim:Meyve Bahçesi": "",
+    "ozsut_dilim:Tiramisu": "",
     "ozsut_dilim:Özsüt'ün Aynası": "ozsutun-aynasi-dilim.jpeg",
+    "ozsut_dilim:Çikolata Trio": "",
+    "ozsut_dilim:Çilek & Badem": "",
+    "ozsut_dilim:Yaban Mersini & Limon": "",
 
-    // Sütlü & Şerbetli Tatlılar
-    "ozsut_sutlu:Fırın Sütlaç": "Fırın Sütlaç.jpeg",
-    "ozsut_sutlu:Ekmek Kadayıfı": "Ekmek Kadayıfı.jpeg",
-    "ozsut_sutlu:Kaymak": "Kaymak.jpeg",
-    "ozsut_sutlu:Dondurma": "Dondurma.jpeg",
-
-    // Kutu Pastalar
-    "ozsut_kutu:Frambuazlı Kutu Pasta": "Framboazlı Bardak Pasta.jpeg",
-
-    // Adet Pastalar
-    "ozsut_adet:Gülücük": "Gülücük.jpeg",
-
-    // Cheesecake'ler
-    "ozsut_cheesecake:Frambuazlı Cheesecake": "Framboaz Cheesecake dilim.jpeg"
+    // Cheesecakeler
+    "ozsut_cheesecake:Frambuazlı Cheesecake": "Framboaz Cheesecake dilim.jpeg",
+    "ozsut_cheesecake:Vişneli Cheesecake": "",
+    "ozsut_cheesecake:Limonlu Cheesecake": "",
+    "ozsut_cheesecake:Çikolatalı Cheesecake": "",
+    "ozsut_cheesecake:Çilekli Cheesecake": "",
+    "ozsut_cheesecake:Özsüt San Sebastian Cheesecake": ""
 };

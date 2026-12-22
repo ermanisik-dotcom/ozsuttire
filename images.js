@@ -34,7 +34,7 @@ window.MENU_IMAGES = {
     "ozsut_adet:Meyve Küpü": "Meyve Küpü.jpeg",
     "ozsut_adet:Özsüt'ün Aynası": "Özsüt'ün Aynası.jpeg",
     "ozsut_adet:Gülücük": "Gülücük.jpeg",
-    "ozsut_adet:Balım": "",
+    "ozsut_adet:Balım": "Balım.jpeg",
     "ozsut_adet:Sufle": "",
     "ozsut_adet:Rituelle": "",
     "ozsut_adet:Limmu": "",
@@ -48,8 +48,8 @@ window.MENU_IMAGES = {
     // Kutu Pastalar
     "ozsut_kutu:Frambuazlı": "Frambuazlı Bardak Pasta.jpeg",
     "ozsut_kutu:Krokanlı": "",
-    "ozsut_kutu:Çikolatalı": "",
-    "ozsut_kutu:Özsüt Muzlu Mag": "",
+    "ozsut_kutu:Çikolatalı": "Çikolatalı Bardak Pasta.jpeg",
+    "ozsut_kutu:Özsüt Muzlu Mag": "Muzlu Magnolia.jpeg",
     "ozsut_kutu:Özsüt Çilekli Mag": "",
     "ozsut_kutu:Yer Fıstıklı & Çikolatalı": "",
 

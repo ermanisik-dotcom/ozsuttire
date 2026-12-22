@@ -88,7 +88,7 @@
         .btn-final { width: 100%; background: #27ae60; color: white; border: none; padding: 16px; border-radius: 12px; font-weight: 700; font-size: 16px; margin-top: 10px; cursor: pointer; }
         .btn-admin { background: var(--primary); color: white; border: none; padding: 10px; border-radius: 8px; font-weight: 700; cursor: pointer; width: 100%; margin-top: 10px; }
         .btn-io { background: #34495e; color: white; border: none; padding: 9px; border-radius: 8px; font-weight: 700; cursor: pointer; flex: 1; font-size: 12px; }
-        .btn-stock-copy { background: #16a085; color: white; border: none; padding: 9px; border-radius: 8px; font-weight: 700; cursor: pointer; flex: 1.2; font-size: 12px; }
+        .btn-sync-save { background: #27ae60; color: white; border: none; padding: 9px; border-radius: 8px; font-weight: 700; cursor: pointer; flex: 1.3; font-size: 12px; }
 
         .cart-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #f2f2f2; }
         .qty-box { display: flex; align-items: center; gap: 8px; background: #f4f4f6; padding: 4px; border-radius: 8px; }
@@ -214,11 +214,12 @@
         <hr style="border:0; border-top:1px solid #eee; margin:10px 0;">
 
         <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+            <button class="btn-sync-save" onclick="syncCloudConfig()">Stok ve Sırayı Herkese Kaydet</button>
             <button class="btn-io" onclick="exportMenuJSON()">JSON İndir</button>
             <button class="btn-io" onclick="document.getElementById('json-file-input').click()">JSON Yükle</button>
-            <button class="btn-stock-copy" onclick="copyStockConfig()">Stok Kodu Kopyala</button>
             <input type="file" id="json-file-input" accept="application/json,.json" style="display:none" onchange="importMenuJSON(event)">
         </div>
+        <div id="sync-status-msg" style="font-size:12px; color:#555; margin-bottom:10px;"></div>
 
         <h4>🔗 Masa / Paket QR Link Üretici</h4>
         <div style="display:flex; gap:8px;">
@@ -266,12 +267,15 @@
 </div>
 
 <script src="images.js"></script>
-<script src="stock.js"></script>
 <script>
     const STORAGE_KEY = 'ozsut_menu_v4';
-    const STOCK_DIRTY_KEY = 'ozsut_stock_dirty_v1';
     const PROFILE_KEY = 'ozsut_customer_profile_v1';
     const WHATSAPP_PHONE = '905374271737';
+
+    // JSONBin.io ayarları (kendi Bin ID ve X-Master-Key değerlerini gir)
+    const JSONBIN_ID = 'BURAYA_BIN_ID_YAZ';
+    const JSONBIN_API_KEY = 'BURAYA_MASTER_KEY_YAZ';
+
     const FALLBACK_IMG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
         '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#f0eef2"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#6d2c5a" font-size="11" font-family="sans-serif">Ozsut</text></svg>'
     );
@@ -398,12 +402,12 @@
         });
     }
 
-    function applyExternalStock({ force = false } = {}) {
-        const stockMap = window.MENU_STOCK;
-        if (!stockMap || typeof stockMap !== 'object') return;
-        const isDirty = localStorage.getItem(STOCK_DIRTY_KEY) === '1';
-        if (isDirty && !force) return;
+    function isCloudConfigured() {
+        return JSONBIN_ID && !JSONBIN_ID.startsWith('BURAYA_') && JSONBIN_API_KEY && !JSONBIN_API_KEY.startsWith('BURAYA_');
+    }
 
+    function applyStockMap(stockMap) {
+        if (!stockMap || typeof stockMap !== 'object') return;
         Object.keys(menuData.products || {}).forEach(catId => {
             (menuData.products[catId] || []).forEach(item => {
                 const key = `${catId}:${item.n}`;
@@ -412,12 +416,96 @@
                 }
             });
         });
+    }
+
+    function applyCategoryOrder(order) {
+        if (!Array.isArray(order) || order.length === 0) return;
+        const rank = new Map(order.map((id, i) => [id, i]));
+        menuData.categories.sort((a, b) => {
+            const ra = rank.has(a.id) ? rank.get(a.id) : Number.MAX_SAFE_INTEGER;
+            const rb = rank.has(b.id) ? rank.get(b.id) : Number.MAX_SAFE_INTEGER;
+            return ra - rb;
+        });
+    }
+
+    function applyCategoryNames(names) {
+        if (!names || typeof names !== 'object') return;
+        menuData.categories.forEach(cat => {
+            if (typeof names[cat.id] === 'string' && names[cat.id].trim()) {
+                cat.name = names[cat.id].trim();
+            }
+        });
+    }
+
+    function buildCloudPayload() {
+        const stock = {};
+        const categoryNames = {};
+        menuData.categories.forEach(cat => {
+            categoryNames[cat.id] = cat.name;
+            (menuData.products[cat.id] || []).forEach(item => {
+                stock[`${cat.id}:${item.n}`] = item.available !== false;
+            });
+        });
+        return {
+            stock,
+            categoryOrder: menuData.categories.map(cat => cat.id),
+            categoryNames
+        };
+    }
+
+    function applyCloudRecord(record) {
+        if (!record || typeof record !== 'object') return;
+        const stockMap = record.stock && typeof record.stock === 'object' ? record.stock : record;
+        applyStockMap(stockMap);
+        if (Array.isArray(record.categoryOrder)) {
+            applyCategoryOrder(record.categoryOrder);
+        }
+        if (record.categoryNames && typeof record.categoryNames === 'object') {
+            applyCategoryNames(record.categoryNames);
+        }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData));
+    }
+
+    async function fetchCloudConfig() {
+        if (!isCloudConfigured()) return;
+        try {
+            const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_ID}/latest`, {
+                headers: { 'X-Master-Key': JSONBIN_API_KEY }
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data && data.record && typeof data.record === 'object') {
+                applyCloudRecord(data.record);
+                initUI();
+            }
+        } catch {}
+    }
+
+    async function syncCloudConfig() {
+        const msg = document.getElementById('sync-status-msg');
+        if (!isCloudConfigured()) {
+            msg.textContent = 'Önce index.html içinde JSONBIN_ID ve JSONBIN_API_KEY alanlarını doldur.';
+            return;
+        }
+        msg.textContent = 'Stok ve kategori sırası buluta kaydediliyor...';
+        try {
+            const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_ID}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Master-Key': JSONBIN_API_KEY
+                },
+                body: JSON.stringify(buildCloudPayload())
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            msg.textContent = '✓ Stok durumu ve kategori sırası tüm cihazlar için kaydedildi.';
+        } catch (err) {
+            msg.textContent = 'Kayıt hatası: ' + err.message;
+        }
     }
 
     let menuData = loadMenu();
     applyExternalImages();
-    applyExternalStock();
 
     let cart = [];
     let tempItem = null;
@@ -870,7 +958,6 @@
     function toggleStock(catId, idx, checked) {
         if (!menuData.products[catId]?.[idx]) return;
         menuData.products[catId][idx].available = checked;
-        localStorage.setItem(STOCK_DIRTY_KEY, '1');
         saveMenuToStorage();
     }
 
@@ -910,7 +997,6 @@
                 const parsed = JSON.parse(reader.result);
                 if (!Array.isArray(parsed.categories) || !parsed.products) throw new Error();
                 menuData = parsed;
-                localStorage.setItem(STOCK_DIRTY_KEY, '1');
                 saveMenuToStorage();
                 renderAdminCatList();
                 renderAdminProductList();
@@ -918,24 +1004,6 @@
             } catch { alert('Geçersiz JSON dosyası.'); }
         };
         reader.readAsText(file);
-    }
-
-    function copyStockConfig() {
-        const out = {};
-        menuData.categories.forEach(cat => {
-            (menuData.products[cat.id] || []).forEach(item => {
-                if (item.available === false) out[`${cat.id}:${item.n}`] = false;
-            });
-        });
-        const text = `window.MENU_STOCK = ${JSON.stringify(out, null, 4)};`;
-        if (navigator.clipboard?.writeText) {
-            navigator.clipboard.writeText(text).then(
-                () => alert('Stok kodu kopyalandı. GitHub kök dizinindeki stock.js içine yapıştır.'),
-                () => prompt('Aşağıdaki kodu kopyalayıp stock.js içine yapıştır:', text)
-            );
-        } else {
-            prompt('Aşağıdaki kodu kopyalayıp stock.js içine yapıştır:', text);
-        }
     }
 
     function renderQrList() {
@@ -987,17 +1055,17 @@
     function resetMenuToDefault() {
         if (!confirm('Menüyü varsayılan Özsüt listesine sıfırlamak istiyor musunuz?')) return;
         localStorage.removeItem(STORAGE_KEY);
-        localStorage.removeItem(STOCK_DIRTY_KEY);
         menuData = cloneDefault();
         applyExternalImages();
-        applyExternalStock({ force: true });
         saveMenuToStorage();
+        fetchCloudConfig();
         renderAdminCatList();
         renderAdminProductList();
     }
 
     initQrContext();
     initUI();
+    fetchCloudConfig();
 </script>
 </body>
 </html>

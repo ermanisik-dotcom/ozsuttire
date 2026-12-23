@@ -98,7 +98,6 @@
         .addon-name { font-size: 14px; font-weight: 700; color: #1a1a1a; }
         .addon-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
         .addon-price { font-size: 13px; font-weight: 800; color: var(--accent); }
-        .addon-price.free { color: #2e7d32; }
         .addon-check { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; }
 
         .detail-footer { position: sticky; bottom: 0; background: white; border-top: 1px solid #eee; padding: 12px 18px 4px; display: flex; align-items: center; gap: 12px; }
@@ -763,15 +762,30 @@
     function isIceCreamProduct(catId, itemName) {
         return catId === 'ozsut_dondurma' || normalizeTR(itemName).includes('dondurma');
     }
+    function isOneKgIceCream(itemName) {
+        const n = normalizeTR(itemName);
+        return n.includes('1 kg') || n.includes('1kg') || n.includes('kg.');
+    }
 
     function getAddonConfig(catId, item) {
         if (isIceCreamProduct(catId, item.n)) {
             const heroImg = item.i || FALLBACK_IMG;
+            const isKg = isOneKgIceCream(item.n);
+            const scoopItem = (menuData.products['ozsut_dondurma'] || []).find(p => normalizeTR(p.n).includes('top'));
+            const scoopPrice = Number(scoopItem?.p) || 92;
+
             return {
-                mode: 'flavor',
+                mode: isKg ? 'flavor_only' : 'flavor_paid',
                 title: 'Dondurma Çeşitleri',
-                subtitle: 'Fiyat farkı yoktur, dilediğiniz çeşidi seçin',
-                items: ICE_CREAM_FLAVORS.map(flavor => ({ name: flavor, price: 0, freeLabel: true, img: heroImg }))
+                subtitle: isKg
+                    ? 'Dilediğiniz çeşitleri seçin'
+                    : `Her eklenen çeşit +${formatTL(scoopPrice)} olarak hesaplanır`,
+                items: ICE_CREAM_FLAVORS.map(flavor => ({
+                    name: flavor,
+                    price: isKg ? 0 : scoopPrice,
+                    hidePrice: isKg,
+                    img: heroImg
+                }))
             };
         }
         const list = [];
@@ -779,7 +793,7 @@
             const [cId, name] = key.split(':');
             const found = (menuData.products[cId] || []).find(p => p.n === name && p.available !== false);
             if (found && found.n !== item.n) {
-                list.push({ name: found.n, price: Number(found.p) || 0, freeLabel: false, img: found.i || FALLBACK_IMG });
+                list.push({ name: found.n, price: Number(found.p) || 0, hidePrice: false, img: found.i || FALLBACK_IMG });
             }
         });
         return { mode: 'addon', title: 'Yanında iyi gider', subtitle: 'Menüdeki güncel fiyatından eklenir', items: list };
@@ -870,7 +884,7 @@
         addonCfg.items.forEach((ad, i) => {
             const row = document.createElement('label');
             row.className = 'addon-row';
-            const priceText = ad.freeLabel ? '<span class="addon-price free">Ücretsiz</span>' : `<span class="addon-price">+${formatTL(ad.price)}</span>`;
+            const priceText = ad.hidePrice ? '' : `<span class="addon-price">+${formatTL(ad.price)}</span>`;
             row.innerHTML = `
                 <div class="addon-left">
                     <img class="addon-img" src="${escapeHtml(ad.img)}" alt="${escapeHtml(ad.name)}" onerror="handleImgError(this)">
@@ -901,14 +915,14 @@
         const selected = [];
         checks.forEach(ch => {
             const ad = tempItem.addons[Number(ch.dataset.addonIdx)];
-            if (ad) selected.push({ name: ad.name, price: ad.freeLabel ? 0 : ad.price, freeLabel: !!ad.freeLabel });
+            if (ad) selected.push({ name: ad.name, price: ad.hidePrice ? 0 : ad.price, hidePrice: !!ad.hidePrice });
         });
         return selected;
     }
 
     function recalcDetailTotal() {
         if (!tempItem) return;
-        const addonsSum = getSelectedAddons().reduce((s, a) => s + (a.freeLabel ? 0 : a.price), 0);
+        const addonsSum = getSelectedAddons().reduce((s, a) => s + (a.hidePrice ? 0 : a.price), 0);
         const unitTotal = tempItem.price + addonsSum;
         document.getElementById('m-total-btn').textContent = formatTL(unitTotal * (tempItem.qty || 1));
     }
@@ -917,7 +931,7 @@
         if (!tempItem) return;
         const note = document.getElementById('m-note').value.trim();
         const addons = getSelectedAddons();
-        const addonsSum = addons.reduce((s, a) => s + (a.freeLabel ? 0 : a.price), 0);
+        const addonsSum = addons.reduce((s, a) => s + (a.hidePrice ? 0 : a.price), 0);
         const unitPrice = tempItem.price + addonsSum;
         const qty = tempItem.qty || 1;
         const addonSig = `${tempItem.addonMode}:${addons.map(a => a.name).join('|')}`;
@@ -938,7 +952,7 @@
         cart.forEach((item, i) => {
             total += item.price * item.qty;
             const addonsHtml = (item.addons && item.addons.length)
-                ? `<div class="cart-addons">${item.addons.map(a => a.freeLabel ? `↳ Çeşit: ${escapeHtml(a.name)}` : `↳ + ${escapeHtml(a.name)} (${formatTL(a.price)})`).join('<br>')}</div>`
+                ? `<div class="cart-addons">${item.addons.map(a => a.hidePrice ? `↳ Çeşit: ${escapeHtml(a.name)}` : `↳ + ${escapeHtml(a.name)} (${formatTL(a.price)})`).join('<br>')}</div>`
                 : '';
             const row = document.createElement('div'); row.className = 'cart-row';
             row.innerHTML = `<div><div style="font-weight:700; font-size:14px;">${escapeHtml(item.name)}</div>${addonsHtml}${item.note ? `<div style="font-size:12px; color:#666;">Not: ${escapeHtml(item.note)}</div>` : ''}<div style="font-size:12px; color:var(--primary); font-weight:700; margin-top:3px;">${formatTL(item.price * item.qty)}</div></div><div class="qty-box"><button class="qty-btn" onclick="changeQty(${i}, -1)">-</button><span class="qty-val">${item.qty}</span><button class="qty-btn plus" onclick="changeQty(${i}, 1)">+</button></div>`;
@@ -973,7 +987,7 @@
             const lt = item.price * item.qty; total += lt;
             lines.push(`• ${item.qty}x ${item.name} — ${formatTL(lt)}${item.note ? ` _(Not: ${item.note})_` : ''}`);
             if (item.addons && item.addons.length) {
-                item.addons.forEach(a => lines.push(a.freeLabel ? `   ↳ Çeşit: ${a.name}` : `   ↳ + ${a.name} (${formatTL(a.price)})`));
+                item.addons.forEach(a => lines.push(a.hidePrice ? `   ↳ Çeşit: ${a.name}` : `   ↳ + ${a.name} (${formatTL(a.price)})`));
             }
         });
         lines.push(`\n*Toplam: ${formatTL(total)}*`);

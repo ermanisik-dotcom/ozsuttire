@@ -360,7 +360,14 @@
     <div id="cart-total" style="font-weight:800; font-size:16px;">0,00 ₺</div>
 </div>
 
-<script src="images.js"></script>
+<script>
+(function () {
+    const s = document.createElement('script');
+    s.src = 'images.js';
+    s.onerror = function () { window.MENU_IMAGES = window.MENU_IMAGES || {}; };
+    document.head.appendChild(s);
+})();
+</script>
 <script>
     const TENANT_CONFIG = {
         slug: 'ozsut-tire',
@@ -391,14 +398,8 @@
     ];
 
     const ICE_CREAM_FLAVORS = [
-        'Kaymaklı',
-        'Çikolatalı',
-        'Çilekli',
-        'Frambuazlı',
-        'Antep Fıstıklı',
-        'Limonlu',
-        'Karadutlu',
-        'Karamelli'
+        'Kaymaklı', 'Çikolatalı', 'Çilekli', 'Frambuazlı',
+        'Antep Fıstıklı', 'Limonlu', 'Karadutlu', 'Karamelli'
     ];
 
     const FALLBACK_IMG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
@@ -629,7 +630,7 @@
         applyStockMap(record.stock && typeof record.stock === 'object' ? record.stock : record);
         if (Array.isArray(record.categoryOrder)) applyCategoryOrder(record.categoryOrder);
         if (record.categoryNames && typeof record.categoryNames === 'object') applyCategoryNames(record.categoryNames);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData));
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData)); } catch {}
     }
     async function fetchCloudConfig() {
         const ind = document.getElementById('cloud-sync-indicator');
@@ -693,13 +694,15 @@
         } catch {}
     }
     function saveProfile() {
-        localStorage.setItem(PROFILE_KEY, JSON.stringify({
-            name: document.getElementById('customer-name').value.trim(),
-            buildingNo: document.getElementById('customer-building-no').value.trim(),
-            apartmentNo: document.getElementById('customer-apartment-no').value.trim(),
-            note: document.getElementById('customer-short-note').value.trim(),
-            paymentMethod
-        }));
+        try {
+            localStorage.setItem(PROFILE_KEY, JSON.stringify({
+                name: document.getElementById('customer-name').value.trim(),
+                buildingNo: document.getElementById('customer-building-no').value.trim(),
+                apartmentNo: document.getElementById('customer-apartment-no').value.trim(),
+                note: document.getElementById('customer-short-note').value.trim(),
+                paymentMethod
+            }));
+        } catch {}
     }
     function setPaymentMethod(method) {
         paymentMethod = method === 'Nakit' ? 'Nakit' : 'Kredi Kartı';
@@ -753,7 +756,7 @@
         );
     }
     function onManualTableChange() { const val = document.getElementById('table-select').value; if (val) document.getElementById('header-location-pill').textContent = val; }
-    function saveMenuToStorage() { localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData)); initUI(); }
+    function saveMenuToStorage() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData)); } catch {} initUI(); }
     function onSearchInput() { searchQuery = normalizeTR(document.getElementById('menu-search').value); document.getElementById('search-clear').style.display = searchQuery ? 'block' : 'none'; initUI(); }
     function clearSearch() { document.getElementById('menu-search').value = ''; searchQuery = ''; document.getElementById('search-clear').style.display = 'none'; initUI(); }
 
@@ -768,34 +771,18 @@
                 mode: 'flavor',
                 title: 'Dondurma Çeşitleri',
                 subtitle: 'Fiyat farkı yoktur, dilediğiniz çeşidi seçin',
-                items: ICE_CREAM_FLAVORS.map(flavor => ({
-                    name: flavor,
-                    price: 0,
-                    freeLabel: true,
-                    img: heroImg
-                }))
+                items: ICE_CREAM_FLAVORS.map(flavor => ({ name: flavor, price: 0, freeLabel: true, img: heroImg }))
             };
         }
-
         const list = [];
         ADDON_KEYS.forEach(key => {
             const [cId, name] = key.split(':');
             const found = (menuData.products[cId] || []).find(p => p.n === name && p.available !== false);
             if (found && found.n !== item.n) {
-                list.push({
-                    name: found.n,
-                    price: Number(found.p) || 0,
-                    freeLabel: false,
-                    img: found.i || FALLBACK_IMG
-                });
+                list.push({ name: found.n, price: Number(found.p) || 0, freeLabel: false, img: found.i || FALLBACK_IMG });
             }
         });
-        return {
-            mode: 'addon',
-            title: 'Yanında iyi gider',
-            subtitle: 'Menüdeki güncel fiyatından eklenir',
-            items: list
-        };
+        return { mode: 'addon', title: 'Yanında iyi gider', subtitle: 'Menüdeki güncel fiyatından eklenir', items: list };
     }
 
     function initUI() {
@@ -883,9 +870,7 @@
         addonCfg.items.forEach((ad, i) => {
             const row = document.createElement('label');
             row.className = 'addon-row';
-            const priceText = ad.freeLabel
-                ? '<span class="addon-price free">Ücretsiz</span>'
-                : `<span class="addon-price">+${formatTL(ad.price)}</span>`;
+            const priceText = ad.freeLabel ? '<span class="addon-price free">Ücretsiz</span>' : `<span class="addon-price">+${formatTL(ad.price)}</span>`;
             row.innerHTML = `
                 <div class="addon-left">
                     <img class="addon-img" src="${escapeHtml(ad.img)}" alt="${escapeHtml(ad.name)}" onerror="handleImgError(this)">
@@ -936,14 +921,10 @@
         const unitPrice = tempItem.price + addonsSum;
         const qty = tempItem.qty || 1;
         const addonSig = `${tempItem.addonMode}:${addons.map(a => a.name).join('|')}`;
-
         const existing = cart.find(c => c.name === tempItem.name && c.note === note && `${c.addonMode || 'addon'}:${(c.addons || []).map(a => a.name).join('|')}` === addonSig);
         if (existing) existing.qty += qty;
         else cart.push({ name: tempItem.name, basePrice: tempItem.price, price: unitPrice, addonMode: tempItem.addonMode, addons, note, qty });
-
-        tempItem = null;
-        closeModal('modal-note');
-        updateCartBar();
+        tempItem = null; closeModal('modal-note'); updateCartBar();
     }
 
     function updateCartBar() {
@@ -957,7 +938,7 @@
         cart.forEach((item, i) => {
             total += item.price * item.qty;
             const addonsHtml = (item.addons && item.addons.length)
-                ? `<div class="cart-addons">${item.addons.map(a => item.freeLabel ? `↳ Çeşit: ${escapeHtml(a.name)}` : `↳ + ${escapeHtml(a.name)} (${formatTL(a.price)})`).join('<br>')}</div>`
+                ? `<div class="cart-addons">${item.addons.map(a => a.freeLabel ? `↳ Çeşit: ${escapeHtml(a.name)}` : `↳ + ${escapeHtml(a.name)} (${formatTL(a.price)})`).join('<br>')}</div>`
                 : '';
             const row = document.createElement('div'); row.className = 'cart-row';
             row.innerHTML = `<div><div style="font-weight:700; font-size:14px;">${escapeHtml(item.name)}</div>${addonsHtml}${item.note ? `<div style="font-size:12px; color:#666;">Not: ${escapeHtml(item.note)}</div>` : ''}<div style="font-size:12px; color:var(--primary); font-weight:700; margin-top:3px;">${formatTL(item.price * item.qty)}</div></div><div class="qty-box"><button class="qty-btn" onclick="changeQty(${i}, -1)">-</button><span class="qty-val">${item.qty}</span><button class="qty-btn plus" onclick="changeQty(${i}, 1)">+</button></div>`;
@@ -1072,10 +1053,14 @@
     function copyText(encodedUrl) { const text = decodeURIComponent(encodedUrl); if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => alert('Link kopyalandı.'), () => prompt('Linki kopyala:', text)); else prompt('Linki kopyala:', text); }
     function resetMenuToDefault() { if (!confirm('Menüyü varsayılan Özsüt listesine sıfırlamak istiyor musunuz?')) return; localStorage.removeItem(STORAGE_KEY); menuData = cloneDefault(); applyExternalImages(); saveMenuToStorage(); fetchCloudConfig(); renderAdminCatList(); renderAdminProductList(); }
 
-    applyBrandLogo();
-    initQrContext();
-    initUI();
-    fetchCloudConfig();
+    try {
+        applyBrandLogo();
+        initQrContext();
+        initUI();
+        fetchCloudConfig();
+    } catch (err) {
+        document.getElementById('main-container').innerHTML = `<div class="empty-state">Menü yüklenirken hata: ${escapeHtml(err.message)}</div>`;
+    }
 </script>
 </body>
 </html>

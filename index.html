@@ -369,9 +369,261 @@
         plan: 'pro-annual'
     };
 
-    const STORAGE_KEY = `menu_v5_${TENANT_CONFIG.slug}`; const PROFILE_KEY = `profile_v1_${TENANT_CONFIG.slug}`;
-    const LOGO_STORAGE_KEY = `logo_v1_${TENANT_CONFIG.slug}`; const ADMIN_PIN_HASH_KEY = `pin_hash_v1_${TENANT_CONFIG.slug}`;
-    const ADMIN_SESSION_KEY = `admin_unlocked_v1_${TENANT_CONFIG.slug}`;  const DEFAULT_LOGO_URL = ''; const HARDCODED_PIN_HASH = '';  const JSONBIN_ID = '6b2aad7820bef432c73f7b29'; const JSONBIN_API_KEY = '$2a$10$JtYi9rAiksYZcx6gaym2eeSae2VkPJ12bqqa.jgajAcEYa8wXa1Ki';  const ADDON_KEYS = [ 'ozsut_sutlu:Kaymak', 'ozsut_dondurma:Dondurma (Top)', 'ozsut_sutlu:Supangle', 'ozsut_sutlu:Kazandibi', 'ozsut_sutlu:Fırın Sütlaç' ];  const FALLBACK_IMG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent( '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#f0eef2"/><text x="50\%" y="52\%" dominant-baseline="middle" text-anchor="middle" fill="#6d2c5a" font-size="11" font-family="sans-serif">Ozsut</text></svg>' );  function handleImgError(img) { if (!img \vert{}\vert{} img.dataset.fallbackApplied) return; img.dataset.fallbackApplied = '1'; img.src = FALLBACK_IMG; }  function getLogoUrl() { return (localStorage.getItem(LOGO_STORAGE_KEY) \vert{}\vert{} DEFAULT_LOGO_URL \vert{}\vert{} '').trim(); } function applyBrandLogo() { const url = getLogoUrl(); const img = document.getElementById('brand-logo-img'); const txt = document.getElementById('brand-logo-text'); if (!img \vert{}\vert{} !txt) return; if (url) img.src = url; else { img.removeAttribute('src'); img.classList.remove('visible'); txt.style.display = 'block'; } } function onBrandLogoLoad() { const img = document.getElementById('brand-logo-img'); const txt = document.getElementById('brand-logo-text'); if (img && txt && img.getAttribute('src')) { img.classList.add('visible'); txt.style.display = 'none'; } } function onBrandLogoError() { const img = document.getElementById('brand-logo-img'); const txt = document.getElementById('brand-logo-text'); if (img && txt) { img.classList.remove('visible'); txt.style.display = 'block'; } } function saveLogoUrl() { const val = (document.getElementById('admin-logo-url')?.value \vert{}\vert{} '').trim(); if (val) localStorage.setItem(LOGO_STORAGE_KEY, val); else localStorage.removeItem(LOGO_STORAGE_KEY); applyBrandLogo(); alert(val ? 'Üst logo görseli güncellendi.' : 'Üst logo metnine geri dönüldü.'); }  async function sha256Hex(text) { const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)); return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join(''); } function getActivePinHash() { return (localStorage.getItem(ADMIN_PIN_HASH_KEY) \vert{}\vert{} HARDCODED_PIN_HASH \vert{}\vert{} '').trim(); } async function requestAdminUnlock() { if (sessionStorage.getItem(ADMIN_SESSION_KEY) === '1') { openAdminModal(); return; } const savedHash = getActivePinHash(); if (!savedHash) { const newPin = prompt('İlk kurulum: Yeni yönetici PIN kodunu belirleyin (en az 4 karakter):'); if (!newPin \vert{}\vert{} newPin.trim().length < 4) { alert('En az 4 karakterlik PIN girin.'); return; } localStorage.setItem(ADMIN_PIN_HASH_KEY, await sha256Hex(newPin.trim())); sessionStorage.setItem(ADMIN_SESSION_KEY, '1'); alert('PIN kaydedildi.'); openAdminModal(); return; } const pin = prompt('Yönetici PIN kodunu girin:'); if (pin === null) return; if (await sha256Hex(pin.trim()) === savedHash) { sessionStorage.setItem(ADMIN_SESSION_KEY, '1'); openAdminModal(); } else alert('PIN hatalı.'); } async function changeAdminPin() { const nextPin = prompt('Yeni yönetici PIN kodunu girin (en az 4 karakter):'); if (!nextPin \vert{}\vert{} nextPin.trim().length < 4) { alert('En az 4 karakterlik PIN girin.'); return; } localStorage.setItem(ADMIN_PIN_HASH_KEY, await sha256Hex(nextPin.trim())); alert('Yeni PIN bu cihazda kaydedildi.'); } function lockAdminPanel() { sessionStorage.removeItem(ADMIN_SESSION_KEY); closeModal('modal-admin'); }  const DEFAULT_MENU = { categories: [ { id: "ozsut_butun", name: "Bütün Pastalar" }, { id: "ozsut_sutlu", name: "Sütlü & Şerbetli Tatlılar" }, { id: "ozsut_kutu", name: "Kutu Pastalar" }, { id: "ozsut_mini", name: "Mini Miss Tin" }, { id: "ozsut_dilim", name: "Dilim Pastalar" }, { id: "ozsut_adet", name: "Adet Pastalar" }, { id: "ozsut_cheesecake", name: "Cheesecakeler" }, { id: "ozsut_unlu", name: "Unlu Mamuller" }, { id: "ozsut_dondurma", name: "Dondurmalar" } ], products: { ozsut_butun: [ {n: "Karaorman Frambuaz (6'lık)", p: 1750, oldP: 0, badge: "", d: "Yaprak beyaz çikolata ile süslenmiş, sade genoise kek katları arasında frambuaz ve krema (6-8 Kişilik)", i: "", available: true}, {n: "Karaorman Krokan (6'lık)", p: 1750, oldP: 0, badge: "", d: "Fındıklı çikolata ile kaplı, kakaolu genoise kek katları arasında çikolatalı mus (6-8 Kişilik)", i: "", available: true}, {n: "Karaorman Krokan (4 Kişilik)", p: 1280, oldP: 0, badge: "", d: "Fındıklı çikolata ile kaplı, kakaolu genoise kek katları arasında çikolatalı mus", i: "", available: true}, {n: "Karaorman Fıstık (6'lık)", p: 1750, oldP: 0, badge: "", d: "Bitter çikolata ve Antep fıstığı ile süslenmiş kakaolu genoise kek katları arasında krema", i: "", available: true}, {n: "Karaorman Fıstık (4 Kişilik)", p: 1360, oldP: 0, badge: "", d: "Bitter çikolata ve Antep fıstığı ile süslenmiş kakaolu genoise kek katları arasında krema", i: "", available: true}, {n: "Çikolata Trio (6-8 Kişilik)", p: 1360, oldP: 0, badge: "", d: "Kakaolu kek katları arasında bitter, sütlü ve fildişi çikolatalı 3 kat krema", i: "", available: true}, {n: "Özsüt'ün Aynası (4'lük)", p: 1350, oldP: 0, badge: "", d: "Kakaolu kek katları arasında yaban mersini ile hazırlanmış özel mus, meyve katmanları (4 Kişilik)", i: "", available: true} ], ozsut_sutlu: [ {n: "Kazandibi", p: 280, oldP: 0, badge: "Klasik", d: "Süt, şeker, sübye, süt kreması", i: "", available: true}, {n: "Fıstıklı Kazandibi", p: 315, oldP: 0, badge: "", d: "Özsüt Tatlı Menüsü", i: "", available: true}, {n: "Tavukgöğsü", p: 290, oldP: 0, badge: "", d: "Özsüt Tatlı Menüsü", i: "", available: true}, {n: "Tavukgöğsü Kazandibi", p: 290, oldP: 0, badge: "", d: "Tavukgöğsünün dibinin özel ocaklarda karamelize edilmesiyle hazırlanmaktadır", i: "", available: true}, {n: "Profiterol", p: 305, oldP: 0, badge: "", d: "Özel çikolata sosu, şu hamuru, süt kreması, süt", i: "", available: true}, {n: "Supangle", p: 305, oldP: 0, badge: "", d: "Kakaolu kek, damla çikolata, özel çikolatalı supangle kreması", i: "", available: true}, {n: "Fırın Sütlaç", p: 290, oldP: 0, badge: "", d: "Süt, şeker, sübye, yumurta, pirinç", i: "", available: true}, {n: "Aşure", p: 280, oldP: 0, badge: "", d: "Buğday, fasulye, nohut, şeker, incir, kuş üzümü, susam, ceviz, pirinç unu", i: "", available: true}, {n: "Keşkül", p: 280, oldP: 0, badge: "", d: "Süt, şeker, sübye, badem, vanilya, yumurta", i: "", available: true}, {n: "Sakızlı Muhallebi", p: 280, oldP: 0, badge: "", d: "Özsüt Tatlı Menüsü", i: "", available: true}, {n: "Antep Fıstıklı Muhallebi", p: 475, oldP: 0, badge: "", d: "Özsüt Tatlı Menüsü", i: "", available: true}, {n: "Vişneli Muhallebi", p: 335, oldP: 0, badge: "", d: "Özsüt Tatlı Menüsü", i: "", available: true}, {n: "İncirli Muhallebi", p: 335, oldP: 0, badge: "", d: "Özsüt Tatlı Menüsü", i: "", available: true}, {n: "Çilekli Çikolatalı Muhallebi", p: 335, oldP: 0, badge: "", d: "Özsüt Tatlı Menüsü", i: "", available: true}, {n: "Karamelli Trileçe", p: 280, oldP: 0, badge: "", d: "Krema ve süt karışımı ile ıslatılmış, fındıklı özel kek, karamel sos ile", i: "", available: true}, {n: "Zerdeli Sütlaç", p: 335, oldP: 0, badge: "", d: "Özsüt Tatlı Menüsü", i: "", available: true}, {n: "Ekmek Kadayıfı", p: 280, oldP: 0, badge: "", d: "En kaliteli malzemelerle ve geleneksel yöntemlerle hazırlanan Osmanlı saray tatlısı (Kaymaklı Opsiyonu: 425 ₺)", i: "", available: true}, {n: "Peynir Tatlısı", p: 280, oldP: 0, badge: "", d: "Kaymaklı Opsiyonu: 425 ₺", i: "", available: true}, {n: "Asansör", p: 525, oldP: 0, badge: "", d: "Ekmek kadayıfı üzerine yarım porsiyon kazandibi, 2 top kaymaklı dondurma", i: "", available: true}, {n: "Nostalji", p: 525, oldP: 0, badge: "", d: "Özsüt Tatlı Menüsü", i: "", available: true}, {n: "Kaymak", p: 145, oldP: 0, badge: "", d: "Günlük çiftlik sütünden (40 gr.)", i: "", available: true} ], ozsut_kutu: [ {n: "Frambuazlı", p: 375, oldP: 0, badge: "", d: "Frambuazlı şurup ile ıslatılmış kakaolu genoise kek, çikolatalı pastacı kreması", i: "", available: true}, {n: "Krokanlı", p: 340, oldP: 0, badge: "", d: "Porsiyon Kutu Pasta", i: "", available: true}, {n: "Çikolatalı", p: 340, oldP: 0, badge: "", d: "Porsiyon Kutu Pasta", i: "", available: true}, {n: "Özsüt Muzlu Mag", p: 375, oldP: 0, badge: "", d: "Vanilyalı özel mag kreması, bisküvi parçaları, taze muz dilimleri", i: "", available: true}, {n: "Özsüt Çilekli Mag", p: 375, oldP: 0, badge: "", d: "Porsiyon Kutu Pasta", i: "", available: true}, {n: "Yer Fıstıklı & Çikolatalı", p: 340, oldP: 0, badge: "", d: "Porsiyon Kutu Pasta", i: "", available: true} ], ozsut_mini: [ {n: "Mini Miss Tin Tiramisu", p: 750, oldP: 0, badge: "", d: "Porsiyon Özel Sunum", i: "", available: true}, {n: "Mini Miss Tin Ananas & Badem", p: 750, oldP: 0, badge: "", d: "Porsiyon Özel Sunum", i: "", available: true} ], ozsut_dilim: [ {n: "Karaorman Frambuaz", p: 345, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true}, {n: "Karaorman Krokan", p: 345, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true}, {n: "Karaorman Fıstık", p: 395, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true}, {n: "Karaorman Muz", p: 345, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true}, {n: "Karaorman Vişne", p: 345, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true}, {n: "Kanaş", p: 350, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true}, {n: "Meyve Bahçesi", p: 350, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true}, {n: "Tiramisu", p: 345, oldP: 0, badge: "", d: "Kahveli şurup ile ıslatılmış sade tiramisu keki, orijinal mascarpone peyniri ile", i: "", available: true}, {n: "Özsüt'ün Aynası", p: 345, oldP: 0, badge: "", d: "Kakaolu kek katları arasında yaban mersini ile hazırlanmış özel mus, meyve katmanları", i: "", available: true}, {n: "Çikolata Trio", p: 345, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true}, {n: "Çilek & Badem", p: 345, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true}, {n: "Yaban Mersini & Limon", p: 345, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true} ], ozsut_adet: [ {n: "Mozaik Pasta", p: 310, oldP: 0, badge: "", d: "Çifte kavrulmuş bisküvi, bitter çikolatalı özel sos, portakal parçaları", i: "", available: true}, {n: "Frambuaz Küpü", p: 375, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true}, {n: "Meyve Küpü", p: 375, oldP: 0, badge: "", d: "Sade kek katları arasında özel Özsüt kreması, şeftali, ananas, armut parçaları", i: "", available: true}, {n: "Özsüt'ün Aynası", p: 375, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true}, {n: "Gülücük", p: 375, oldP: 0, badge: "", d: "Çocuklar için; alt kısmında kakaolu kek, üzerine muzlu mus, üst kısımda özel süsleme", i: "", available: true}, {n: "Balım", p: 500, oldP: 0, badge: "", d: "Sade kek katları arasında karamel sos, karamel çikolatalı mus, bal ile karamelize sunum", i: "", available: true}, {n: "Sufle", p: 500, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true}, {n: "Rituelle", p: 460, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true}, {n: "Limmu", p: 375, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true}, {n: "Tiramisu", p: 375, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true}, {n: "Vanilyalı Cheesecake", p: 375, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true}, {n: "Mini Ahtapot", p: 635, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true}, {n: "Bay Kurbağa", p: 635, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true}, {n: "Bayan Kuzu", p: 635, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true}, {n: "Miss Unicorn", p: 635, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true} ], ozsut_cheesecake: [ {n: "Frambuazlı Cheesecake", p: 345, oldP: 0, badge: "", d: "Bademli kıtır sable üstüne özel krema, frambuaz sosu", i: "", available: true}, {n: "Vişneli Cheesecake", p: 345, oldP: 0, badge: "", d: "Bademli kıtır sable üstüne özel krema, vişne sosu", i: "", available: true}, {n: "Limonlu Cheesecake", p: 345, oldP: 0, badge: "", d: "Bademli kıtır sable üstüne özel krema, limon sosu", i: "", available: true}, {n: "Çikolatalı Cheesecake", p: 345, oldP: 0, badge: "", d: "Porsiyon Cheesecake", i: "", available: true}, {n: "Çilekli Cheesecake", p: 345, oldP: 0, badge: "", d: "Porsiyon Cheesecake", i: "", available: true}, {n: "Özsüt San Sebastian Cheesecake", p: 395, oldP: 0, badge: "Popüler", d: "Tek kişilik", i: "", available: true} ], ozsut_unlu: [ {n: "Çikolatalı Kruvasan", p: 272, oldP: 0, badge: "", d: "Çikolata", i: "", available: true} ], ozsut_dondurma: [ {n: "Dondurma (Top)", p: 92, oldP: 0, badge: "", d: "Seçeceğiniz çeşit ile", i: "", available: true}, {n: "Dondurma (1 kg.)", p: 1400, oldP: 0, badge: "", d: "Tek kişilik", i: "", available: true} ] } };  function cloneDefault() { return JSON.parse(JSON.stringify(DEFAULT_MENU)); } function loadMenu() { try { const raw = localStorage.getItem(STORAGE_KEY); if (!raw) return cloneDefault(); const parsed = JSON.parse(raw); if (!Array.isArray(parsed.categories) \vert{}\vert{} !parsed.products) return cloneDefault(); return parsed; } catch { return cloneDefault(); } } function applyExternalImages() { const map = window.MENU_IMAGES \vert{}\vert{} {}; Object.keys(menuData.products \vert{}\vert{} {}).forEach(catId => { (menuData.products[catId] \vert{}\vert{} []).forEach(item => { const key = `${catId}:${item.n}`; if (map[key]) item.i = map[key]; }); }); } function isCloudConfigured() { return JSONBIN_ID && !JSONBIN_ID.startsWith('BURAYA_') && JSONBIN_API_KEY && !JSONBIN_API_KEY.startsWith('BURAYA_'); } function applyStockMap(stockMap) { if (!stockMap \vert{}\vert{} typeof stockMap !== 'object') return; Object.keys(menuData.products \vert{}\vert{} {}).forEach(catId => { (menuData.products[catId] \vert{}\vert{} []).forEach(item => { const key = `${catId}:${item.n}`; if (typeof stockMap[key] === 'boolean') item.available = stockMap[key]; }); }); } function applyCategoryOrder(order) { if (!Array.isArray(order) \vert{}\vert{} order.length === 0) return; const rank = new Map(order.map((id, i) => [id, i])); menuData.categories.sort((a, b) => (rank.has(a.id) ? rank.get(a.id) : Number.MAX_SAFE_INTEGER) - (rank.has(b.id) ? rank.get(b.id) : Number.MAX_SAFE_INTEGER)); } function applyCategoryNames(names) { if (!names \vert{}\vert{} typeof names !== 'object') return; menuData.categories.forEach(cat => { if (typeof names[cat.id] === 'string' && names[cat.id].trim()) cat.name = names[cat.id].trim(); }); } function buildCloudPayload() { const stock = {}, categoryNames = {}; menuData.categories.forEach(cat => { categoryNames[cat.id] = cat.name; (menuData.products[cat.id] \vert{}\vert{} []).forEach(item => { stock[`${cat.id}:${item.n}`] = item.available !== false; }); }); return { tenant: TENANT_CONFIG.slug, updatedAt: new Date().toISOString(), stock, categoryOrder: menuData.categories.map(cat => cat.id), categoryNames }; } function applyCloudRecord(record) { if (!record \vert{}\vert{} typeof record !== 'object') return; applyStockMap(record.stock && typeof record.stock === 'object' ? record.stock : record); if (Array.isArray(record.categoryOrder)) applyCategoryOrder(record.categoryOrder); if (record.categoryNames && typeof record.categoryNames === 'object') applyCategoryNames(record.categoryNames); localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData)); } async function fetchCloudConfig() { const ind = document.getElementById('cloud-sync-indicator'); if (!isCloudConfigured()) { if (ind) ind.textContent = 'Bulut: Yerel'; return; } try { const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_ID}/latest`, { headers: { 'X-Master-Key': JSONBIN_API_KEY } });
+    const STORAGE_KEY = `menu_v5_${TENANT_CONFIG.slug}`;
+    const PROFILE_KEY = `profile_v1_${TENANT_CONFIG.slug}`;
+    const LOGO_STORAGE_KEY = `logo_v1_${TENANT_CONFIG.slug}`;
+    const ADMIN_PIN_HASH_KEY = `pin_hash_v1_${TENANT_CONFIG.slug}`;
+    const ADMIN_SESSION_KEY = `admin_unlocked_v1_${TENANT_CONFIG.slug}`;
+
+    const DEFAULT_LOGO_URL = '';
+    const HARDCODED_PIN_HASH = '';
+
+    const JSONBIN_ID = '6b2aad7820bef432c73f7b29';
+    const JSONBIN_API_KEY = '$2a$10$JtYi9rAiksYZcx6gaym2eeSae2VkPJ12bqqa.jgajAcEYa8wXa1Ki';
+
+    const ADDON_KEYS = [
+        'ozsut_sutlu:Kaymak',
+        'ozsut_dondurma:Dondurma (Top)',
+        'ozsut_sutlu:Supangle',
+        'ozsut_sutlu:Kazandibi',
+        'ozsut_sutlu:Fırın Sütlaç'
+    ];
+
+    const FALLBACK_IMG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#f0eef2"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#6d2c5a" font-size="11" font-family="sans-serif">Ozsut</text></svg>'
+    );
+
+    function handleImgError(img) {
+        if (!img || img.dataset.fallbackApplied) return;
+        img.dataset.fallbackApplied = '1';
+        img.src = FALLBACK_IMG;
+    }
+
+    function getLogoUrl() { return (localStorage.getItem(LOGO_STORAGE_KEY) || DEFAULT_LOGO_URL || '').trim(); }
+    function applyBrandLogo() {
+        const url = getLogoUrl();
+        const img = document.getElementById('brand-logo-img');
+        const txt = document.getElementById('brand-logo-text');
+        if (!img || !txt) return;
+        if (url) img.src = url;
+        else { img.removeAttribute('src'); img.classList.remove('visible'); txt.style.display = 'block'; }
+    }
+    function onBrandLogoLoad() {
+        const img = document.getElementById('brand-logo-img');
+        const txt = document.getElementById('brand-logo-text');
+        if (img && txt && img.getAttribute('src')) { img.classList.add('visible'); txt.style.display = 'none'; }
+    }
+    function onBrandLogoError() {
+        const img = document.getElementById('brand-logo-img');
+        const txt = document.getElementById('brand-logo-text');
+        if (img && txt) { img.classList.remove('visible'); txt.style.display = 'block'; }
+    }
+    function saveLogoUrl() {
+        const val = (document.getElementById('admin-logo-url')?.value || '').trim();
+        if (val) localStorage.setItem(LOGO_STORAGE_KEY, val);
+        else localStorage.removeItem(LOGO_STORAGE_KEY);
+        applyBrandLogo();
+        alert(val ? 'Üst logo görseli güncellendi.' : 'Üst logo metnine geri dönüldü.');
+    }
+
+    async function sha256Hex(text) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    function getActivePinHash() { return (localStorage.getItem(ADMIN_PIN_HASH_KEY) || HARDCODED_PIN_HASH || '').trim(); }
+    async function requestAdminUnlock() {
+        if (sessionStorage.getItem(ADMIN_SESSION_KEY) === '1') { openAdminModal(); return; }
+        const savedHash = getActivePinHash();
+        if (!savedHash) {
+            const newPin = prompt('İlk kurulum: Yeni yönetici PIN kodunu belirleyin (en az 4 karakter):');
+            if (!newPin || newPin.trim().length < 4) { alert('En az 4 karakterlik PIN girin.'); return; }
+            localStorage.setItem(ADMIN_PIN_HASH_KEY, await sha256Hex(newPin.trim()));
+            sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+            alert('PIN kaydedildi.');
+            openAdminModal();
+            return;
+        }
+        const pin = prompt('Yönetici PIN kodunu girin:');
+        if (pin === null) return;
+        if (await sha256Hex(pin.trim()) === savedHash) { sessionStorage.setItem(ADMIN_SESSION_KEY, '1'); openAdminModal(); }
+        else alert('PIN hatalı.');
+    }
+    async function changeAdminPin() {
+        const nextPin = prompt('Yeni yönetici PIN kodunu girin (en az 4 karakter):');
+        if (!nextPin || nextPin.trim().length < 4) { alert('En az 4 karakterlik PIN girin.'); return; }
+        localStorage.setItem(ADMIN_PIN_HASH_KEY, await sha256Hex(nextPin.trim()));
+        alert('Yeni PIN bu cihazda kaydedildi.');
+    }
+    function lockAdminPanel() { sessionStorage.removeItem(ADMIN_SESSION_KEY); closeModal('modal-admin'); }
+
+    const DEFAULT_MENU = {
+        categories: [
+            { id: "ozsut_butun", name: "Bütün Pastalar" },
+            { id: "ozsut_sutlu", name: "Sütlü & Şerbetli Tatlılar" },
+            { id: "ozsut_kutu", name: "Kutu Pastalar" },
+            { id: "ozsut_mini", name: "Mini Miss Tin" },
+            { id: "ozsut_dilim", name: "Dilim Pastalar" },
+            { id: "ozsut_adet", name: "Adet Pastalar" },
+            { id: "ozsut_cheesecake", name: "Cheesecakeler" },
+            { id: "ozsut_unlu", name: "Unlu Mamuller" },
+            { id: "ozsut_dondurma", name: "Dondurmalar" }
+        ],
+        products: {
+            ozsut_butun: [
+                {n: "Karaorman Frambuaz (6'lık)", p: 1750, oldP: 0, badge: "", d: "Yaprak beyaz çikolata ile süslenmiş, sade genoise kek katları arasında frambuaz ve krema (6-8 Kişilik)", i: "", available: true},
+                {n: "Karaorman Krokan (6'lık)", p: 1750, oldP: 0, badge: "", d: "Fındıklı çikolata ile kaplı, kakaolu genoise kek katları arasında çikolatalı mus (6-8 Kişilik)", i: "", available: true},
+                {n: "Karaorman Krokan (4 Kişilik)", p: 1280, oldP: 0, badge: "", d: "Fındıklı çikolata ile kaplı, kakaolu genoise kek katları arasında çikolatalı mus", i: "", available: true},
+                {n: "Karaorman Fıstık (6'lık)", p: 1750, oldP: 0, badge: "", d: "Bitter çikolata ve Antep fıstığı ile süslenmiş kakaolu genoise kek katları arasında krema", i: "", available: true},
+                {n: "Karaorman Fıstık (4 Kişilik)", p: 1360, oldP: 0, badge: "", d: "Bitter çikolata ve Antep fıstığı ile süslenmiş kakaolu genoise kek katları arasında krema", i: "", available: true},
+                {n: "Çikolata Trio (6-8 Kişilik)", p: 1360, oldP: 0, badge: "", d: "Kakaolu kek katları arasında bitter, sütlü ve fildişi çikolatalı 3 kat krema", i: "", available: true},
+                {n: "Özsüt'ün Aynası (4'lük)", p: 1350, oldP: 0, badge: "", d: "Kakaolu kek katları arasında yaban mersini ile hazırlanmış özel mus, meyve katmanları (4 Kişilik)", i: "", available: true}
+            ],
+            ozsut_sutlu: [
+                {n: "Kazandibi", p: 280, oldP: 0, badge: "Klasik", d: "Süt, şeker, sübye, süt kreması", i: "", available: true},
+                {n: "Fıstıklı Kazandibi", p: 315, oldP: 0, badge: "", d: "Özsüt Tatlı Menüsü", i: "", available: true},
+                {n: "Tavukgöğsü", p: 290, oldP: 0, badge: "", d: "Özsüt Tatlı Menüsü", i: "", available: true},
+                {n: "Tavukgöğsü Kazandibi", p: 290, oldP: 0, badge: "", d: "Tavukgöğsünün dibinin özel ocaklarda karamelize edilmesiyle hazırlanmaktadır", i: "", available: true},
+                {n: "Profiterol", p: 305, oldP: 0, badge: "", d: "Özel çikolata sosu, şu hamuru, süt kreması, süt", i: "", available: true},
+                {n: "Supangle", p: 305, oldP: 0, badge: "", d: "Kakaolu kek, damla çikolata, özel çikolatalı supangle kreması", i: "", available: true},
+                {n: "Fırın Sütlaç", p: 290, oldP: 0, badge: "", d: "Süt, şeker, sübye, yumurta, pirinç", i: "", available: true},
+                {n: "Aşure", p: 280, oldP: 0, badge: "", d: "Buğday, fasulye, nohut, şeker, incir, kuş üzümü, susam, ceviz, pirinç unu", i: "", available: true},
+                {n: "Keşkül", p: 280, oldP: 0, badge: "", d: "Süt, şeker, sübye, badem, vanilya, yumurta", i: "", available: true},
+                {n: "Sakızlı Muhallebi", p: 280, oldP: 0, badge: "", d: "Özsüt Tatlı Menüsü", i: "", available: true},
+                {n: "Antep Fıstıklı Muhallebi", p: 475, oldP: 0, badge: "", d: "Özsüt Tatlı Menüsü", i: "", available: true},
+                {n: "Vişneli Muhallebi", p: 335, oldP: 0, badge: "", d: "Özsüt Tatlı Menüsü", i: "", available: true},
+                {n: "İncirli Muhallebi", p: 335, oldP: 0, badge: "", d: "Özsüt Tatlı Menüsü", i: "", available: true},
+                {n: "Çilekli Çikolatalı Muhallebi", p: 335, oldP: 0, badge: "", d: "Özsüt Tatlı Menüsü", i: "", available: true},
+                {n: "Karamelli Trileçe", p: 280, oldP: 0, badge: "", d: "Krema ve süt karışımı ile ıslatılmış, fındıklı özel kek, karamel sos ile", i: "", available: true},
+                {n: "Zerdeli Sütlaç", p: 335, oldP: 0, badge: "", d: "Özsüt Tatlı Menüsü", i: "", available: true},
+                {n: "Ekmek Kadayıfı", p: 280, oldP: 0, badge: "", d: "En kaliteli malzemelerle ve geleneksel yöntemlerle hazırlanan Osmanlı saray tatlısı (Kaymaklı Opsiyonu: 425 ₺)", i: "", available: true},
+                {n: "Peynir Tatlısı", p: 280, oldP: 0, badge: "", d: "Kaymaklı Opsiyonu: 425 ₺", i: "", available: true},
+                {n: "Asansör", p: 525, oldP: 0, badge: "", d: "Ekmek kadayıfı üzerine yarım porsiyon kazandibi, 2 top kaymaklı dondurma", i: "", available: true},
+                {n: "Nostalji", p: 525, oldP: 0, badge: "", d: "Özsüt Tatlı Menüsü", i: "", available: true},
+                {n: "Kaymak", p: 145, oldP: 0, badge: "", d: "Günlük çiftlik sütünden (40 gr.)", i: "", available: true}
+            ],
+            ozsut_kutu: [
+                {n: "Frambuazlı", p: 375, oldP: 0, badge: "", d: "Frambuazlı şurup ile ıslatılmış kakaolu genoise kek, çikolatalı pastacı kreması", i: "", available: true},
+                {n: "Krokanlı", p: 340, oldP: 0, badge: "", d: "Porsiyon Kutu Pasta", i: "", available: true},
+                {n: "Çikolatalı", p: 340, oldP: 0, badge: "", d: "Porsiyon Kutu Pasta", i: "", available: true},
+                {n: "Özsüt Muzlu Mag", p: 375, oldP: 0, badge: "", d: "Vanilyalı özel mag kreması, bisküvi parçaları, taze muz dilimleri", i: "", available: true},
+                {n: "Özsüt Çilekli Mag", p: 375, oldP: 0, badge: "", d: "Porsiyon Kutu Pasta", i: "", available: true},
+                {n: "Yer Fıstıklı & Çikolatalı", p: 340, oldP: 0, badge: "", d: "Porsiyon Kutu Pasta", i: "", available: true}
+            ],
+            ozsut_mini: [
+                {n: "Mini Miss Tin Tiramisu", p: 750, oldP: 0, badge: "", d: "Porsiyon Özel Sunum", i: "", available: true},
+                {n: "Mini Miss Tin Ananas & Badem", p: 750, oldP: 0, badge: "", d: "Porsiyon Özel Sunum", i: "", available: true}
+            ],
+            ozsut_dilim: [
+                {n: "Karaorman Frambuaz", p: 345, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true},
+                {n: "Karaorman Krokan", p: 345, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true},
+                {n: "Karaorman Fıstık", p: 395, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true},
+                {n: "Karaorman Muz", p: 345, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true},
+                {n: "Karaorman Vişne", p: 345, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true},
+                {n: "Kanaş", p: 350, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true},
+                {n: "Meyve Bahçesi", p: 350, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true},
+                {n: "Tiramisu", p: 345, oldP: 0, badge: "", d: "Kahveli şurup ile ıslatılmış sade tiramisu keki, orijinal mascarpone peyniri ile", i: "", available: true},
+                {n: "Özsüt'ün Aynası", p: 345, oldP: 0, badge: "", d: "Kakaolu kek katları arasında yaban mersini ile hazırlanmış özel mus, meyve katmanları", i: "", available: true},
+                {n: "Çikolata Trio", p: 345, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true},
+                {n: "Çilek & Badem", p: 345, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true},
+                {n: "Yaban Mersini & Limon", p: 345, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true}
+            ],
+            ozsut_adet: [
+                {n: "Mozaik Pasta", p: 310, oldP: 0, badge: "", d: "Çifte kavrulmuş bisküvi, bitter çikolatalı özel sos, portakal parçaları", i: "", available: true},
+                {n: "Frambuaz Küpü", p: 375, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true},
+                {n: "Meyve Küpü", p: 375, oldP: 0, badge: "", d: "Sade kek katları arasında özel Özsüt kreması, şeftali, ananas, armut parçaları", i: "", available: true},
+                {n: "Özsüt'ün Aynası", p: 375, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true},
+                {n: "Gülücük", p: 375, oldP: 0, badge: "", d: "Çocuklar için; alt kısmında kakaolu kek, üzerine muzlu mus, üst kısımda özel süsleme", i: "", available: true},
+                {n: "Balım", p: 500, oldP: 0, badge: "", d: "Sade kek katları arasında karamel sos, karamel çikolatalı mus, bal ile karamelize sunum", i: "", available: true},
+                {n: "Sufle", p: 500, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true},
+                {n: "Rituelle", p: 460, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true},
+                {n: "Limmu", p: 375, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true},
+                {n: "Tiramisu", p: 375, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true},
+                {n: "Vanilyalı Cheesecake", p: 375, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true},
+                {n: "Mini Ahtapot", p: 635, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true},
+                {n: "Bay Kurbağa", p: 635, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true},
+                {n: "Bayan Kuzu", p: 635, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true},
+                {n: "Miss Unicorn", p: 635, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true}
+            ],
+            ozsut_cheesecake: [
+                {n: "Frambuazlı Cheesecake", p: 345, oldP: 0, badge: "", d: "Bademli kıtır sable üstüne özel krema, frambuaz sosu", i: "", available: true},
+                {n: "Vişneli Cheesecake", p: 345, oldP: 0, badge: "", d: "Bademli kıtır sable üstüne özel krema, vişne sosu", i: "", available: true},
+                {n: "Limonlu Cheesecake", p: 345, oldP: 0, badge: "", d: "Bademli kıtır sable üstüne özel krema, limon sosu", i: "", available: true},
+                {n: "Çikolatalı Cheesecake", p: 345, oldP: 0, badge: "", d: "Porsiyon Cheesecake", i: "", available: true},
+                {n: "Çilekli Cheesecake", p: 345, oldP: 0, badge: "", d: "Porsiyon Cheesecake", i: "", available: true},
+                {n: "Özsüt San Sebastian Cheesecake", p: 395, oldP: 0, badge: "Popüler", d: "Tek kişilik", i: "", available: true}
+            ],
+            ozsut_unlu: [
+                {n: "Çikolatalı Kruvasan", p: 272, oldP: 0, badge: "", d: "Çikolata", i: "", available: true}
+            ],
+            ozsut_dondurma: [
+                {n: "Dondurma (Top)", p: 92, oldP: 0, badge: "", d: "Seçeceğiniz çeşit ile", i: "", available: true},
+                {n: "Dondurma (1 kg.)", p: 1400, oldP: 0, badge: "", d: "Tek kişilik", i: "", available: true}
+            ]
+        }
+    };
+
+    function cloneDefault() { return JSON.parse(JSON.stringify(DEFAULT_MENU)); }
+    function loadMenu() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return cloneDefault();
+            const parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed.categories) || !parsed.products) return cloneDefault();
+            return parsed;
+        } catch { return cloneDefault(); }
+    }
+    function applyExternalImages() {
+        const map = window.MENU_IMAGES || {};
+        Object.keys(menuData.products || {}).forEach(catId => {
+            (menuData.products[catId] || []).forEach(item => {
+                const key = `${catId}:${item.n}`;
+                if (map[key]) item.i = map[key];
+            });
+        });
+    }
+    function isCloudConfigured() {
+        return JSONBIN_ID && !JSONBIN_ID.startsWith('BURAYA_') && JSONBIN_API_KEY && !JSONBIN_API_KEY.startsWith('BURAYA_');
+    }
+    function applyStockMap(stockMap) {
+        if (!stockMap || typeof stockMap !== 'object') return;
+        Object.keys(menuData.products || {}).forEach(catId => {
+            (menuData.products[catId] || []).forEach(item => {
+                const key = `${catId}:${item.n}`;
+                if (typeof stockMap[key] === 'boolean') item.available = stockMap[key];
+            });
+        });
+    }
+    function applyCategoryOrder(order) {
+        if (!Array.isArray(order) || order.length === 0) return;
+        const rank = new Map(order.map((id, i) => [id, i]));
+        menuData.categories.sort((a, b) => (rank.has(a.id) ? rank.get(a.id) : Number.MAX_SAFE_INTEGER) - (rank.has(b.id) ? rank.get(b.id) : Number.MAX_SAFE_INTEGER));
+    }
+    function applyCategoryNames(names) {
+        if (!names || typeof names !== 'object') return;
+        menuData.categories.forEach(cat => {
+            if (typeof names[cat.id] === 'string' && names[cat.id].trim()) cat.name = names[cat.id].trim();
+        });
+    }
+    function buildCloudPayload() {
+        const stock = {}, categoryNames = {};
+        menuData.categories.forEach(cat => {
+            categoryNames[cat.id] = cat.name;
+            (menuData.products[cat.id] || []).forEach(item => { stock[`${cat.id}:${item.n}`] = item.available !== false; });
+        });
+        return { tenant: TENANT_CONFIG.slug, updatedAt: new Date().toISOString(), stock, categoryOrder: menuData.categories.map(cat => cat.id), categoryNames };
+    }
+    function applyCloudRecord(record) {
+        if (!record || typeof record !== 'object') return;
+        applyStockMap(record.stock && typeof record.stock === 'object' ? record.stock : record);
+        if (Array.isArray(record.categoryOrder)) applyCategoryOrder(record.categoryOrder);
+        if (record.categoryNames && typeof record.categoryNames === 'object') applyCategoryNames(record.categoryNames);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData));
+    }
+    async function fetchCloudConfig() {
+        const ind = document.getElementById('cloud-sync-indicator');
+        if (!isCloudConfigured()) { if (ind) ind.textContent = 'Bulut: Yerel'; return; }
+        try {
+            const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_ID}/latest`, { headers: { 'X-Master-Key': JSONBIN_API_KEY } });
             if (!res.ok) { if (ind) ind.textContent = 'Bulut: Uyarı'; return; }
             const data = await res.json();
             if (data && data.record && typeof data.record === 'object') {
@@ -387,7 +639,65 @@
         if (!isCloudConfigured()) { msg.textContent = 'JSONBin ayarı eksik.'; return; }
         msg.textContent = 'Stok ve kategori sırası buluta kaydediliyor...';
         try {
-            const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_ID}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_API_KEY }, body: JSON.stringify(buildCloudPayload()) }); if (!res.ok) throw new Error('HTTP ' + res.status); msg.textContent = '✓ Stok durumu ve kategori sırası tüm cihazlar için kaydedildi.'; if (ind) ind.textContent = 'Bulut: Güncel'; } catch (err) { msg.textContent = 'Kayıt hatası: ' + err.message; if (ind) ind.textContent = 'Bulut: Hata'; } }  let menuData = loadMenu(); applyExternalImages(); let cart = [], tempItem = null, searchQuery = '', orderMode = 'masa', paymentMethod = 'Kredi Kartı', qrLockedLocation = '', gpsLink = '', logoClickCount = 0, logoClickTimer = null;  function escapeHtml(str = '') { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); } function formatTL(val) { return Number(val \vert{}\vert{} 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺'; } function normalizeTR(str = '') { return String(str).toLocaleLowerCase('tr-TR').trim(); } function formatMasaLabel(rawMasa) { const cleaned = String(rawMasa \vert{}\vert{} '').trim(); const num = parseInt(cleaned.replace(/\D/g, ''), 10); if (!isNaN(num)) { if (num >= 1 && num <= 10) return `İç Masa ${num}`; if (num >= 11 && num <= 24) return `Balkon ${num}`; } return cleaned; } function populateTableSelect() { const select = document.getElementById('table-select'); if (!select) return; [...Array.from({ length: 10 }, (_, i) => `İç Masa ${i + 1}`), ...Array.from({ length: 14 }, (_, i) => `Balkon ${i + 11}`)].forEach(label => { const opt = document.createElement('option'); opt.value = label; opt.textContent = label; select.appendChild(opt); }); } function loadSavedProfile() { try { const p = JSON.parse(localStorage.getItem(PROFILE_KEY) \vert{}\vert{} '{}'); if (p.name) document.getElementById('customer-name').value = p.name; if (p.buildingNo) document.getElementById('customer-building-no').value = p.buildingNo; if (p.apartmentNo) document.getElementById('customer-apartment-no').value = p.apartmentNo; if (p.note) document.getElementById('customer-short-note').value = p.note; if (p.paymentMethod) setPaymentMethod(p.paymentMethod); } catch {} } function saveProfile() { localStorage.setItem(PROFILE_KEY, JSON.stringify({ name: document.getElementById('customer-name').value.trim(), buildingNo: document.getElementById('customer-building-no').value.trim(), apartmentNo: document.getElementById('customer-apartment-no').value.trim(), note: document.getElementById('customer-short-note').value.trim(), paymentMethod })); } function setPaymentMethod(method) { paymentMethod = method === 'Nakit' ? 'Nakit' : 'Kredi Kartı'; document.getElementById('pay-kart').classList.toggle('active', paymentMethod === 'Kredi Kartı'); document.getElementById('pay-nakit').classList.toggle('active', paymentMethod === 'Nakit'); } function initQrContext() { document.getElementById('brand-logo-text').textContent = TENANT_CONFIG.brandName; document.getElementById('brand-subtitle').textContent = TENANT_CONFIG.subtitle; document.getElementById('tenant-meta').textContent = `Tenant: ${TENANT_CONFIG.slug} · V1 Pro`;
+            const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_ID}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_API_KEY },
+                body: JSON.stringify(buildCloudPayload())
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            msg.textContent = '✓ Stok durumu ve kategori sırası tüm cihazlar için kaydedildi.';
+            if (ind) ind.textContent = 'Bulut: Güncel';
+        } catch (err) { msg.textContent = 'Kayıt hatası: ' + err.message; if (ind) ind.textContent = 'Bulut: Hata'; }
+    }
+
+    let menuData = loadMenu();
+    applyExternalImages();
+    let cart = [], tempItem = null, searchQuery = '', orderMode = 'masa', paymentMethod = 'Kredi Kartı', qrLockedLocation = '', gpsLink = '', logoClickCount = 0, logoClickTimer = null;
+
+    function escapeHtml(str = '') { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function formatTL(val) { return Number(val || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺'; }
+    function normalizeTR(str = '') { return String(str).toLocaleLowerCase('tr-TR').trim(); }
+    function formatMasaLabel(rawMasa) {
+        const cleaned = String(rawMasa || '').trim();
+        const num = parseInt(cleaned.replace(/\D/g, ''), 10);
+        if (!isNaN(num)) { if (num >= 1 && num <= 10) return `İç Masa ${num}`; if (num >= 11 && num <= 24) return `Balkon ${num}`; }
+        return cleaned;
+    }
+    function populateTableSelect() {
+        const select = document.getElementById('table-select');
+        if (!select) return;
+        [...Array.from({ length: 10 }, (_, i) => `İç Masa ${i + 1}`), ...Array.from({ length: 14 }, (_, i) => `Balkon ${i + 11}`)].forEach(label => {
+            const opt = document.createElement('option'); opt.value = label; opt.textContent = label; select.appendChild(opt);
+        });
+    }
+    function loadSavedProfile() {
+        try {
+            const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}');
+            if (p.name) document.getElementById('customer-name').value = p.name;
+            if (p.buildingNo) document.getElementById('customer-building-no').value = p.buildingNo;
+            if (p.apartmentNo) document.getElementById('customer-apartment-no').value = p.apartmentNo;
+            if (p.note) document.getElementById('customer-short-note').value = p.note;
+            if (p.paymentMethod) setPaymentMethod(p.paymentMethod);
+        } catch {}
+    }
+    function saveProfile() {
+        localStorage.setItem(PROFILE_KEY, JSON.stringify({
+            name: document.getElementById('customer-name').value.trim(),
+            buildingNo: document.getElementById('customer-building-no').value.trim(),
+            apartmentNo: document.getElementById('customer-apartment-no').value.trim(),
+            note: document.getElementById('customer-short-note').value.trim(),
+            paymentMethod
+        }));
+    }
+    function setPaymentMethod(method) {
+        paymentMethod = method === 'Nakit' ? 'Nakit' : 'Kredi Kartı';
+        document.getElementById('pay-kart').classList.toggle('active', paymentMethod === 'Kredi Kartı');
+        document.getElementById('pay-nakit').classList.toggle('active', paymentMethod === 'Nakit');
+    }
+    function initQrContext() {
+        document.getElementById('brand-logo-text').textContent = TENANT_CONFIG.brandName;
+        document.getElementById('brand-subtitle').textContent = TENANT_CONFIG.subtitle;
+        document.getElementById('tenant-meta').textContent = `Tenant: ${TENANT_CONFIG.slug} · V1 Pro`;
         populateTableSelect(); loadSavedProfile();
         const params = new URLSearchParams(window.location.search);
         const tip = (params.get('tip') || '').toLowerCase(), masa = params.get('masa');
@@ -418,12 +728,62 @@
     }
     function updateSendButtonLabel() {
         const btn = document.getElementById('btn-final-send');
-        btn.textContent = orderMode === 'paket' ? 'Kurye Siparişi Gönder' : (qrLockedLocation ? `${qrLockedLocation} İçin Gönder` : 'Masaya Gönder'); } function captureGpsLocation() { const status = document.getElementById('gps-status'); if (!navigator.geolocation) { alert('Bu cihazda konum paylaşımı desteklenmiyor.'); return; } status.style.display = 'block'; status.textContent = 'Konum alınıyor...'; navigator.geolocation.getCurrentPosition( (pos) => { gpsLink = `https://maps.google.com/?q=${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`; status.textContent = '✓ Konum eklendi (Bina No ve Daire No yeterli)'; }, () => { status.textContent = 'Konum alınamadı; Bina No ve Daire No ile devam edebilirsiniz.'; }, { enableHighAccuracy: true, timeout: 10000 } ); } function onManualTableChange() { const val = document.getElementById('table-select').value; if (val) document.getElementById('header-location-pill').textContent = val; } function saveMenuToStorage() { localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData)); initUI(); } function onSearchInput() { searchQuery = normalizeTR(document.getElementById('menu-search').value); document.getElementById('search-clear').style.display = searchQuery ? 'block' : 'none'; initUI(); } function clearSearch() { document.getElementById('menu-search').value = ''; searchQuery = ''; document.getElementById('search-clear').style.display = 'none'; initUI(); }  function getAddonCatalog(excludeName) { const list = []; ADDON_KEYS.forEach(key => { const [catId, name] = key.split(':'); const found = (menuData.products[catId] \vert{}\vert{} []).find(p => p.n === name && p.available !== false); if (found && found.n !== excludeName) { list.push({ key, name: found.n, price: Number(found.p) \vert{}\vert{} 0, img: found.i \vert{}\vert{} FALLBACK_IMG }); } }); return list; }  function initUI() { applyExternalImages(); const nav = document.getElementById('main-nav'), container = document.getElementById('main-container'); const adminSelect = document.getElementById('admin-cat-select'), filterSelect = document.getElementById('admin-filter-cat'); const prevFilter = filterSelect?.value \vert{}\vert{} 'all'; nav.innerHTML = ''; container.innerHTML = ''; adminSelect.innerHTML = ''; filterSelect.innerHTML = '<option value="all">Tüm Kategoriler</option>'; let renderedSections = 0;  menuData.categories.forEach((cat, idx) => { const items = (menuData.products[cat.id] \vert{}\vert{} []).filter(item => item.available !== false && (!searchQuery \vert{}\vert{} normalizeTR(`${item.n} ${item.d \vert{}\vert{} ''}${item.badge || ''} ${cat.name}`).includes(searchQuery))); const opt1 = document.createElement('option'); opt1.value = cat.id; opt1.textContent = cat.name; adminSelect.appendChild(opt1); const opt2 = document.createElement('option'); opt2.value = cat.id; opt2.textContent = cat.name; filterSelect.appendChild(opt2); if (items.length === 0) return; renderedSections++;  const navItem = document.createElement('div'); navItem.className = `cat-item ${idx === 0 ? 'active' : ''}`;
+        btn.textContent = orderMode === 'paket' ? 'Kurye Siparişi Gönder' : (qrLockedLocation ? `${qrLockedLocation} İçin Gönder` : 'Masaya Gönder');
+    }
+    function captureGpsLocation() {
+        const status = document.getElementById('gps-status');
+        if (!navigator.geolocation) { alert('Bu cihazda konum paylaşımı desteklenmiyor.'); return; }
+        status.style.display = 'block'; status.textContent = 'Konum alınıyor...';
+        navigator.geolocation.getCurrentPosition(
+            (pos) => { gpsLink = `https://maps.google.com/?q=${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`; status.textContent = '✓ Konum eklendi (Bina No ve Daire No yeterli)'; },
+            () => { status.textContent = 'Konum alınamadı; Bina No ve Daire No ile devam edebilirsiniz.'; },
+            { enableHighAccuracy: true, timeout: 10000 }
+        );
+    }
+    function onManualTableChange() { const val = document.getElementById('table-select').value; if (val) document.getElementById('header-location-pill').textContent = val; }
+    function saveMenuToStorage() { localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData)); initUI(); }
+    function onSearchInput() { searchQuery = normalizeTR(document.getElementById('menu-search').value); document.getElementById('search-clear').style.display = searchQuery ? 'block' : 'none'; initUI(); }
+    function clearSearch() { document.getElementById('menu-search').value = ''; searchQuery = ''; document.getElementById('search-clear').style.display = 'none'; initUI(); }
+
+    function getAddonCatalog(excludeName) {
+        const list = [];
+        ADDON_KEYS.forEach(key => {
+            const [catId, name] = key.split(':');
+            const found = (menuData.products[catId] || []).find(p => p.n === name && p.available !== false);
+            if (found && found.n !== excludeName) {
+                list.push({ key, name: found.n, price: Number(found.p) || 0, img: found.i || FALLBACK_IMG });
+            }
+        });
+        return list;
+    }
+
+    function initUI() {
+        applyExternalImages();
+        const nav = document.getElementById('main-nav'), container = document.getElementById('main-container');
+        const adminSelect = document.getElementById('admin-cat-select'), filterSelect = document.getElementById('admin-filter-cat');
+        const prevFilter = filterSelect?.value || 'all';
+        nav.innerHTML = ''; container.innerHTML = ''; adminSelect.innerHTML = ''; filterSelect.innerHTML = '<option value="all">Tüm Kategoriler</option>';
+        let renderedSections = 0;
+
+        menuData.categories.forEach((cat, idx) => {
+            const items = (menuData.products[cat.id] || []).filter(item => item.available !== false && (!searchQuery || normalizeTR(`${item.n} ${item.d || ''} ${item.badge || ''} ${cat.name}`).includes(searchQuery)));
+            const opt1 = document.createElement('option'); opt1.value = cat.id; opt1.textContent = cat.name; adminSelect.appendChild(opt1);
+            const opt2 = document.createElement('option'); opt2.value = cat.id; opt2.textContent = cat.name; filterSelect.appendChild(opt2);
+            if (items.length === 0) return;
+            renderedSections++;
+
+            const navItem = document.createElement('div');
+            navItem.className = `cat-item ${idx === 0 ? 'active' : ''}`;
             navItem.textContent = cat.name;
             navItem.onclick = () => {
                 document.querySelectorAll('.cat-item').forEach(el => el.classList.remove('active'));
                 navItem.classList.add('active');
-                document.getElementById(`sec-${cat.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; nav.appendChild(navItem);  const section = document.createElement('div'); section.className = 'section-box'; section.id = `sec-${cat.id}`;
+                document.getElementById(`sec-${cat.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            };
+            nav.appendChild(navItem);
+
+            const section = document.createElement('div');
+            section.className = 'section-box'; section.id = `sec-${cat.id}`;
             section.innerHTML = `<div class="section-title">${escapeHtml(cat.name)}</div>`;
             items.forEach(item => {
                 const realIdx = (menuData.products[cat.id] || []).indexOf(item);
@@ -435,10 +795,11 @@
                 const badgeHtml = item.badge ? `<span class="p-badge">${escapeHtml(item.badge)}</span>` : '';
                 card.innerHTML = `
                     <div class="p-info">
-                        <div class="p-name">${escapeHtml(item.n)} ${badgeHtml}</div>${item.d ? `<div class="p-desc">${escapeHtml(item.d)}</div>` : ''}
+                        <div class="p-name">${escapeHtml(item.n)} ${badgeHtml}</div>
+                        ${item.d ? `<div class="p-desc">${escapeHtml(item.d)}</div>` : ''}
                         <div class="p-price-row"><span class="p-price">${formatTL(item.p)}</span>${oldPriceHtml}</div>
                     </div>
-                    <div class="p-img-box"><img class="p-img" src="${escapeHtml(item.i \vert{}\vert{} FALLBACK_IMG)}" alt="${escapeHtml(item.n)}" onerror="handleImgError(this)"><div class="add-btn">+</div></div>
+                    <div class="p-img-box"><img class="p-img" src="${escapeHtml(item.i || FALLBACK_IMG)}" alt="${escapeHtml(item.n)}" onerror="handleImgError(this)"><div class="add-btn">+</div></div>
                 `;
                 section.appendChild(card);
             });
@@ -572,11 +933,103 @@
             const dNo = document.getElementById('customer-apartment-no').value.trim();
             const note = document.getElementById('customer-short-note').value.trim();
             if (!bNo || !dNo) { alert('Kurye siparişi için Bina No ve Daire No zorunludur.'); return; }
-            lines.push(`🛵 *Tip:* Kurye${name ? ` (${name})` : ''}`); lines.push(`🏠 *Bina/Daire:* Bina ${bNo}, Daire ${dNo}`); if (note) lines.push(`📝 *Tarif:* ${note}`);
-            if (gpsLink) lines.push(`📌 *Konum:* ${gpsLink}`); } else { lines.push(`📍 *Tip:* Masa (${qrLockedLocation || document.getElementById('table-select').value || 'Masa Belirtilmedi'})`);
+            lines.push(`🛵 *Tip:* Kurye${name ? ` (${name})` : ''}`);
+            lines.push(`🏠 *Bina/Daire:* Bina ${bNo}, Daire ${dNo}`);
+            if (note) lines.push(`📝 *Tarif:* ${note}`);
+            if (gpsLink) lines.push(`📌 *Konum:* ${gpsLink}`);
+        } else {
+            lines.push(`📍 *Tip:* Masa (${qrLockedLocation || document.getElementById('table-select').value || 'Masa Belirtilmedi'})`);
         }
         lines.push(`${paymentMethod === 'Nakit' ? '💵' : '💳'} *Ödeme:* ${paymentMethod}`);
         lines.push(''); let total = 0;
         cart.forEach(item => {
             const lt = item.price * item.qty; total += lt;
-            lines.push(`• ${item.qty}x${item.name} — ${formatTL(lt)}${item.note ? ` _(Not: ${item.note})_` :
+            lines.push(`• ${item.qty}x ${item.name} — ${formatTL(lt)}${item.note ? ` _(Not: ${item.note})_` : ''}`);
+            if (item.addons && item.addons.length) {
+                item.addons.forEach(a => lines.push(`   ↳ + ${a.name} (${formatTL(a.price)})`));
+            }
+        });
+        lines.push(`\n*Toplam: ${formatTL(total)}*`);
+        window.open(`https://wa.me/${TENANT_CONFIG.whatsappPhone}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
+    }
+    function handleLogoClick() { logoClickCount++; clearTimeout(logoClickTimer); logoClickTimer = setTimeout(() => { logoClickCount = 0; }, 1200); if (logoClickCount >= 5) { logoClickCount = 0; requestAdminUnlock(); } }
+    function openAdminModal() { document.getElementById('admin-logo-url').value = getLogoUrl(); renderQrList(); renderAdminCatList(); renderAdminProductList(); document.getElementById('modal-admin').style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    function addCategory() { const inp = document.getElementById('admin-new-cat-name'), name = inp.value.trim(); if (!name) return; const id = 'cat_' + Date.now(); menuData.categories.push({ id, name }); menuData.products[id] = []; inp.value = ''; saveMenuToStorage(); renderAdminCatList(); renderAdminProductList(); }
+    function renderAdminCatList() {
+        const wrap = document.getElementById('admin-cat-list'); wrap.innerHTML = '';
+        menuData.categories.forEach((cat, idx) => {
+            const row = document.createElement('div'); row.className = 'admin-item-row';
+            row.innerHTML = `<span><b>${escapeHtml(cat.name)}</b> <small style="color:#888">(${cat.id})</small></span><div class="admin-actions"><button class="admin-btn-sm btn-move" onclick="moveCat(${idx}, -1)">↑</button><button class="admin-btn-sm btn-move" onclick="moveCat(${idx}, 1)">↓</button><button class="admin-btn-sm btn-edit" onclick="renameCat(${idx})">Ad</button><button class="admin-btn-sm btn-del" onclick="deleteCat(${idx})">Sil</button></div>`;
+            wrap.appendChild(row);
+        });
+    }
+    function moveCat(idx, dir) { const t = idx + dir; if (t < 0 || t >= menuData.categories.length) return; [menuData.categories[idx], menuData.categories[t]] = [menuData.categories[t], menuData.categories[idx]]; saveMenuToStorage(); renderAdminCatList(); }
+    function renameCat(idx) { const cat = menuData.categories[idx], next = prompt('Yeni kategori adı:', cat.name); if (!next || !next.trim()) return; cat.name = next.trim(); saveMenuToStorage(); renderAdminCatList(); }
+    function deleteCat(idx) { const cat = menuData.categories[idx]; if (!confirm(`"${cat.name}" kategorisini silmek istiyor musunuz?`)) return; delete menuData.products[cat.id]; menuData.categories.splice(idx, 1); saveMenuToStorage(); renderAdminCatList(); renderAdminProductList(); }
+    function saveProduct() {
+        const editCat = document.getElementById('admin-edit-cat').value, editIdx = document.getElementById('admin-edit-index').value, catId = document.getElementById('admin-cat-select').value;
+        const n = document.getElementById('admin-p-name').value.trim(), p = parseFloat(document.getElementById('admin-p-price').value);
+        const oldP = parseFloat(document.getElementById('admin-p-old-price').value) || 0;
+        const badge = document.getElementById('admin-p-badge').value.trim();
+        const d = document.getElementById('admin-p-desc').value.trim(), i = document.getElementById('admin-p-img').value.trim();
+        if (!n || isNaN(p)) { alert('Ürün adı ve geçerli fiyat girin.'); return; }
+        if (!menuData.products[catId]) menuData.products[catId] = [];
+        const obj = { n, p, oldP, badge, d, i, available: true };
+        if (editCat && editIdx !== '') { const oldArr = menuData.products[editCat] || []; obj.available = oldArr[Number(editIdx)]?.available ?? true; if (editCat === catId) oldArr[Number(editIdx)] = obj; else { oldArr.splice(Number(editIdx), 1); menuData.products[catId].push(obj); } }
+        else menuData.products[catId].push(obj);
+        ['admin-edit-cat','admin-edit-index','admin-p-name','admin-p-price','admin-p-old-price','admin-p-badge','admin-p-desc','admin-p-img'].forEach(id => document.getElementById(id).value = '');
+        saveMenuToStorage(); renderAdminProductList();
+    }
+    function renderAdminProductList() {
+        const filter = document.getElementById('admin-filter-cat').value || 'all', wrap = document.getElementById('admin-product-list'); wrap.innerHTML = '';
+        menuData.categories.forEach(cat => {
+            if (filter !== 'all' && filter !== cat.id) return;
+            (menuData.products[cat.id] || []).forEach((item, idx) => {
+                const row = document.createElement('div'); row.className = 'admin-item-row';
+                row.innerHTML = `<div><b>${escapeHtml(item.n)}</b> <small style="color:#666">(${cat.name} · ${formatTL(item.p)})</small></div><div class="admin-actions"><label class="stock-toggle"><input type="checkbox" ${item.available !== false ? 'checked' : ''} onchange="toggleStock('${cat.id}', ${idx}, this.checked)">Stok</label><button class="admin-btn-sm btn-edit" onclick="editProduct('${cat.id}', ${idx})">Düzenle</button><button class="admin-btn-sm btn-del" onclick="deleteProduct('${cat.id}', ${idx})">Sil</button></div>`;
+                wrap.appendChild(row);
+            });
+        });
+    }
+    function toggleStock(catId, idx, checked) { if (!menuData.products[catId]?.[idx]) return; menuData.products[catId][idx].available = checked; saveMenuToStorage(); }
+    function editProduct(catId, idx) {
+        const item = menuData.products[catId]?.[idx]; if (!item) return;
+        document.getElementById('admin-edit-cat').value = catId; document.getElementById('admin-edit-index').value = idx; document.getElementById('admin-cat-select').value = catId;
+        document.getElementById('admin-p-name').value = item.n; document.getElementById('admin-p-price').value = item.p;
+        document.getElementById('admin-p-old-price').value = item.oldP || ''; document.getElementById('admin-p-badge').value = item.badge || '';
+        document.getElementById('admin-p-desc').value = item.d || ''; document.getElementById('admin-p-img').value = item.i || '';
+    }
+    function deleteProduct(catId, idx) { if (!confirm('Bu ürünü silmek istiyor musunuz?')) return; menuData.products[catId].splice(idx, 1); saveMenuToStorage(); renderAdminProductList(); }
+    function exportMenuJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ tenant: TENANT_CONFIG, menu: menuData }, null, 2)], { type: 'application/json' })); a.download = `${TENANT_CONFIG.slug}-menu.json`; a.click(); }
+    function importMenuJSON(event) {
+        const file = event.target.files?.[0]; if (!file) return;
+        const r = new FileReader(); r.onload = () => {
+            try {
+                const raw = JSON.parse(r.result);
+                const p = raw.menu && raw.menu.categories ? raw.menu : raw;
+                if (!Array.isArray(p.categories) || !p.products) throw new Error();
+                menuData = p; saveMenuToStorage(); renderAdminCatList(); renderAdminProductList(); alert('Menü JSON içe aktarıldı.');
+            } catch { alert('Geçersiz JSON dosyası.'); }
+        }; r.readAsText(file);
+    }
+    function renderQrList() {
+        const group = document.getElementById('qr-group-select').value, wrap = document.getElementById('admin-qr-list'), base = window.location.origin + window.location.pathname; wrap.innerHTML = '';
+        const items = group === 'ic' ? Array.from({ length: 10 }, (_, i) => ({ label: `İç Masa ${i + 1}`, url: `${base}?masa=${i + 1}` })) : group === 'balkon' ? Array.from({ length: 14 }, (_, i) => ({ label: `Balkon ${i + 11}`, url: `${base}?masa=${i + 11}` })) : [{ label: 'Ev / Paket QR', url: `${base}?tip=paket` }];
+        items.forEach(item => {
+            const row = document.createElement('div'); row.className = 'admin-item-row';
+            row.innerHTML = `<span>${escapeHtml(item.label)}</span><div class="admin-actions"><button class="admin-btn-sm btn-move" onclick="showQrPreview('${escapeHtml(item.label)}', '${encodeURIComponent(item.url)}')">QR</button><button class="admin-btn-sm btn-copy" onclick="copyText('${encodeURIComponent(item.url)}')">Kopyala</button></div>`;
+            wrap.appendChild(row);
+        });
+    }
+    function showQrPreview(label, encodedUrl) { const url = decodeURIComponent(encodedUrl); document.getElementById('qr-preview-box').style.display = 'block'; document.getElementById('qr-preview-label').textContent = label; document.getElementById('qr-preview-url').textContent = url; document.getElementById('qr-preview-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(url)}`; }
+    function copyText(encodedUrl) { const text = decodeURIComponent(encodedUrl); if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => alert('Link kopyalandı.'), () => prompt('Linki kopyala:', text)); else prompt('Linki kopyala:', text); }
+    function resetMenuToDefault() { if (!confirm('Menüyü varsayılan Özsüt listesine sıfırlamak istiyor musunuz?')) return; localStorage.removeItem(STORAGE_KEY); menuData = cloneDefault(); applyExternalImages(); saveMenuToStorage(); fetchCloudConfig(); renderAdminCatList(); renderAdminProductList(); }
+
+    applyBrandLogo();
+    initQrContext();
+    initUI();
+    fetchCloudConfig();
+</script>
+</body>
+</html>

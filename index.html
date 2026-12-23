@@ -33,7 +33,7 @@
 
         .cat-nav { position: sticky; top: 0; background: white; display: flex; overflow-x: auto; padding: 12px 15px; gap: 15px; border-bottom: 1px solid #eee; z-index: 1000; scrollbar-width: none; }
         .cat-nav::-webkit-scrollbar { display: none; }
-        .cat-item { white-space: nowrap; font-size: 14px; font-weight: 700; color: var(--gray); cursor: pointer; border-bottom: 3px solid transparent; padding-bottom: 5px; transition: 0.3s; }
+        .cat-item { white-space: nowrap; font-size: 14px; font-weight: 700; color: var(--gray); cursor: pointer; border-bottom: 3px solid transparent; padding-bottom: 5px; transition: 0.25s; }
         .cat-item.active { color: var(--primary); border-bottom-color: var(--primary); }
 
         .search-wrap { background: white; padding: 10px 15px; border-bottom: 1px solid #eee; }
@@ -55,9 +55,12 @@
         .product-card { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
         .product-card:last-child { border: none; }
         .p-info { flex: 1; padding-right: 12px; }
-        .p-name { font-size: 15px; font-weight: 700; margin: 0; color: #111; }
+        .p-name { font-size: 15px; font-weight: 700; margin: 0; color: #111; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .p-badge { font-size: 10px; background: #fff0f5; color: var(--accent); border: 1px solid #f5bfd0; padding: 2px 6px; border-radius: 6px; font-weight: 800; }
         .p-desc { font-size: 12px; color: var(--gray); margin: 4px 0; line-height: 1.4; }
-        .p-price { font-size: 15px; font-weight: 700; color: #000; margin-top: 4px; }
+        .p-price-row { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; }
+        .p-price { font-size: 15px; font-weight: 700; color: #000; }
+        .p-old-price { font-size: 12px; color: #999; text-decoration: line-through; }
 
         .p-img-box { position: relative; width: 80px; height: 80px; flex-shrink: 0; }
         .p-img { width: 80px; height: 80px; border-radius: 10px; object-fit: cover; background: #eee; }
@@ -66,7 +69,7 @@
         .cart-bar { position: fixed; bottom: 20px; left: 15px; right: 15px; background: var(--accent); color: white; padding: 16px 20px; border-radius: 15px; display: none; justify-content: space-between; align-items: center; box-shadow: 0 10px 25px rgba(200,30,83,0.3); z-index: 1500; cursor: pointer; }
 
         .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: none; z-index: 2000; align-items: flex-end; justify-content: center; }
-        .modal-box { background: white; width: 100%; max-width: 550px; border-radius: 25px 25px 0 0; padding: 20px; animation: slideUp 0.3s ease-out; max-height: 90vh; overflow-y: auto; }
+        .modal-box { background: white; width: 100%; max-width: 550px; border-radius: 25px 25px 0 0; padding: 20px; animation: slideUp 0.25s ease-out; max-height: 90vh; overflow-y: auto; }
         @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
         textarea, input[type="text"], input[type="number"], select { width: 100%; border: 1px solid #ddd; border-radius: 10px; padding: 10px; margin: 6px 0; font-size: 14px; outline: none; }
@@ -113,6 +116,7 @@
 
         .callout { margin: 10px 15px 0; padding: 10px; background:#fff; border-radius:10px; font-size:12px; color:#555; text-align:center; box-shadow:0 2px 6px rgba(0,0,0,.04); }
         .empty-state { text-align: center; color: #888; font-size: 13px; padding: 28px 15px; background: white; margin-top: 12px; }
+        .meta-bar { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #777; padding: 8px 15px 0; max-width: 700px; margin: auto; }
     </style>
 </head>
 <body>
@@ -122,13 +126,17 @@
         <img id="brand-logo-img" class="brand-logo-img" alt="Özsüt Logo" onload="onBrandLogoLoad()" onerror="onBrandLogoError()">
         <div id="brand-logo-text" class="header-title">ÖZSÜT</div>
     </div>
-    <div class="header-sub">1938'den Beri Tatlı &amp; Pastane</div>
+    <div class="header-sub" id="brand-subtitle">1938'den Beri Tatlı &amp; Pastane</div>
     <div>
-        <div class="status-badge">● Açık</div>
+        <div class="status-badge" id="status-badge">● Açık</div>
         <div class="location-pill" id="header-location-pill">Genel Menü</div>
     </div>
 </div>
 <div class="callout" id="callout-text">🍰 Masanızdan tatlı ve pastalarınızı seçin, sepetinizi kontrol edin ve WhatsApp üzerinden gönderin.</div>
+<div class="meta-bar">
+    <span id="tenant-meta">Tenant: ozsut-tire · V1 Pro</span>
+    <span id="cloud-sync-indicator">Bulut: Hazır</span>
+</div>
 
 <div class="cat-nav" id="main-nav"></div>
 <div class="search-wrap">
@@ -258,7 +266,11 @@
         <input type="hidden" id="admin-edit-index">
         <select id="admin-cat-select"></select>
         <input type="text" id="admin-p-name" placeholder="Ürün Adı">
-        <input type="number" id="admin-p-price" placeholder="Fiyat (TL)" step="0.01" min="0">
+        <div style="display:flex; gap:6px;">
+            <input type="number" id="admin-p-price" placeholder="Fiyat (TL)" step="0.01" min="0" style="margin:6px 0;">
+            <input type="number" id="admin-p-old-price" placeholder="Eski Fiyat (Opsiyonel)" step="0.01" min="0" style="margin:6px 0;">
+        </div>
+        <input type="text" id="admin-p-badge" placeholder="Etiket (Opsiyonel - Örn: Çok Satan, Yeni)">
         <input type="text" id="admin-p-desc" placeholder="Açıklama / İçerik">
         <input type="text" id="admin-p-img" placeholder="Görsel Linki (Opsiyonel)">
         <button class="btn-admin" onclick="saveProduct()">Ürünü Kaydet</button>
@@ -278,12 +290,19 @@
 
 <script src="images.js"></script>
 <script>
-    const STORAGE_KEY = 'ozsut_menu_v4';
-    const PROFILE_KEY = 'ozsut_customer_profile_v1';
-    const LOGO_STORAGE_KEY = 'ozsut_brand_logo_url_v1';
-    const ADMIN_PIN_HASH_KEY = 'ozsut_admin_pin_hash_v1';
-    const ADMIN_SESSION_KEY = 'ozsut_admin_unlocked_v1';
-    const WHATSAPP_PHONE = '905374271737';
+    const TENANT_CONFIG = {
+        slug: 'ozsut-tire',
+        brandName: 'ÖZSÜT',
+        subtitle: "1938'den Beri Tatlı & Pastane",
+        whatsappPhone: '905374271737',
+        plan: 'pro-annual'
+    };
+
+    const STORAGE_KEY = `menu_v5_${TENANT_CONFIG.slug}`;
+    const PROFILE_KEY = `profile_v1_${TENANT_CONFIG.slug}`;
+    const LOGO_STORAGE_KEY = `logo_v1_${TENANT_CONFIG.slug}`;
+    const ADMIN_PIN_HASH_KEY = `pin_hash_v1_${TENANT_CONFIG.slug}`;
+    const ADMIN_SESSION_KEY = `admin_unlocked_v1_${TENANT_CONFIG.slug}`;
 
     const DEFAULT_LOGO_URL = '';
     const HARDCODED_PIN_HASH = '';
@@ -372,94 +391,94 @@
         ],
         products: {
             ozsut_butun: [
-                {n: "Karaorman Frambuaz (6'lık)", p: 1750, d: "Yaprak beyaz çikolata ile süslenmiş, sade genoise kek katları arasında frambuaz ve krema (6-8 Kişilik)", i: "", available: true},
-                {n: "Karaorman Krokan (6'lık)", p: 1750, d: "Fındıklı çikolata ile kaplı, kakaolu genoise kek katları arasında çikolatalı mus (6-8 Kişilik)", i: "", available: true},
-                {n: "Karaorman Krokan (4 Kişilik)", p: 1280, d: "Fındıklı çikolata ile kaplı, kakaolu genoise kek katları arasında çikolatalı mus", i: "", available: true},
-                {n: "Karaorman Fıstık (6'lık)", p: 1750, d: "Bitter çikolata ve Antep fıstığı ile süslenmiş kakaolu genoise kek katları arasında krema", i: "", available: true},
-                {n: "Karaorman Fıstık (4 Kişilik)", p: 1360, d: "Bitter çikolata ve Antep fıstığı ile süslenmiş kakaolu genoise kek katları arasında krema", i: "", available: true},
-                {n: "Çikolata Trio (6-8 Kişilik)", p: 1360, d: "Kakaolu kek katları arasında bitter, sütlü ve fildişi çikolatalı 3 kat krema", i: "", available: true},
-                {n: "Özsüt'ün Aynası (4'lük)", p: 1350, d: "Kakaolu kek katları arasında yaban mersini ile hazırlanmış özel mus, meyve katmanları (4 Kişilik)", i: "", available: true}
+                {n: "Karaorman Frambuaz (6'lık)", p: 1750, oldP: 0, badge: "", d: "Yaprak beyaz çikolata ile süslenmiş, sade genoise kek katları arasında frambuaz ve krema (6-8 Kişilik)", i: "", available: true},
+                {n: "Karaorman Krokan (6'lık)", p: 1750, oldP: 0, badge: "", d: "Fındıklı çikolata ile kaplı, kakaolu genoise kek katları arasında çikolatalı mus (6-8 Kişilik)", i: "", available: true},
+                {n: "Karaorman Krokan (4 Kişilik)", p: 1280, oldP: 0, badge: "", d: "Fındıklı çikolata ile kaplı, kakaolu genoise kek katları arasında çikolatalı mus", i: "", available: true},
+                {n: "Karaorman Fıstık (6'lık)", p: 1750, oldP: 0, badge: "", d: "Bitter çikolata ve Antep fıstığı ile süslenmiş kakaolu genoise kek katları arasında krema", i: "", available: true},
+                {n: "Karaorman Fıstık (4 Kişilik)", p: 1360, oldP: 0, badge: "", d: "Bitter çikolata ve Antep fıstığı ile süslenmiş kakaolu genoise kek katları arasında krema", i: "", available: true},
+                {n: "Çikolata Trio (6-8 Kişilik)", p: 1360, oldP: 0, badge: "", d: "Kakaolu kek katları arasında bitter, sütlü ve fildişi çikolatalı 3 kat krema", i: "", available: true},
+                {n: "Özsüt'ün Aynası (4'lük)", p: 1350, oldP: 0, badge: "", d: "Kakaolu kek katları arasında yaban mersini ile hazırlanmış özel mus, meyve katmanları (4 Kişilik)", i: "", available: true}
             ],
             ozsut_sutlu: [
-                {n: "Kazandibi", p: 280, d: "Süt, şeker, sübye, süt kreması", i: "", available: true},
-                {n: "Fıstıklı Kazandibi", p: 315, d: "Özsüt Tatlı Menüsü", i: "", available: true},
-                {n: "Tavukgöğsü", p: 290, d: "Özsüt Tatlı Menüsü", i: "", available: true},
-                {n: "Tavukgöğsü Kazandibi", p: 290, d: "Tavukgöğsünün dibinin özel ocaklarda karamelize edilmesiyle hazırlanmaktadır", i: "", available: true},
-                {n: "Profiterol", p: 305, d: "Özel çikolata sosu, şu hamuru, süt kreması, süt", i: "", available: true},
-                {n: "Supangle", p: 305, d: "Kakaolu kek, damla çikolata, özel çikolatalı supangle kreması", i: "", available: true},
-                {n: "Fırın Sütlaç", p: 290, d: "Süt, şeker, sübye, yumurta, pirinç", i: "", available: true},
-                {n: "Aşure", p: 280, d: "Buğday, fasulye, nohut, şeker, incir, kuş üzümü, susam, ceviz, pirinç unu", i: "", available: true},
-                {n: "Keşkül", p: 280, d: "Süt, şeker, sübye, badem, vanilya, yumurta", i: "", available: true},
-                {n: "Sakızlı Muhallebi", p: 280, d: "Özsüt Tatlı Menüsü", i: "", available: true},
-                {n: "Antep Fıstıklı Muhallebi", p: 475, d: "Özsüt Tatlı Menüsü", i: "", available: true},
-                {n: "Vişneli Muhallebi", p: 335, d: "Özsüt Tatlı Menüsü", i: "", available: true},
-                {n: "İncirli Muhallebi", p: 335, d: "Özsüt Tatlı Menüsü", i: "", available: true},
-                {n: "Çilekli Çikolatalı Muhallebi", p: 335, d: "Özsüt Tatlı Menüsü", i: "", available: true},
-                {n: "Karamelli Trileçe", p: 280, d: "Krema ve süt karışımı ile ıslatılmış, fındıklı özel kek, karamel sos ile", i: "", available: true},
-                {n: "Zerdeli Sütlaç", p: 335, d: "Özsüt Tatlı Menüsü", i: "", available: true},
-                {n: "Ekmek Kadayıfı", p: 280, d: "En kaliteli malzemelerle ve geleneksel yöntemlerle hazırlanan Osmanlı saray tatlısı (Kaymaklı Opsiyonu: 425 ₺)", i: "", available: true},
-                {n: "Peynir Tatlısı", p: 280, d: "Kaymaklı Opsiyonu: 425 ₺", i: "", available: true},
-                {n: "Asansör", p: 525, d: "Ekmek kadayıfı üzerine yarım porsiyon kazandibi, 2 top kaymaklı dondurma", i: "", available: true},
-                {n: "Nostalji", p: 525, d: "Özsüt Tatlı Menüsü", i: "", available: true},
-                {n: "Kaymak", p: 145, d: "Günlük çiftlik sütünden (40 gr.)", i: "", available: true}
+                {n: "Kazandibi", p: 280, oldP: 0, badge: "Klasik", d: "Süt, şeker, sübye, süt kreması", i: "", available: true},
+                {n: "Fıstıklı Kazandibi", p: 315, oldP: 0, badge: "", d: "Özsüt Tatlı Menüsü", i: "", available: true},
+                {n: "Tavukgöğsü", p: 290, oldP: 0, badge: "", d: "Özsüt Tatlı Menüsü", i: "", available: true},
+                {n: "Tavukgöğsü Kazandibi", p: 290, oldP: 0, badge: "", d: "Tavukgöğsünün dibinin özel ocaklarda karamelize edilmesiyle hazırlanmaktadır", i: "", available: true},
+                {n: "Profiterol", p: 305, oldP: 0, badge: "", d: "Özel çikolata sosu, şu hamuru, süt kreması, süt", i: "", available: true},
+                {n: "Supangle", p: 305, oldP: 0, badge: "", d: "Kakaolu kek, damla çikolata, özel çikolatalı supangle kreması", i: "", available: true},
+                {n: "Fırın Sütlaç", p: 290, oldP: 0, badge: "", d: "Süt, şeker, sübye, yumurta, pirinç", i: "", available: true},
+                {n: "Aşure", p: 280, oldP: 0, badge: "", d: "Buğday, fasulye, nohut, şeker, incir, kuş üzümü, susam, ceviz, pirinç unu", i: "", available: true},
+                {n: "Keşkül", p: 280, oldP: 0, badge: "", d: "Süt, şeker, sübye, badem, vanilya, yumurta", i: "", available: true},
+                {n: "Sakızlı Muhallebi", p: 280, oldP: 0, badge: "", d: "Özsüt Tatlı Menüsü", i: "", available: true},
+                {n: "Antep Fıstıklı Muhallebi", p: 475, oldP: 0, badge: "", d: "Özsüt Tatlı Menüsü", i: "", available: true},
+                {n: "Vişneli Muhallebi", p: 335, oldP: 0, badge: "", d: "Özsüt Tatlı Menüsü", i: "", available: true},
+                {n: "İncirli Muhallebi", p: 335, oldP: 0, badge: "", d: "Özsüt Tatlı Menüsü", i: "", available: true},
+                {n: "Çilekli Çikolatalı Muhallebi", p: 335, oldP: 0, badge: "", d: "Özsüt Tatlı Menüsü", i: "", available: true},
+                {n: "Karamelli Trileçe", p: 280, oldP: 0, badge: "", d: "Krema ve süt karışımı ile ıslatılmış, fındıklı özel kek, karamel sos ile", i: "", available: true},
+                {n: "Zerdeli Sütlaç", p: 335, oldP: 0, badge: "", d: "Özsüt Tatlı Menüsü", i: "", available: true},
+                {n: "Ekmek Kadayıfı", p: 280, oldP: 0, badge: "", d: "En kaliteli malzemelerle ve geleneksel yöntemlerle hazırlanan Osmanlı saray tatlısı (Kaymaklı Opsiyonu: 425 ₺)", i: "", available: true},
+                {n: "Peynir Tatlısı", p: 280, oldP: 0, badge: "", d: "Kaymaklı Opsiyonu: 425 ₺", i: "", available: true},
+                {n: "Asansör", p: 525, oldP: 0, badge: "", d: "Ekmek kadayıfı üzerine yarım porsiyon kazandibi, 2 top kaymaklı dondurma", i: "", available: true},
+                {n: "Nostalji", p: 525, oldP: 0, badge: "", d: "Özsüt Tatlı Menüsü", i: "", available: true},
+                {n: "Kaymak", p: 145, oldP: 0, badge: "", d: "Günlük çiftlik sütünden (40 gr.)", i: "", available: true}
             ],
             ozsut_kutu: [
-                {n: "Frambuazlı", p: 375, d: "Frambuazlı şurup ile ıslatılmış kakaolu genoise kek, çikolatalı pastacı kreması", i: "", available: true},
-                {n: "Krokanlı", p: 340, d: "Porsiyon Kutu Pasta", i: "", available: true},
-                {n: "Çikolatalı", p: 340, d: "Porsiyon Kutu Pasta", i: "", available: true},
-                {n: "Özsüt Muzlu Mag", p: 375, d: "Vanilyalı özel mag kreması, bisküvi parçaları, taze muz dilimleri", i: "", available: true},
-                {n: "Özsüt Çilekli Mag", p: 375, d: "Porsiyon Kutu Pasta", i: "", available: true},
-                {n: "Yer Fıstıklı & Çikolatalı", p: 340, d: "Porsiyon Kutu Pasta", i: "", available: true}
+                {n: "Frambuazlı", p: 375, oldP: 0, badge: "", d: "Frambuazlı şurup ile ıslatılmış kakaolu genoise kek, çikolatalı pastacı kreması", i: "", available: true},
+                {n: "Krokanlı", p: 340, oldP: 0, badge: "", d: "Porsiyon Kutu Pasta", i: "", available: true},
+                {n: "Çikolatalı", p: 340, oldP: 0, badge: "", d: "Porsiyon Kutu Pasta", i: "", available: true},
+                {n: "Özsüt Muzlu Mag", p: 375, oldP: 0, badge: "", d: "Vanilyalı özel mag kreması, bisküvi parçaları, taze muz dilimleri", i: "", available: true},
+                {n: "Özsüt Çilekli Mag", p: 375, oldP: 0, badge: "", d: "Porsiyon Kutu Pasta", i: "", available: true},
+                {n: "Yer Fıstıklı & Çikolatalı", p: 340, oldP: 0, badge: "", d: "Porsiyon Kutu Pasta", i: "", available: true}
             ],
             ozsut_mini: [
-                {n: "Mini Miss Tin Tiramisu", p: 750, d: "Porsiyon Özel Sunum", i: "", available: true},
-                {n: "Mini Miss Tin Ananas & Badem", p: 750, d: "Porsiyon Özel Sunum", i: "", available: true}
+                {n: "Mini Miss Tin Tiramisu", p: 750, oldP: 0, badge: "", d: "Porsiyon Özel Sunum", i: "", available: true},
+                {n: "Mini Miss Tin Ananas & Badem", p: 750, oldP: 0, badge: "", d: "Porsiyon Özel Sunum", i: "", available: true}
             ],
             ozsut_dilim: [
-                {n: "Karaorman Frambuaz", p: 345, d: "Porsiyon Dilim Pasta", i: "", available: true},
-                {n: "Karaorman Krokan", p: 345, d: "Porsiyon Dilim Pasta", i: "", available: true},
-                {n: "Karaorman Fıstık", p: 395, d: "Porsiyon Dilim Pasta", i: "", available: true},
-                {n: "Karaorman Muz", p: 345, d: "Porsiyon Dilim Pasta", i: "", available: true},
-                {n: "Karaorman Vişne", p: 345, d: "Porsiyon Dilim Pasta", i: "", available: true},
-                {n: "Kanaş", p: 350, d: "Porsiyon Dilim Pasta", i: "", available: true},
-                {n: "Meyve Bahçesi", p: 350, d: "Porsiyon Dilim Pasta", i: "", available: true},
-                {n: "Tiramisu", p: 345, d: "Kahveli şurup ile ıslatılmış sade tiramisu keki, orijinal mascarpone peyniri ile", i: "", available: true},
-                {n: "Özsüt'ün Aynası", p: 345, d: "Kakaolu kek katları arasında yaban mersini ile hazırlanmış özel mus, meyve katmanları", i: "", available: true},
-                {n: "Çikolata Trio", p: 345, d: "Porsiyon Dilim Pasta", i: "", available: true},
-                {n: "Çilek & Badem", p: 345, d: "Porsiyon Dilim Pasta", i: "", available: true},
-                {n: "Yaban Mersini & Limon", p: 345, d: "Porsiyon Dilim Pasta", i: "", available: true}
+                {n: "Karaorman Frambuaz", p: 345, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true},
+                {n: "Karaorman Krokan", p: 345, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true},
+                {n: "Karaorman Fıstık", p: 395, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true},
+                {n: "Karaorman Muz", p: 345, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true},
+                {n: "Karaorman Vişne", p: 345, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true},
+                {n: "Kanaş", p: 350, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true},
+                {n: "Meyve Bahçesi", p: 350, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true},
+                {n: "Tiramisu", p: 345, oldP: 0, badge: "", d: "Kahveli şurup ile ıslatılmış sade tiramisu keki, orijinal mascarpone peyniri ile", i: "", available: true},
+                {n: "Özsüt'ün Aynası", p: 345, oldP: 0, badge: "", d: "Kakaolu kek katları arasında yaban mersini ile hazırlanmış özel mus, meyve katmanları", i: "", available: true},
+                {n: "Çikolata Trio", p: 345, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true},
+                {n: "Çilek & Badem", p: 345, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true},
+                {n: "Yaban Mersini & Limon", p: 345, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", available: true}
             ],
             ozsut_adet: [
-                {n: "Mozaik Pasta", p: 310, d: "Çifte kavrulmuş bisküvi, bitter çikolatalı özel sos, portakal parçaları", i: "", available: true},
-                {n: "Frambuaz Küpü", p: 375, d: "Porsiyon Adet Pasta", i: "", available: true},
-                {n: "Meyve Küpü", p: 375, d: "Sade kek katları arasında özel Özsüt kreması, şeftali, ananas, armut parçaları", i: "", available: true},
-                {n: "Özsüt'ün Aynası", p: 375, d: "Porsiyon Adet Pasta", i: "", available: true},
-                {n: "Gülücük", p: 375, d: "Çocuklar için; alt kısmında kakaolu kek, üzerine muzlu mus, üst kısımda özel süsleme", i: "", available: true},
-                {n: "Balım", p: 500, d: "Sade kek katları arasında karamel sos, karamel çikolatalı mus, bal ile karamelize sunum", i: "", available: true},
-                {n: "Sufle", p: 500, d: "Porsiyon Adet Pasta", i: "", available: true},
-                {n: "Rituelle", p: 460, d: "Porsiyon Adet Pasta", i: "", available: true},
-                {n: "Limmu", p: 375, d: "Porsiyon Adet Pasta", i: "", available: true},
-                {n: "Tiramisu", p: 375, d: "Porsiyon Adet Pasta", i: "", available: true},
-                {n: "Vanilyalı Cheesecake", p: 375, d: "Porsiyon Adet Pasta", i: "", available: true},
-                {n: "Mini Ahtapot", p: 635, d: "Porsiyon Adet Pasta", i: "", available: true},
-                {n: "Bay Kurbağa", p: 635, d: "Porsiyon Adet Pasta", i: "", available: true},
-                {n: "Bayan Kuzu", p: 635, d: "Porsiyon Adet Pasta", i: "", available: true},
-                {n: "Miss Unicorn", p: 635, d: "Porsiyon Adet Pasta", i: "", available: true}
+                {n: "Mozaik Pasta", p: 310, oldP: 0, badge: "", d: "Çifte kavrulmuş bisküvi, bitter çikolatalı özel sos, portakal parçaları", i: "", available: true},
+                {n: "Frambuaz Küpü", p: 375, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true},
+                {n: "Meyve Küpü", p: 375, oldP: 0, badge: "", d: "Sade kek katları arasında özel Özsüt kreması, şeftali, ananas, armut parçaları", i: "", available: true},
+                {n: "Özsüt'ün Aynası", p: 375, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true},
+                {n: "Gülücük", p: 375, oldP: 0, badge: "", d: "Çocuklar için; alt kısmında kakaolu kek, üzerine muzlu mus, üst kısımda özel süsleme", i: "", available: true},
+                {n: "Balım", p: 500, oldP: 0, badge: "", d: "Sade kek katları arasında karamel sos, karamel çikolatalı mus, bal ile karamelize sunum", i: "", available: true},
+                {n: "Sufle", p: 500, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true},
+                {n: "Rituelle", p: 460, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true},
+                {n: "Limmu", p: 375, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true},
+                {n: "Tiramisu", p: 375, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true},
+                {n: "Vanilyalı Cheesecake", p: 375, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true},
+                {n: "Mini Ahtapot", p: 635, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true},
+                {n: "Bay Kurbağa", p: 635, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true},
+                {n: "Bayan Kuzu", p: 635, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true},
+                {n: "Miss Unicorn", p: 635, oldP: 0, badge: "", d: "Porsiyon Adet Pasta", i: "", available: true}
             ],
             ozsut_cheesecake: [
-                {n: "Frambuazlı Cheesecake", p: 345, d: "Bademli kıtır sable üstüne özel krema, frambuaz sosu", i: "", available: true},
-                {n: "Vişneli Cheesecake", p: 345, d: "Bademli kıtır sable üstüne özel krema, vişne sosu", i: "", available: true},
-                {n: "Limonlu Cheesecake", p: 345, d: "Bademli kıtır sable üstüne özel krema, limon sosu", i: "", available: true},
-                {n: "Çikolatalı Cheesecake", p: 345, d: "Porsiyon Cheesecake", i: "", available: true},
-                {n: "Çilekli Cheesecake", p: 345, d: "Porsiyon Cheesecake", i: "", available: true},
-                {n: "Özsüt San Sebastian Cheesecake", p: 395, d: "Tek kişilik", i: "", available: true}
+                {n: "Frambuazlı Cheesecake", p: 345, oldP: 0, badge: "", d: "Bademli kıtır sable üstüne özel krema, frambuaz sosu", i: "", available: true},
+                {n: "Vişneli Cheesecake", p: 345, oldP: 0, badge: "", d: "Bademli kıtır sable üstüne özel krema, vişne sosu", i: "", available: true},
+                {n: "Limonlu Cheesecake", p: 345, oldP: 0, badge: "", d: "Bademli kıtır sable üstüne özel krema, limon sosu", i: "", available: true},
+                {n: "Çikolatalı Cheesecake", p: 345, oldP: 0, badge: "", d: "Porsiyon Cheesecake", i: "", available: true},
+                {n: "Çilekli Cheesecake", p: 345, oldP: 0, badge: "", d: "Porsiyon Cheesecake", i: "", available: true},
+                {n: "Özsüt San Sebastian Cheesecake", p: 395, oldP: 0, badge: "Popüler", d: "Tek kişilik", i: "", available: true}
             ],
             ozsut_unlu: [
-                {n: "Çikolatalı Kruvasan", p: 272, d: "Çikolata", i: "", available: true}
+                {n: "Çikolatalı Kruvasan", p: 272, oldP: 0, badge: "", d: "Çikolata", i: "", available: true}
             ],
             ozsut_dondurma: [
-                {n: "Dondurma (Top)", p: 92, d: "Seçeceğiniz çeşit ile", i: "", available: true},
-                {n: "Dondurma (1 kg.)", p: 1400, d: "Tek kişilik", i: "", available: true}
+                {n: "Dondurma (Top)", p: 92, oldP: 0, badge: "", d: "Seçeceğiniz çeşit ile", i: "", available: true},
+                {n: "Dondurma (1 kg.)", p: 1400, oldP: 0, badge: "", d: "Tek kişilik", i: "", available: true}
             ]
         }
     };
@@ -512,7 +531,7 @@
             categoryNames[cat.id] = cat.name;
             (menuData.products[cat.id] || []).forEach(item => { stock[`${cat.id}:${item.n}`] = item.available !== false; });
         });
-        return { stock, categoryOrder: menuData.categories.map(cat => cat.id), categoryNames };
+        return { tenant: TENANT_CONFIG.slug, updatedAt: new Date().toISOString(), stock, categoryOrder: menuData.categories.map(cat => cat.id), categoryNames };
     }
     function applyCloudRecord(record) {
         if (!record || typeof record !== 'object') return;
@@ -522,17 +541,23 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData));
     }
     async function fetchCloudConfig() {
-        if (!isCloudConfigured()) return;
+        const ind = document.getElementById('cloud-sync-indicator');
+        if (!isCloudConfigured()) { if (ind) ind.textContent = 'Bulut: Yerel'; return; }
         try {
             const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_ID}/latest`, { headers: { 'X-Master-Key': JSONBIN_API_KEY } });
-            if (!res.ok) return;
+            if (!res.ok) { if (ind) ind.textContent = 'Bulut: Uyarı'; return; }
             const data = await res.json();
-            if (data && data.record && typeof data.record === 'object') { applyCloudRecord(data.record); initUI(); }
-        } catch {}
+            if (data && data.record && typeof data.record === 'object') {
+                applyCloudRecord(data.record);
+                initUI();
+                if (ind) ind.textContent = 'Bulut: Güncel';
+            }
+        } catch { if (ind) ind.textContent = 'Bulut: Çevrimdışı'; }
     }
     async function syncCloudConfig() {
         const msg = document.getElementById('sync-status-msg');
-        if (!isCloudConfigured()) { msg.textContent = 'Önce index.html içinde JSONBIN_API_KEY alanını doldur.'; return; }
+        const ind = document.getElementById('cloud-sync-indicator');
+        if (!isCloudConfigured()) { msg.textContent = 'JSONBin ayarı eksik.'; return; }
         msg.textContent = 'Stok ve kategori sırası buluta kaydediliyor...';
         try {
             const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_ID}`, {
@@ -542,7 +567,8 @@
             });
             if (!res.ok) throw new Error('HTTP ' + res.status);
             msg.textContent = '✓ Stok durumu ve kategori sırası tüm cihazlar için kaydedildi.';
-        } catch (err) { msg.textContent = 'Kayıt hatası: ' + err.message; }
+            if (ind) ind.textContent = 'Bulut: Güncel';
+        } catch (err) { msg.textContent = 'Kayıt hatası: ' + err.message; if (ind) ind.textContent = 'Bulut: Hata'; }
     }
 
     let menuData = loadMenu();
@@ -583,6 +609,9 @@
         }));
     }
     function initQrContext() {
+        document.getElementById('brand-logo-text').textContent = TENANT_CONFIG.brandName;
+        document.getElementById('brand-subtitle').textContent = TENANT_CONFIG.subtitle;
+        document.getElementById('tenant-meta').textContent = `Tenant: ${TENANT_CONFIG.slug} · V1 Pro`;
         populateTableSelect(); loadSavedProfile();
         const params = new URLSearchParams(window.location.search);
         const tip = (params.get('tip') || '').toLowerCase(), masa = params.get('masa');
@@ -640,7 +669,7 @@
         let renderedSections = 0;
 
         menuData.categories.forEach((cat, idx) => {
-            const items = (menuData.products[cat.id] || []).filter(item => item.available !== false && (!searchQuery || normalizeTR(`${item.n} ${item.d || ''} ${cat.name}`).includes(searchQuery)));
+            const items = (menuData.products[cat.id] || []).filter(item => item.available !== false && (!searchQuery || normalizeTR(`${item.n} ${item.d || ''} ${item.badge || ''} ${cat.name}`).includes(searchQuery)));
             const opt1 = document.createElement('option'); opt1.value = cat.id; opt1.textContent = cat.name; adminSelect.appendChild(opt1);
             const opt2 = document.createElement('option'); opt2.value = cat.id; opt2.textContent = cat.name; filterSelect.appendChild(opt2);
             if (items.length === 0) return;
@@ -663,8 +692,14 @@
                 const realIdx = (menuData.products[cat.id] || []).indexOf(item);
                 const card = document.createElement('div');
                 card.className = 'product-card'; card.onclick = () => openNoteModal(cat.id, realIdx);
+                const oldPriceHtml = Number(item.oldP) > Number(item.p) ? `<span class="p-old-price">${formatTL(item.oldP)}</span>` : '';
+                const badgeHtml = item.badge ? `<span class="p-badge">${escapeHtml(item.badge)}</span>` : '';
                 card.innerHTML = `
-                    <div class="p-info"><div class="p-name">${escapeHtml(item.n)}</div>${item.d ? `<div class="p-desc">${escapeHtml(item.d)}</div>` : ''}<div class="p-price">${formatTL(item.p)}</div></div>
+                    <div class="p-info">
+                        <div class="p-name">${escapeHtml(item.n)} ${badgeHtml}</div>
+                        ${item.d ? `<div class="p-desc">${escapeHtml(item.d)}</div>` : ''}
+                        <div class="p-price-row"><span class="p-price">${formatTL(item.p)}</span>${oldPriceHtml}</div>
+                    </div>
                     <div class="p-img-box"><img class="p-img" src="${escapeHtml(item.i || FALLBACK_IMG)}" alt="${escapeHtml(item.n)}" onerror="handleImgError(this)"><div class="add-btn">+</div></div>
                 `;
                 section.appendChild(card);
@@ -726,7 +761,7 @@
         lines.push(''); let total = 0;
         cart.forEach(item => { const lt = item.price * item.qty; total += lt; lines.push(`• ${item.qty}x ${item.name} — ${formatTL(lt)}${item.note ? ` _(Not: ${item.note})_` : ''}`); });
         lines.push(`\n*Toplam: ${formatTL(total)}*`);
-        window.open(`https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
+        window.open(`https://wa.me/${TENANT_CONFIG.whatsappPhone}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
     }
     function handleLogoClick() { logoClickCount++; clearTimeout(logoClickTimer); logoClickTimer = setTimeout(() => { logoClickCount = 0; }, 1200); if (logoClickCount >= 5) { logoClickCount = 0; requestAdminUnlock(); } }
     function openAdminModal() { document.getElementById('admin-logo-url').value = getLogoUrl(); renderQrList(); renderAdminCatList(); renderAdminProductList(); document.getElementById('modal-admin').style.display = 'flex'; }
@@ -745,13 +780,16 @@
     function deleteCat(idx) { const cat = menuData.categories[idx]; if (!confirm(`"${cat.name}" kategorisini silmek istiyor musunuz?`)) return; delete menuData.products[cat.id]; menuData.categories.splice(idx, 1); saveMenuToStorage(); renderAdminCatList(); renderAdminProductList(); }
     function saveProduct() {
         const editCat = document.getElementById('admin-edit-cat').value, editIdx = document.getElementById('admin-edit-index').value, catId = document.getElementById('admin-cat-select').value;
-        const n = document.getElementById('admin-p-name').value.trim(), p = parseFloat(document.getElementById('admin-p-price').value), d = document.getElementById('admin-p-desc').value.trim(), i = document.getElementById('admin-p-img').value.trim();
+        const n = document.getElementById('admin-p-name').value.trim(), p = parseFloat(document.getElementById('admin-p-price').value);
+        const oldP = parseFloat(document.getElementById('admin-p-old-price').value) || 0;
+        const badge = document.getElementById('admin-p-badge').value.trim();
+        const d = document.getElementById('admin-p-desc').value.trim(), i = document.getElementById('admin-p-img').value.trim();
         if (!n || isNaN(p)) { alert('Ürün adı ve geçerli fiyat girin.'); return; }
         if (!menuData.products[catId]) menuData.products[catId] = [];
-        const obj = { n, p, d, i, available: true };
+        const obj = { n, p, oldP, badge, d, i, available: true };
         if (editCat && editIdx !== '') { const oldArr = menuData.products[editCat] || []; obj.available = oldArr[Number(editIdx)]?.available ?? true; if (editCat === catId) oldArr[Number(editIdx)] = obj; else { oldArr.splice(Number(editIdx), 1); menuData.products[catId].push(obj); } }
         else menuData.products[catId].push(obj);
-        ['admin-edit-cat','admin-edit-index','admin-p-name','admin-p-price','admin-p-desc','admin-p-img'].forEach(id => document.getElementById(id).value = '');
+        ['admin-edit-cat','admin-edit-index','admin-p-name','admin-p-price','admin-p-old-price','admin-p-badge','admin-p-desc','admin-p-img'].forEach(id => document.getElementById(id).value = '');
         saveMenuToStorage(); renderAdminProductList();
     }
     function renderAdminProductList() {
@@ -766,10 +804,26 @@
         });
     }
     function toggleStock(catId, idx, checked) { if (!menuData.products[catId]?.[idx]) return; menuData.products[catId][idx].available = checked; saveMenuToStorage(); }
-    function editProduct(catId, idx) { const item = menuData.products[catId]?.[idx]; if (!item) return; document.getElementById('admin-edit-cat').value = catId; document.getElementById('admin-edit-index').value = idx; document.getElementById('admin-cat-select').value = catId; document.getElementById('admin-p-name').value = item.n; document.getElementById('admin-p-price').value = item.p; document.getElementById('admin-p-desc').value = item.d || ''; document.getElementById('admin-p-img').value = item.i || ''; }
+    function editProduct(catId, idx) {
+        const item = menuData.products[catId]?.[idx]; if (!item) return;
+        document.getElementById('admin-edit-cat').value = catId; document.getElementById('admin-edit-index').value = idx; document.getElementById('admin-cat-select').value = catId;
+        document.getElementById('admin-p-name').value = item.n; document.getElementById('admin-p-price').value = item.p;
+        document.getElementById('admin-p-old-price').value = item.oldP || ''; document.getElementById('admin-p-badge').value = item.badge || '';
+        document.getElementById('admin-p-desc').value = item.d || ''; document.getElementById('admin-p-img').value = item.i || '';
+    }
     function deleteProduct(catId, idx) { if (!confirm('Bu ürünü silmek istiyor musunuz?')) return; menuData.products[catId].splice(idx, 1); saveMenuToStorage(); renderAdminProductList(); }
-    function exportMenuJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(menuData, null, 2)], { type: 'application/json' })); a.download = 'ozsut-menu.json'; a.click(); }
-    function importMenuJSON(event) { const file = event.target.files?.[0]; if (!file) return; const r = new FileReader(); r.onload = () => { try { const p = JSON.parse(r.result); if (!Array.isArray(p.categories) || !p.products) throw new Error(); menuData = p; saveMenuToStorage(); renderAdminCatList(); renderAdminProductList(); alert('Menü JSON içe aktarıldı.'); } catch { alert('Geçersiz JSON dosyası.'); } }; r.readAsText(file); }
+    function exportMenuJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ tenant: TENANT_CONFIG, menu: menuData }, null, 2)], { type: 'application/json' })); a.download = `${TENANT_CONFIG.slug}-menu.json`; a.click(); }
+    function importMenuJSON(event) {
+        const file = event.target.files?.[0]; if (!file) return;
+        const r = new FileReader(); r.onload = () => {
+            try {
+                const raw = JSON.parse(r.result);
+                const p = raw.menu && raw.menu.categories ? raw.menu : raw;
+                if (!Array.isArray(p.categories) || !p.products) throw new Error();
+                menuData = p; saveMenuToStorage(); renderAdminCatList(); renderAdminProductList(); alert('Menü JSON içe aktarıldı.');
+            } catch { alert('Geçersiz JSON dosyası.'); }
+        }; r.readAsText(file);
+    }
     function renderQrList() {
         const group = document.getElementById('qr-group-select').value, wrap = document.getElementById('admin-qr-list'), base = window.location.origin + window.location.pathname; wrap.innerHTML = '';
         const items = group === 'ic' ? Array.from({ length: 10 }, (_, i) => ({ label: `İç Masa ${i + 1}`, url: `${base}?masa=${i + 1}` })) : group === 'balkon' ? Array.from({ length: 14 }, (_, i) => ({ label: `Balkon ${i + 11}`, url: `${base}?masa=${i + 11}` })) : [{ label: 'Ev / Paket QR', url: `${base}?tip=paket` }];

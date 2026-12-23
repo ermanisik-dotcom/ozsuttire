@@ -10,18 +10,34 @@
         * { box-sizing: border-box; font-family: 'Open Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
         body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 120px; }
 
-        .header-container {
-            background: white; padding: 20px; text-align: center;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-bottom: 1px solid #f0f0f0;
+        .hero-header {
+            position: relative; background: #ffffff; text-align: center;
+            padding-bottom: 18px; border-bottom: 1px solid #f0f0f0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
         }
-        .brand-logo-wrap {
-            display: inline-flex; align-items: center; justify-content: center;
-            min-height: 44px; cursor: pointer; user-select: none;
+        .hero-cover {
+            width: 100%; height: 170px; background-color: #d8d8d8;
+            background-image: url('cover.jpg'); background-size: cover; background-position: center;
         }
-        .brand-logo-img { max-height: 54px; max-width: 220px; object-fit: contain; display: none; }
-        .brand-logo-img.visible { display: block; }
-        .header-title { font-size: 26px; font-weight: 800; color: var(--primary); letter-spacing: 0.6px; line-height: 1.1; }
-        .header-sub { font-size: 12px; color: var(--gray); margin-top: 6px; font-weight: 600; }
+        .hero-logo-card {
+            width: 92px; height: 92px; margin: -46px auto 10px;
+            background: #ffffff; border-radius: 20px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.14); border: 1px solid #eee;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 8px; cursor: pointer; user-select: none; position: relative; z-index: 2;
+        }
+        .hero-logo-card img { width: 100%; height: 100%; object-fit: contain; display: none; }
+        .hero-logo-card img.visible { display: block; }
+        .hero-logo-fallback { font-family: Georgia, serif; color: #111; line-height: 1; text-align: center; }
+        .hero-logo-fallback .logo-main { font-size: 19px; font-weight: 700; letter-spacing: 0.5px; display: block; }
+        .hero-logo-fallback .logo-year {
+            font-size: 10px; color: #555; margin-top: 5px;
+            display: flex; align-items: center; justify-content: center; gap: 4px;
+        }
+        .hero-logo-fallback .logo-year::before, .hero-logo-fallback .logo-year::after {
+            content: ""; width: 14px; height: 1px; background: #999;
+        }
+        .header-sub { font-size: 12px; color: var(--gray); margin-top: 4px; font-weight: 600; }
         .status-badge {
             display: inline-block; margin-top: 10px; background: #e8f5e9; color: #2e7d32;
             padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; border: 1px solid #c8e6c9;
@@ -156,10 +172,14 @@
 </head>
 <body>
 
-<div class="header-container">
-    <div class="brand-logo-wrap" onclick="handleLogoClick()" title="Yönetici paneli için 5 kez dokunun">
-        <img id="brand-logo-img" class="brand-logo-img" alt="Özsüt Logo" onload="onBrandLogoLoad()" onerror="onBrandLogoError()">
-        <div id="brand-logo-text" class="header-title">ÖZSÜT</div>
+<div class="hero-header">
+    <div class="hero-cover" id="hero-cover"></div>
+    <div class="hero-logo-card" onclick="handleLogoClick()" title="Yönetici paneli için 5 kez dokunun">
+        <img id="brand-logo-img" src="logo.png" alt="Özsüt Logo" onload="onBrandLogoLoad()" onerror="onBrandLogoError()">
+        <div id="brand-logo-text" class="hero-logo-fallback">
+            <span class="logo-main">ÖZSÜT</span>
+            <span class="logo-year">1938</span>
+        </div>
     </div>
     <div class="header-sub" id="brand-subtitle">1938'den Beri Tatlı &amp; Pastane</div>
     <div>
@@ -306,7 +326,7 @@
 
         <h4>🖼️ Üst Logo Görseli (Opsiyonel)</h4>
         <div style="display:flex; gap:6px; margin-bottom:12px;">
-            <input type="text" id="admin-logo-url" placeholder="Logo görsel linki (boş bırakılırsa ÖZSÜT yazısı görünür)" style="margin:0;">
+            <input type="text" id="admin-logo-url" placeholder="Logo görsel linki (boş bırakılırsa logo.png / 1938 kartı görünür)" style="margin:0;">
             <button type="button" class="admin-btn-sm btn-copy" style="white-space:nowrap; padding:0 12px;" onclick="saveLogoUrl()">Kaydet</button>
         </div>
 
@@ -382,7 +402,7 @@
     const ADMIN_PIN_HASH_KEY = `pin_hash_v1_${TENANT_CONFIG.slug}`;
     const ADMIN_SESSION_KEY = `admin_unlocked_v1_${TENANT_CONFIG.slug}`;
 
-    const DEFAULT_LOGO_URL = '';
+    const DEFAULT_LOGO_URL = 'logo.png';
     const HARDCODED_PIN_HASH = '';
 
     const JSONBIN_ID = '6b2aad7820bef432c73f7b29';
@@ -417,8 +437,10 @@
         const img = document.getElementById('brand-logo-img');
         const txt = document.getElementById('brand-logo-text');
         if (!img || !txt) return;
+        img.classList.remove('visible');
+        txt.style.display = 'block';
         if (url) img.src = url;
-        else { img.removeAttribute('src'); img.classList.remove('visible'); txt.style.display = 'block'; }
+        else img.removeAttribute('src');
     }
     function onBrandLogoLoad() {
         const img = document.getElementById('brand-logo-img');
@@ -435,7 +457,7 @@
         if (val) localStorage.setItem(LOGO_STORAGE_KEY, val);
         else localStorage.removeItem(LOGO_STORAGE_KEY);
         applyBrandLogo();
-        alert(val ? 'Üst logo görseli güncellendi.' : 'Üst logo metnine geri dönüldü.');
+        alert(val ? 'Üst logo görseli güncellendi.' : 'Varsayılan logo kartına dönüldü.');
     }
 
     async function sha256Hex(text) {
@@ -709,7 +731,6 @@
         document.getElementById('pay-nakit').classList.toggle('active', paymentMethod === 'Nakit');
     }
     function initQrContext() {
-        document.getElementById('brand-logo-text').textContent = TENANT_CONFIG.brandName;
         document.getElementById('brand-subtitle').textContent = TENANT_CONFIG.subtitle;
         document.getElementById('tenant-meta').textContent = `Tenant: ${TENANT_CONFIG.slug} · V1 Pro`;
         populateTableSelect(); loadSavedProfile();
@@ -777,15 +798,8 @@
             return {
                 mode: isKg ? 'flavor_only' : 'flavor_paid',
                 title: 'Dondurma Çeşitleri',
-                subtitle: isKg
-                    ? 'Dilediğiniz çeşitleri seçin'
-                    : `Her eklenen çeşit +${formatTL(scoopPrice)} olarak hesaplanır`,
-                items: ICE_CREAM_FLAVORS.map(flavor => ({
-                    name: flavor,
-                    price: isKg ? 0 : scoopPrice,
-                    hidePrice: isKg,
-                    img: heroImg
-                }))
+                subtitle: isKg ? 'Dilediğiniz çeşitleri seçin' : `Her eklenen çeşit +${formatTL(scoopPrice)} olarak hesaplanır`,
+                items: ICE_CREAM_FLAVORS.map(flavor => ({ name: flavor, price: isKg ? 0 : scoopPrice, hidePrice: isKg, img: heroImg }))
             };
         }
         const list = [];

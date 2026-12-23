@@ -98,6 +98,7 @@
         .addon-name { font-size: 14px; font-weight: 700; color: #1a1a1a; }
         .addon-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
         .addon-price { font-size: 13px; font-weight: 800; color: var(--accent); }
+        .addon-price.free { color: #2e7d32; }
         .addon-check { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; }
 
         .detail-footer { position: sticky; bottom: 0; background: white; border-top: 1px solid #eee; padding: 12px 18px 4px; display: flex; align-items: center; gap: 12px; }
@@ -183,7 +184,7 @@
 
 <div class="container" id="main-container"></div>
 
-<!-- ÜRÜN DETAY + YANINDA İYİ GİDER MODALI -->
+<!-- ÜRÜN DETAY + EKLENTİ / DONDURMA ÇEŞİTLERİ MODALI -->
 <div class="modal" id="modal-note" onclick="if(event.target===this) closeModal('modal-note')">
     <div class="modal-box sheet-flush">
         <div class="detail-hero-wrap">
@@ -203,10 +204,10 @@
 
         <div class="addon-box">
             <div class="addon-head">
-                <span class="addon-title">Yanında iyi gider</span>
+                <span class="addon-title" id="m-addon-title">Yanında iyi gider</span>
                 <span class="addon-optional">İsteğe bağlı</span>
             </div>
-            <div class="addon-sub">Menüdeki güncel fiyatından eklenir</div>
+            <div class="addon-sub" id="m-addon-sub">Menüdeki güncel fiyatından eklenir</div>
             <div id="m-addons-list"></div>
         </div>
 
@@ -387,6 +388,17 @@
         'ozsut_sutlu:Supangle',
         'ozsut_sutlu:Kazandibi',
         'ozsut_sutlu:Fırın Sütlaç'
+    ];
+
+    const ICE_CREAM_FLAVORS = [
+        'Kaymaklı',
+        'Çikolatalı',
+        'Çilekli',
+        'Frambuazlı',
+        'Antep Fıstıklı',
+        'Limonlu',
+        'Karadutlu',
+        'Karamelli'
     ];
 
     const FALLBACK_IMG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
@@ -745,16 +757,45 @@
     function onSearchInput() { searchQuery = normalizeTR(document.getElementById('menu-search').value); document.getElementById('search-clear').style.display = searchQuery ? 'block' : 'none'; initUI(); }
     function clearSearch() { document.getElementById('menu-search').value = ''; searchQuery = ''; document.getElementById('search-clear').style.display = 'none'; initUI(); }
 
-    function getAddonCatalog(excludeName) {
+    function isIceCreamProduct(catId, itemName) {
+        return catId === 'ozsut_dondurma' || normalizeTR(itemName).includes('dondurma');
+    }
+
+    function getAddonConfig(catId, item) {
+        if (isIceCreamProduct(catId, item.n)) {
+            const heroImg = item.i || FALLBACK_IMG;
+            return {
+                mode: 'flavor',
+                title: 'Dondurma Çeşitleri',
+                subtitle: 'Fiyat farkı yoktur, dilediğiniz çeşidi seçin',
+                items: ICE_CREAM_FLAVORS.map(flavor => ({
+                    name: flavor,
+                    price: 0,
+                    freeLabel: true,
+                    img: heroImg
+                }))
+            };
+        }
+
         const list = [];
         ADDON_KEYS.forEach(key => {
-            const [catId, name] = key.split(':');
-            const found = (menuData.products[catId] || []).find(p => p.n === name && p.available !== false);
-            if (found && found.n !== excludeName) {
-                list.push({ key, name: found.n, price: Number(found.p) || 0, img: found.i || FALLBACK_IMG });
+            const [cId, name] = key.split(':');
+            const found = (menuData.products[cId] || []).find(p => p.n === name && p.available !== false);
+            if (found && found.n !== item.n) {
+                list.push({
+                    name: found.n,
+                    price: Number(found.p) || 0,
+                    freeLabel: false,
+                    img: found.i || FALLBACK_IMG
+                });
             }
         });
-        return list;
+        return {
+            mode: 'addon',
+            title: 'Yanında iyi gider',
+            subtitle: 'Menüdeki güncel fiyatından eklenir',
+            items: list
+        };
     }
 
     function initUI() {
@@ -811,8 +852,8 @@
 
     function openNoteModal(catId, idx) {
         const item = menuData.products[catId]?.[idx]; if (!item) return;
-        const addons = getAddonCatalog(item.n);
-        tempItem = { catId, idx, name: item.n, price: Number(item.p) || 0, qty: 1, addons };
+        const addonCfg = getAddonConfig(catId, item);
+        tempItem = { catId, idx, name: item.n, price: Number(item.p) || 0, qty: 1, addonMode: addonCfg.mode, addons: addonCfg.items };
 
         const img = document.getElementById('m-img');
         img.dataset.fallbackApplied = '';
@@ -823,6 +864,8 @@
         document.getElementById('m-desc').textContent = item.d || '';
         document.getElementById('m-note').value = '';
         document.getElementById('m-qty').textContent = '1';
+        document.getElementById('m-addon-title').textContent = addonCfg.title;
+        document.getElementById('m-addon-sub').textContent = addonCfg.subtitle;
 
         const hasDisc = Number(item.oldP) > Number(item.p) && Number(item.p) > 0;
         const oldEl = document.getElementById('m-old-price');
@@ -837,16 +880,19 @@
 
         const wrap = document.getElementById('m-addons-list');
         wrap.innerHTML = '';
-        addons.forEach((ad, i) => {
+        addonCfg.items.forEach((ad, i) => {
             const row = document.createElement('label');
             row.className = 'addon-row';
+            const priceText = ad.freeLabel
+                ? '<span class="addon-price free">Ücretsiz</span>'
+                : `<span class="addon-price">+${formatTL(ad.price)}</span>`;
             row.innerHTML = `
                 <div class="addon-left">
                     <img class="addon-img" src="${escapeHtml(ad.img)}" alt="${escapeHtml(ad.name)}" onerror="handleImgError(this)">
                     <span class="addon-name">${escapeHtml(ad.name)}</span>
                 </div>
                 <div class="addon-right">
-                    <span class="addon-price">+${formatTL(ad.price)}</span>
+                    ${priceText}
                     <input type="checkbox" class="addon-check" data-addon-idx="${i}" onchange="recalcDetailTotal()">
                 </div>
             `;
@@ -870,14 +916,14 @@
         const selected = [];
         checks.forEach(ch => {
             const ad = tempItem.addons[Number(ch.dataset.addonIdx)];
-            if (ad) selected.push({ name: ad.name, price: ad.price });
+            if (ad) selected.push({ name: ad.name, price: ad.freeLabel ? 0 : ad.price, freeLabel: !!ad.freeLabel });
         });
         return selected;
     }
 
     function recalcDetailTotal() {
         if (!tempItem) return;
-        const addonsSum = getSelectedAddons().reduce((s, a) => s + a.price, 0);
+        const addonsSum = getSelectedAddons().reduce((s, a) => s + (a.freeLabel ? 0 : a.price), 0);
         const unitTotal = tempItem.price + addonsSum;
         document.getElementById('m-total-btn').textContent = formatTL(unitTotal * (tempItem.qty || 1));
     }
@@ -886,14 +932,14 @@
         if (!tempItem) return;
         const note = document.getElementById('m-note').value.trim();
         const addons = getSelectedAddons();
-        const addonsSum = addons.reduce((s, a) => s + a.price, 0);
+        const addonsSum = addons.reduce((s, a) => s + (a.freeLabel ? 0 : a.price), 0);
         const unitPrice = tempItem.price + addonsSum;
         const qty = tempItem.qty || 1;
-        const addonSig = addons.map(a => a.name).join('|');
+        const addonSig = `${tempItem.addonMode}:${addons.map(a => a.name).join('|')}`;
 
-        const existing = cart.find(c => c.name === tempItem.name && c.note === note && (c.addons || []).map(a => a.name).join('|') === addonSig);
+        const existing = cart.find(c => c.name === tempItem.name && c.note === note && `${c.addonMode || 'addon'}:${(c.addons || []).map(a => a.name).join('|')}` === addonSig);
         if (existing) existing.qty += qty;
-        else cart.push({ name: tempItem.name, basePrice: tempItem.price, price: unitPrice, addons, note, qty });
+        else cart.push({ name: tempItem.name, basePrice: tempItem.price, price: unitPrice, addonMode: tempItem.addonMode, addons, note, qty });
 
         tempItem = null;
         closeModal('modal-note');
@@ -911,7 +957,7 @@
         cart.forEach((item, i) => {
             total += item.price * item.qty;
             const addonsHtml = (item.addons && item.addons.length)
-                ? `<div class="cart-addons">${item.addons.map(a => `↳ + ${escapeHtml(a.name)} (${formatTL(a.price)})`).join('<br>')}</div>`
+                ? `<div class="cart-addons">${item.addons.map(a => item.freeLabel ? `↳ Çeşit: ${escapeHtml(a.name)}` : `↳ + ${escapeHtml(a.name)} (${formatTL(a.price)})`).join('<br>')}</div>`
                 : '';
             const row = document.createElement('div'); row.className = 'cart-row';
             row.innerHTML = `<div><div style="font-weight:700; font-size:14px;">${escapeHtml(item.name)}</div>${addonsHtml}${item.note ? `<div style="font-size:12px; color:#666;">Not: ${escapeHtml(item.note)}</div>` : ''}<div style="font-size:12px; color:var(--primary); font-weight:700; margin-top:3px;">${formatTL(item.price * item.qty)}</div></div><div class="qty-box"><button class="qty-btn" onclick="changeQty(${i}, -1)">-</button><span class="qty-val">${item.qty}</span><button class="qty-btn plus" onclick="changeQty(${i}, 1)">+</button></div>`;
@@ -946,7 +992,7 @@
             const lt = item.price * item.qty; total += lt;
             lines.push(`• ${item.qty}x ${item.name} — ${formatTL(lt)}${item.note ? ` _(Not: ${item.note})_` : ''}`);
             if (item.addons && item.addons.length) {
-                item.addons.forEach(a => lines.push(`   ↳ + ${a.name} (${formatTL(a.price)})`));
+                item.addons.forEach(a => lines.push(a.freeLabel ? `   ↳ Çeşit: ${a.name}` : `   ↳ + ${a.name} (${formatTL(a.price)})`));
             }
         });
         lines.push(`\n*Toplam: ${formatTL(total)}*`);

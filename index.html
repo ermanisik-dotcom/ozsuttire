@@ -17,7 +17,7 @@
         }
         .hero-cover {
             width: 100%; height: 170px; background-color: #d8d8d8;
-            background-image: url('cover.PNG'); background-size: cover; background-position: center;
+            background-image: url('Cover.PNG'); background-size: cover; background-position: center;
         }
         .hero-logo-card {
             width: 92px; height: 92px; margin: -46px auto 10px;
@@ -358,13 +358,16 @@
         <select id="admin-cat-select"></select>
         <input type="text" id="admin-p-name" placeholder="Ürün Adı">
         <div style="display:flex; gap:6px;">
-            <input type="number" id="admin-p-price" placeholder="Fiyat (TL)" step="0.01" min="0" style="margin:6px 0;">
-            <input type="number" id="admin-p-old-price" placeholder="Eski Fiyat (Opsiyonel)" step="0.01" min="0" style="margin:6px 0;">
+            <input type="text" inputmode="decimal" id="admin-p-price" placeholder="Fiyat (TL - Örn: 1350 veya 280,50)" style="margin:6px 0;">
+            <input type="text" inputmode="decimal" id="admin-p-old-price" placeholder="Eski Fiyat (Opsiyonel)" style="margin:6px 0;">
         </div>
         <input type="text" id="admin-p-badge" placeholder="Etiket (Opsiyonel - Örn: Çok Satan, Yeni)">
         <input type="text" id="admin-p-desc" placeholder="Açıklama / İçerik">
-        <input type="text" id="admin-p-img" placeholder="Görsel Linki (Opsiyonel)">
-        <button class="btn-admin" onclick="saveProduct()">Ürünü Kaydet</button>
+        <input type="text" id="admin-p-img" placeholder="Görsel Linki veya Dosya Adı (Örn: Dubai Twist 6.jpeg)">
+        <div style="display:flex; gap:6px;">
+            <button class="btn-admin" onclick="saveProduct()">Ürünü Kaydet</button>
+            <button type="button" class="btn-lock" style="margin-top:10px; padding:10px 14px;" onclick="clearProductForm()">Temizle</button>
+        </div>
 
         <h4 style="margin-top:20px;">📝 Stok Durumu, Sıralama &amp; Ürün Yönetimi</h4>
         <select id="admin-filter-cat" onchange="renderAdminProductList()" style="margin-bottom:8px;"></select>
@@ -437,6 +440,14 @@
         return Number.isFinite(ms) ? ms : 0;
     }
 
+    function parseDecimal(val) {
+        if (typeof val === 'number') return Number.isFinite(val) ? val : NaN;
+        const cleaned = String(val ?? '').trim().replace(/\s+/g, '').replace(',', '.');
+        if (!cleaned) return NaN;
+        const num = Number(cleaned);
+        return Number.isFinite(num) ? num : NaN;
+    }
+
     function getLocalUpdatedAt() {
         try {
             const raw = localStorage.getItem(META_KEY);
@@ -475,10 +486,14 @@
     }
     function saveLogoUrl() {
         const val = (document.getElementById('admin-logo-url')?.value || '').trim();
-        if (val) localStorage.setItem(LOGO_STORAGE_KEY, val);
-        else localStorage.removeItem(LOGO_STORAGE_KEY);
-        applyBrandLogo();
-        alert(val ? 'Üst logo görseli güncellendi.' : 'Varsayılan logo kartına dönüldü.');
+        try {
+            if (val) localStorage.setItem(LOGO_STORAGE_KEY, val);
+            else localStorage.removeItem(LOGO_STORAGE_KEY);
+            applyBrandLogo();
+            alert(val ? 'Üst logo görseli güncellendi.' : 'Varsayılan logo kartına dönüldü.');
+        } catch (err) {
+            alert('Logo kaydedilemedi (depolama hatası): ' + err.message);
+        }
     }
 
     async function sha256Hex(text) {
@@ -665,15 +680,19 @@
             return mergeMissingDefaultProducts(parsed);
         } catch { return cloneDefault(); }
     }
+
+    // Manuel girilen/kaydedilen görselleri (item.i) ASLA ezmez; yalnızca boşsa images.js'ten doldurur.
     function applyExternalImages() {
         const map = window.MENU_IMAGES || {};
         Object.keys(menuData.products || {}).forEach(catId => {
             (menuData.products[catId] || []).forEach(item => {
+                if (item && typeof item.i === 'string' && item.i.trim() !== '') return;
                 const key = `${catId}:${item.n}`;
                 if (map[key]) item.i = map[key];
             });
         });
     }
+
     function isCloudConfigured() {
         return JSONBIN_ID && !JSONBIN_ID.startsWith('BURAYA_') && JSONBIN_API_KEY && !JSONBIN_API_KEY.startsWith('BURAYA_');
     }
@@ -778,6 +797,7 @@
         } catch (err) {
             if (msg) msg.textContent = 'Kayıt hatası: ' + err.message;
             if (ind) ind.textContent = 'Bulut: Hata';
+            alert('Buluta kaydetme hatası: ' + err.message);
         }
     }
 
@@ -882,13 +902,28 @@
         );
     }
     function onManualTableChange() { const val = document.getElementById('table-select').value; if (val) document.getElementById('header-location-pill').textContent = val; }
+
     function saveMenuToStorage(syncCloud = true) {
         menuData = mergeMissingDefaultProducts(menuData);
-        if (syncCloud) setLocalUpdatedAt(new Date().toISOString());
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData)); } catch {}
+        const serialized = JSON.stringify(menuData);
+        try {
+            localStorage.setItem(STORAGE_KEY, serialized);
+            if (syncCloud) setLocalUpdatedAt(new Date().toISOString());
+        } catch (err) {
+            const isQuota = err && (err.name === 'QuotaExceededError' || err.code === 22);
+            alert(
+                isQuota
+                    ? 'Tarayıcı depolama alanı (localStorage) dolu! Büyük resim/base64 yerine kısa dosya adı veya URL kullanın veya JSON İndir ile yedek alın.'
+                    : 'Menü yerel olarak kaydedilemedi: ' + (err?.message || 'Bilinmeyen hata')
+            );
+            const msg = document.getElementById('sync-status-msg');
+            if (msg) msg.textContent = '⚠ Yerel kayıt başarısız (kota/izin hatası).';
+            return;
+        }
         initUI();
         if (syncCloud) scheduleCloudSave();
     }
+
     function onSearchInput() { searchQuery = normalizeTR(document.getElementById('menu-search').value); document.getElementById('search-clear').style.display = searchQuery ? 'block' : 'none'; initUI(); }
     function clearSearch() { document.getElementById('menu-search').value = ''; searchQuery = ''; document.getElementById('search-clear').style.display = 'none'; initUI(); }
 
@@ -1134,20 +1169,63 @@
     function moveCat(idx, dir) { const t = idx + dir; if (t < 0 || t >= menuData.categories.length) return; [menuData.categories[idx], menuData.categories[t]] = [menuData.categories[t], menuData.categories[idx]]; saveMenuToStorage(); renderAdminCatList(); }
     function renameCat(idx) { const cat = menuData.categories[idx], next = prompt('Yeni kategori adı:', cat.name); if (!next || !next.trim()) return; cat.name = next.trim(); saveMenuToStorage(); renderAdminCatList(); }
     function deleteCat(idx) { const cat = menuData.categories[idx]; if (!confirm(`"${cat.name}" kategorisini silmek istiyor musunuz?`)) return; delete menuData.products[cat.id]; menuData.categories.splice(idx, 1); saveMenuToStorage(); renderAdminCatList(); renderAdminProductList(); }
-    function saveProduct() {
-        const editCat = document.getElementById('admin-edit-cat').value, editIdx = document.getElementById('admin-edit-index').value, catId = document.getElementById('admin-cat-select').value;
-        const n = document.getElementById('admin-p-name').value.trim(), p = parseFloat(document.getElementById('admin-p-price').value);
-        const oldP = parseFloat(document.getElementById('admin-p-old-price').value) || 0;
-        const badge = document.getElementById('admin-p-badge').value.trim();
-        const d = document.getElementById('admin-p-desc').value.trim(), i = document.getElementById('admin-p-img').value.trim();
-        if (!n || isNaN(p)) { alert('Ürün adı ve geçerli fiyat girin.'); return; }
-        if (!menuData.products[catId]) menuData.products[catId] = [];
-        const obj = { n, p, oldP, badge, d, i, available: true };
-        if (editCat && editIdx !== '') { const oldArr = menuData.products[editCat] || []; obj.available = oldArr[Number(editIdx)]?.available ?? true; if (editCat === catId) oldArr[Number(editIdx)] = obj; else { oldArr.splice(Number(editIdx), 1); menuData.products[catId].push(obj); } }
-        else menuData.products[catId].push(obj);
-        ['admin-edit-cat','admin-edit-index','admin-p-name','admin-p-price','admin-p-old-price','admin-p-badge','admin-p-desc','admin-p-img'].forEach(id => document.getElementById(id).value = '');
-        saveMenuToStorage(); renderAdminProductList();
+
+    function clearProductForm() {
+        ['admin-edit-cat','admin-edit-index','admin-p-name','admin-p-price','admin-p-old-price','admin-p-badge','admin-p-desc','admin-p-img'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
     }
+
+    function saveProduct() {
+        const editCat = document.getElementById('admin-edit-cat').value;
+        const editIdxRaw = document.getElementById('admin-edit-index').value;
+        const catId = document.getElementById('admin-cat-select').value;
+        const n = document.getElementById('admin-p-name').value.trim();
+        const p = parseDecimal(document.getElementById('admin-p-price').value);
+        const oldPVal = parseDecimal(document.getElementById('admin-p-old-price').value);
+        const oldP = Number.isFinite(oldPVal) && oldPVal > 0 ? oldPVal : 0;
+        const badge = document.getElementById('admin-p-badge').value.trim();
+        const d = document.getElementById('admin-p-desc').value.trim();
+        const i = document.getElementById('admin-p-img').value.trim();
+
+        if (!n || !Number.isFinite(p) || p < 0) {
+            alert('Ürün adı ve geçerli bir fiyat girin (Örn: 1350 veya 280,50).');
+            return;
+        }
+        if (!menuData.products[catId]) menuData.products[catId] = [];
+
+        const isEditing = Boolean(editCat && editIdxRaw !== '' && Number.isInteger(Number(editIdxRaw)) && Number(editIdxRaw) >= 0);
+        const prevItem = isEditing ? menuData.products[editCat]?.[Number(editIdxRaw)] : null;
+        const obj = {
+            n,
+            p,
+            oldP,
+            badge,
+            d,
+            i,
+            available: prevItem ? prevItem.available !== false : true
+        };
+
+        if (isEditing && prevItem) {
+            const oldArr = menuData.products[editCat] || [];
+            if (editCat === catId) {
+                oldArr[Number(editIdxRaw)] = obj;
+            } else {
+                oldArr.splice(Number(editIdxRaw), 1);
+                menuData.products[catId].push(obj);
+            }
+        } else {
+            menuData.products[catId].push(obj);
+        }
+
+        clearProductForm();
+        saveMenuToStorage();
+        renderAdminProductList();
+        const msg = document.getElementById('sync-status-msg');
+        if (msg) msg.textContent = isEditing ? `✓ "${n}" güncellendi.` : `✓ "${n}" eklendi.`;
+    }
+
     function renderAdminProductList() {
         const filter = document.getElementById('admin-filter-cat').value || 'all', wrap = document.getElementById('admin-product-list'); wrap.innerHTML = '';
         menuData.categories.forEach(cat => {

@@ -369,7 +369,11 @@
             <button type="button" class="btn-lock" style="margin-top:10px; padding:10px 14px;" onclick="clearProductForm()">Temizle</button>
         </div>
 
-        <h4 style="margin-top:20px;">🍦 Dondurma Çeşitleri Stok (Var / Yok)</h4>
+        <h4 style="margin-top:20px;">🍦 Dondurma Çeşitleri (Ekle / Sil / Var-Yok)</h4>
+        <div style="display:flex; gap:6px; margin-bottom:8px;">
+            <input type="text" id="admin-new-flavor-name" placeholder="Yeni dondurma çeşidi... (Örn: Kavunlu, Bitter)" style="margin:0;">
+            <button type="button" class="admin-btn-sm btn-copy" style="white-space:nowrap; padding:0 12px;" onclick="addIceCreamFlavor()">+ Ekle</button>
+        </div>
         <div id="admin-icecream-list" style="max-height: 200px; overflow-y: auto; background:#fdfdfd; border:1px solid #eee; padding:6px 8px; border-radius:8px;"></div>
 
         <h4 style="margin-top:20px;">📝 Stok Durumu, Sıralama &amp; Ürün Yönetimi</h4>
@@ -409,6 +413,7 @@
     const ADMIN_PIN_HASH_KEY = `pin_hash_v1_${TENANT_CONFIG.slug}`;
     const ADMIN_SESSION_KEY = `admin_unlocked_v1_${TENANT_CONFIG.slug}`;
     const ICE_CREAM_STOCK_KEY = `icecream_stock_v1_${TENANT_CONFIG.slug}`;
+    const ICE_CREAM_FLAVORS_KEY = `icecream_flavors_v1_${TENANT_CONFIG.slug}`;
 
     const DEFAULT_LOGO_URL = 'logo.png';
     const HARDCODED_PIN_HASH = '';
@@ -424,7 +429,7 @@
         'ozsut_sutlu:Fırın Sütlaç'
     ];
 
-    const ICE_CREAM_FLAVORS = [
+    const DEFAULT_ICE_CREAM_FLAVORS = [
         'Kaymaklı', 'Çikolatalı', 'Çilekli', 'Frambuazlı',
         'Antep Fıstıklı', 'Limonlu', 'Karadutlu', 'Karamelli'
     ];
@@ -452,9 +457,43 @@
         return Number.isFinite(num) ? num : NaN;
     }
 
+    function normalizeIceCreamFlavors(raw) {
+        const list = Array.isArray(raw) && raw.length > 0 ? raw : DEFAULT_ICE_CREAM_FLAVORS;
+        const seen = new Set();
+        const out = [];
+        list.forEach(item => {
+            const name = String(item || '').trim();
+            if (!name) return;
+            const key = normalizeTR(name);
+            if (!seen.has(key)) { seen.add(key); out.push(name); }
+        });
+        return out.length > 0 ? out : [...DEFAULT_ICE_CREAM_FLAVORS];
+    }
+
+    function loadIceCreamFlavors() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(ICE_CREAM_FLAVORS_KEY) || 'null');
+            return normalizeIceCreamFlavors(saved);
+        } catch {
+            return [...DEFAULT_ICE_CREAM_FLAVORS];
+        }
+    }
+
+    function saveIceCreamFlavors(syncCloud = true) {
+        iceCreamFlavors = normalizeIceCreamFlavors(iceCreamFlavors);
+        try {
+            localStorage.setItem(ICE_CREAM_FLAVORS_KEY, JSON.stringify(iceCreamFlavors));
+            if (syncCloud) setLocalUpdatedAt(new Date().toISOString());
+        } catch (err) {
+            alert('Dondurma çeşitleri kaydedilemedi: ' + (err?.message || 'Depolama hatası'));
+            return;
+        }
+        if (syncCloud) scheduleCloudSave();
+    }
+
     function normalizeIceCreamStock(raw) {
         const out = {};
-        ICE_CREAM_FLAVORS.forEach(flavor => {
+        iceCreamFlavors.forEach(flavor => {
             out[flavor] = raw && typeof raw[flavor] === 'boolean' ? raw[flavor] : true;
         });
         return out;
@@ -480,6 +519,31 @@
         if (syncCloud) scheduleCloudSave();
     }
 
+    function addIceCreamFlavor() {
+        const inp = document.getElementById('admin-new-flavor-name');
+        const name = (inp?.value || '').trim();
+        if (!name) return;
+        if (iceCreamFlavors.some(f => normalizeTR(f) === normalizeTR(name))) {
+            alert('Bu dondurma çeşidi zaten listede var.');
+            return;
+        }
+        iceCreamFlavors.push(name);
+        iceCreamStock[name] = true;
+        inp.value = '';
+        saveIceCreamFlavors(false);
+        saveIceCreamStock(true);
+        renderAdminIceCreamList();
+    }
+
+    function deleteIceCreamFlavor(flavor) {
+        if (!confirm(`"${flavor}" çeşidini silmek istiyor musunuz?`)) return;
+        iceCreamFlavors = iceCreamFlavors.filter(f => f !== flavor);
+        delete iceCreamStock[flavor];
+        saveIceCreamFlavors(false);
+        saveIceCreamStock(true);
+        renderAdminIceCreamList();
+    }
+
     function toggleIceCreamFlavorStock(flavor, checked) {
         iceCreamStock[flavor] = !!checked;
         saveIceCreamStock(true);
@@ -490,16 +554,19 @@
         const wrap = document.getElementById('admin-icecream-list');
         if (!wrap) return;
         wrap.innerHTML = '';
-        ICE_CREAM_FLAVORS.forEach(flavor => {
+        iceCreamFlavors.forEach(flavor => {
             const isAvailable = iceCreamStock[flavor] !== false;
             const row = document.createElement('div');
             row.className = 'admin-item-row';
             row.innerHTML = `
                 <div><b>${escapeHtml(flavor)}</b> <small style="color:${isAvailable ? '#2e7d32' : '#c81e53'}">${isAvailable ? 'Var' : 'Yok'}</small></div>
-                <label class="stock-toggle">
-                    <input type="checkbox" ${isAvailable ? 'checked' : ''} onchange="toggleIceCreamFlavorStock('${escapeHtml(flavor)}', this.checked)">
-                    Var
-                </label>
+                <div class="admin-actions">
+                    <label class="stock-toggle">
+                        <input type="checkbox" ${isAvailable ? 'checked' : ''} onchange="toggleIceCreamFlavorStock('${escapeHtml(flavor)}', this.checked)">
+                        Var
+                    </label>
+                    <button class="admin-btn-sm btn-del" onclick="deleteIceCreamFlavor('${escapeHtml(flavor)}')">Sil</button>
+                </div>
             `;
             wrap.appendChild(row);
         });
@@ -738,7 +805,6 @@
         } catch { return cloneDefault(); }
     }
 
-    // Manuel girilen/kaydedilen görselleri (item.i) ASLA ezmez; yalnızca boşsa images.js'ten doldurur.
     function applyExternalImages() {
         const map = window.MENU_IMAGES || {};
         Object.keys(menuData.products || {}).forEach(catId => {
@@ -786,6 +852,7 @@
             categories: menuData.categories,
             products: menuData.products,
             stock,
+            iceCreamFlavors: normalizeIceCreamFlavors(iceCreamFlavors),
             iceCreamStock: normalizeIceCreamStock(iceCreamStock),
             categoryOrder: menuData.categories.map(cat => cat.id),
             categoryNames
@@ -813,6 +880,11 @@
             if (Array.isArray(record.categoryOrder)) applyCategoryOrder(record.categoryOrder);
             if (record.categoryNames && typeof record.categoryNames === 'object') applyCategoryNames(record.categoryNames);
             menuData = mergeMissingDefaultProducts(menuData);
+        }
+
+        if (Array.isArray(record.iceCreamFlavors) && record.iceCreamFlavors.length > 0) {
+            iceCreamFlavors = normalizeIceCreamFlavors(record.iceCreamFlavors);
+            try { localStorage.setItem(ICE_CREAM_FLAVORS_KEY, JSON.stringify(iceCreamFlavors)); } catch {}
         }
 
         if (record.iceCreamStock && typeof record.iceCreamStock === 'object') {
@@ -845,6 +917,7 @@
         if (msg) msg.textContent = 'Menü, stok ve kategori sırası buluta kaydediliyor...';
         try {
             menuData = mergeMissingDefaultProducts(menuData);
+            iceCreamFlavors = normalizeIceCreamFlavors(iceCreamFlavors);
             iceCreamStock = normalizeIceCreamStock(iceCreamStock);
             const nowIso = new Date().toISOString();
             setLocalUpdatedAt(nowIso);
@@ -875,6 +948,7 @@
     }
 
     let menuData = loadMenu();
+    let iceCreamFlavors = loadIceCreamFlavors();
     let iceCreamStock = loadIceCreamStock();
     applyExternalImages();
     let cart = [], tempItem = null, searchQuery = '', orderMode = 'masa', paymentMethod = 'Kredi Kartı', qrLockedLocation = '', gpsLink = '', logoClickCount = 0, logoClickTimer = null;
@@ -1006,7 +1080,7 @@
             const isKg = isOneKgIceCream(item.n);
             const scoopItem = (menuData.products['ozsut_dondurma'] || []).find(p => normalizeTR(p.n).includes('top'));
             const scoopPrice = Number(scoopItem?.p) || 92;
-            const availableFlavors = ICE_CREAM_FLAVORS.filter(flavor => iceCreamStock[flavor] !== false);
+            const availableFlavors = iceCreamFlavors.filter(flavor => iceCreamStock[flavor] !== false);
 
             return {
                 mode: isKg ? 'flavor_only' : 'flavor_paid',
@@ -1331,6 +1405,7 @@
             tenant: TENANT_CONFIG,
             updatedAt: getLocalUpdatedAt(),
             menu: menuData,
+            iceCreamFlavors: normalizeIceCreamFlavors(iceCreamFlavors),
             iceCreamStock: normalizeIceCreamStock(iceCreamStock)
         }, null, 2)], { type: 'application/json' }));
         a.download = `${TENANT_CONFIG.slug}-menu.json`;
@@ -1343,6 +1418,10 @@
                 const raw = JSON.parse(r.result);
                 const p = raw.menu && raw.menu.categories ? raw.menu : raw;
                 if (!Array.isArray(p.categories) || !p.products) throw new Error();
+                if (Array.isArray(raw.iceCreamFlavors) && raw.iceCreamFlavors.length > 0) {
+                    iceCreamFlavors = normalizeIceCreamFlavors(raw.iceCreamFlavors);
+                    try { localStorage.setItem(ICE_CREAM_FLAVORS_KEY, JSON.stringify(iceCreamFlavors)); } catch {}
+                }
                 if (raw.iceCreamStock && typeof raw.iceCreamStock === 'object') {
                     iceCreamStock = normalizeIceCreamStock(raw.iceCreamStock);
                     try { localStorage.setItem(ICE_CREAM_STOCK_KEY, JSON.stringify(iceCreamStock)); } catch {}
@@ -1372,8 +1451,10 @@
         clearTimeout(cloudSaveTimer);
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem(META_KEY);
+        localStorage.removeItem(ICE_CREAM_FLAVORS_KEY);
         localStorage.removeItem(ICE_CREAM_STOCK_KEY);
         menuData = cloneDefault();
+        iceCreamFlavors = [...DEFAULT_ICE_CREAM_FLAVORS];
         iceCreamStock = normalizeIceCreamStock({});
         applyExternalImages();
         saveMenuToStorage(false);

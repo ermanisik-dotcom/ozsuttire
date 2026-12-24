@@ -90,6 +90,29 @@
         .modal-box.sheet-flush { padding: 0 0 18px; }
         @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
+        #modal-note .modal-box.sheet-flush,
+        #modal-cart .modal-box {
+            transition: transform 0.22s ease-out;
+            will-change: transform;
+            overscroll-behavior-y: contain;
+        }
+        #modal-note .modal-box.sheet-flush.dragging,
+        #modal-cart .modal-box.dragging {
+            transition: none;
+        }
+        .detail-handle,
+        .sheet-handle {
+            touch-action: none;
+            cursor: grab;
+        }
+        .sheet-handle {
+            width: 44px;
+            height: 5px;
+            border-radius: 99px;
+            background: #d8d8de;
+            margin: 0 auto 12px;
+        }
+
         .detail-hero-wrap { position: relative; background: #f4f1f4; }
         .detail-handle { width: 44px; height: 5px; border-radius: 99px; background: rgba(255,255,255,0.85); position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 2; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
         .detail-close { position: absolute; top: 12px; right: 12px; z-index: 3; width: 34px; height: 34px; border-radius: 50%; border: none; background: rgba(255,255,255,0.92); color: #222; font-size: 18px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.16); }
@@ -207,7 +230,7 @@
 <div class="modal" id="modal-note" onclick="if(event.target===this) closeModal('modal-note')">
     <div class="modal-box sheet-flush">
         <div class="detail-hero-wrap">
-            <div class="detail-handle"></div>
+            <div class="detail-handle" title="Aşağı kaydırarak kapat"></div>
             <button type="button" class="detail-close" onclick="closeModal('modal-note')" aria-label="Kapat">✕</button>
             <img id="m-img" class="detail-hero-img" alt="Ürün görseli" onerror="handleImgError(this)">
         </div>
@@ -252,6 +275,7 @@
 <!-- SEPET MODALI -->
 <div class="modal" id="modal-cart" onclick="if(event.target===this) closeModal('modal-cart')">
     <div class="modal-box">
+        <div class="sheet-handle" title="Aşağı kaydırarak kapat"></div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <h2 style="margin:0; font-size:20px;">Sipariş Kontrolü 🛒</h2>
             <button onclick="closeModal('modal-cart')" style="border:none; background:none; font-size:22px; cursor:pointer;">✕</button>
@@ -303,7 +327,7 @@
     </div>
 </div>
 
-<!-- YÖNETİCİ PANELİ MODALI -->
+<!-- YÖNETİCİ PANELİ MODALI (kaydırarak kapatma yok) -->
 <div class="modal" id="modal-admin" onclick="if(event.target===this) closeModal('modal-admin')">
     <div class="modal-box">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
@@ -1206,7 +1230,11 @@
         }
 
         recalcDetailTotal();
-        document.getElementById('modal-note').style.display = 'flex';
+        const modal = document.getElementById('modal-note');
+        const box = modal.querySelector('.modal-box');
+        if (box) { box.classList.remove('dragging'); box.style.transform = ''; box.scrollTop = 0; }
+        modal.style.background = '';
+        modal.style.display = 'flex';
     }
 
     function changeDetailQty(delta) {
@@ -1253,7 +1281,14 @@
         document.getElementById('cart-qty').textContent = qty; document.getElementById('cart-total').textContent = formatTL(total);
         bar.style.display = qty > 0 ? 'flex' : 'none';
     }
-    function openCartModal() { renderCartList(); document.getElementById('modal-cart').style.display = 'flex'; }
+    function openCartModal() {
+        renderCartList();
+        const modal = document.getElementById('modal-cart');
+        const box = modal.querySelector('.modal-box');
+        if (box) { box.classList.remove('dragging'); box.style.transform = ''; box.scrollTop = 0; }
+        modal.style.background = '';
+        modal.style.display = 'flex';
+    }
     function renderCartList() {
         const list = document.getElementById('cart-check-list'); list.innerHTML = ''; let total = 0;
         cart.forEach((item, i) => {
@@ -1307,9 +1342,19 @@
         renderAdminCatList();
         renderAdminIceCreamList();
         renderAdminProductList();
-        document.getElementById('modal-admin').style.display = 'flex';
+        const modal = document.getElementById('modal-admin');
+        const box = modal.querySelector('.modal-box');
+        if (box) box.scrollTop = 0;
+        modal.style.display = 'flex';
     }
-    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    function closeModal(id) {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        const box = modal.querySelector('.modal-box');
+        if (box) { box.classList.remove('dragging'); box.style.transform = ''; }
+        modal.style.background = '';
+        modal.style.display = 'none';
+    }
     function addCategory() { const inp = document.getElementById('admin-new-cat-name'), name = inp.value.trim(); if (!name) return; const id = 'cat_' + Date.now(); menuData.categories.push({ id, name }); menuData.products[id] = []; inp.value = ''; saveMenuToStorage(); renderAdminCatList(); renderAdminProductList(); }
     function renderAdminCatList() {
         const wrap = document.getElementById('admin-cat-list'); wrap.innerHTML = '';
@@ -1462,6 +1507,73 @@
         renderAdminIceCreamList();
         renderAdminProductList();
     }
+
+    function attachSheetSwipeToClose(modalId, handleSelector = '.sheet-handle') {
+        const modal = document.getElementById(modalId);
+        const sheet = modal?.querySelector('.modal-box');
+        const handle = sheet?.querySelector(handleSelector);
+        if (!modal || !sheet) return;
+
+        let startY = 0;
+        let currentDy = 0;
+        let tracking = false;
+        let fromHandle = false;
+
+        function resetSheet() {
+            tracking = false;
+            fromHandle = false;
+            currentDy = 0;
+            sheet.classList.remove('dragging');
+            sheet.style.transform = '';
+            modal.style.background = '';
+        }
+
+        modal.addEventListener('touchstart', (e) => {
+            if (modal.style.display !== 'flex' || e.touches.length !== 1) return;
+            const target = e.target;
+            fromHandle = Boolean(handle && (target === handle || handle.contains(target)));
+            if (!fromHandle && sheet.scrollTop > 0) return;
+
+            tracking = true;
+            startY = e.touches[0].clientY;
+            currentDy = 0;
+            sheet.classList.add('dragging');
+        }, { passive: true });
+
+        modal.addEventListener('touchmove', (e) => {
+            if (!tracking || e.touches.length !== 1) return;
+            const dy = e.touches[0].clientY - startY;
+
+            if (!fromHandle && sheet.scrollTop > 0) {
+                resetSheet();
+                return;
+            }
+
+            if (dy > 0) {
+                currentDy = dy;
+                sheet.style.transform = `translateY(${dy}px)`;
+                const alpha = Math.max(0.15, 0.6 * (1 - Math.min(dy, 320) / 360));
+                modal.style.background = `rgba(0,0,0,${alpha.toFixed(2)})`;
+                if (e.cancelable) e.preventDefault();
+            } else if (currentDy > 0) {
+                currentDy = 0;
+                sheet.style.transform = '';
+            }
+        }, { passive: false });
+
+        function finishGesture() {
+            if (!tracking) return;
+            const shouldClose = currentDy > 110;
+            resetSheet();
+            if (shouldClose) closeModal(modalId);
+        }
+
+        modal.addEventListener('touchend', finishGesture, { passive: true });
+        modal.addEventListener('touchcancel', resetSheet, { passive: true });
+    }
+
+    attachSheetSwipeToClose('modal-note', '.detail-handle');
+    attachSheetSwipeToClose('modal-cart', '.sheet-handle');
 
     try {
         applyBrandLogo();

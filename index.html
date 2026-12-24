@@ -1067,11 +1067,7 @@
 
     let cloudSaveTimer = null;
     function scheduleCloudSave() {
-        if (!getAdminToken() && !getAdminPin()) return;
-        clearTimeout(cloudSaveTimer);
-        const ind = document.getElementById('cloud-sync-indicator');
-        if (ind) ind.textContent = 'Bulut: Kaydediliyor...';
-        cloudSaveTimer = setTimeout(() => { syncCloudConfig(); }, 1200);
+        return;
     }
 
     let menuData = loadMenu();

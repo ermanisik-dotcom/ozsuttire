@@ -17,7 +17,7 @@
         }
         .hero-cover {
             width: 100%; height: 170px; background-color: #d8d8d8;
-            background-image: url('cover.PNG'); background-size: cover; background-position: center;
+            background-image: url('Cover.PNG'); background-size: cover; background-position: center;
         }
         .hero-logo-card {
             width: 92px; height: 92px; margin: -46px auto 10px;
@@ -369,6 +369,9 @@
             <button type="button" class="btn-lock" style="margin-top:10px; padding:10px 14px;" onclick="clearProductForm()">Temizle</button>
         </div>
 
+        <h4 style="margin-top:20px;">🍦 Dondurma Çeşitleri Stok (Var / Yok)</h4>
+        <div id="admin-icecream-list" style="max-height: 200px; overflow-y: auto; background:#fdfdfd; border:1px solid #eee; padding:6px 8px; border-radius:8px;"></div>
+
         <h4 style="margin-top:20px;">📝 Stok Durumu, Sıralama &amp; Ürün Yönetimi</h4>
         <select id="admin-filter-cat" onchange="renderAdminProductList()" style="margin-bottom:8px;"></select>
         <div id="admin-product-list" style="max-height: 240px; overflow-y: auto;"></div>
@@ -405,6 +408,7 @@
     const LOGO_STORAGE_KEY = `logo_v1_${TENANT_CONFIG.slug}`;
     const ADMIN_PIN_HASH_KEY = `pin_hash_v1_${TENANT_CONFIG.slug}`;
     const ADMIN_SESSION_KEY = `admin_unlocked_v1_${TENANT_CONFIG.slug}`;
+    const ICE_CREAM_STOCK_KEY = `icecream_stock_v1_${TENANT_CONFIG.slug}`;
 
     const DEFAULT_LOGO_URL = 'logo.png';
     const HARDCODED_PIN_HASH = '';
@@ -446,6 +450,59 @@
         if (!cleaned) return NaN;
         const num = Number(cleaned);
         return Number.isFinite(num) ? num : NaN;
+    }
+
+    function normalizeIceCreamStock(raw) {
+        const out = {};
+        ICE_CREAM_FLAVORS.forEach(flavor => {
+            out[flavor] = raw && typeof raw[flavor] === 'boolean' ? raw[flavor] : true;
+        });
+        return out;
+    }
+
+    function loadIceCreamStock() {
+        try {
+            return normalizeIceCreamStock(JSON.parse(localStorage.getItem(ICE_CREAM_STOCK_KEY) || '{}'));
+        } catch {
+            return normalizeIceCreamStock({});
+        }
+    }
+
+    function saveIceCreamStock(syncCloud = true) {
+        iceCreamStock = normalizeIceCreamStock(iceCreamStock);
+        try {
+            localStorage.setItem(ICE_CREAM_STOCK_KEY, JSON.stringify(iceCreamStock));
+            if (syncCloud) setLocalUpdatedAt(new Date().toISOString());
+        } catch (err) {
+            alert('Dondurma stok ayarı kaydedilemedi: ' + (err?.message || 'Depolama hatası'));
+            return;
+        }
+        if (syncCloud) scheduleCloudSave();
+    }
+
+    function toggleIceCreamFlavorStock(flavor, checked) {
+        iceCreamStock[flavor] = !!checked;
+        saveIceCreamStock(true);
+        renderAdminIceCreamList();
+    }
+
+    function renderAdminIceCreamList() {
+        const wrap = document.getElementById('admin-icecream-list');
+        if (!wrap) return;
+        wrap.innerHTML = '';
+        ICE_CREAM_FLAVORS.forEach(flavor => {
+            const isAvailable = iceCreamStock[flavor] !== false;
+            const row = document.createElement('div');
+            row.className = 'admin-item-row';
+            row.innerHTML = `
+                <div><b>${escapeHtml(flavor)}</b> <small style="color:${isAvailable ? '#2e7d32' : '#c81e53'}">${isAvailable ? 'Var' : 'Yok'}</small></div>
+                <label class="stock-toggle">
+                    <input type="checkbox" ${isAvailable ? 'checked' : ''} onchange="toggleIceCreamFlavorStock('${escapeHtml(flavor)}', this.checked)">
+                    Var
+                </label>
+            `;
+            wrap.appendChild(row);
+        });
     }
 
     function getLocalUpdatedAt() {
@@ -729,6 +786,7 @@
             categories: menuData.categories,
             products: menuData.products,
             stock,
+            iceCreamStock: normalizeIceCreamStock(iceCreamStock),
             categoryOrder: menuData.categories.map(cat => cat.id),
             categoryNames
         };
@@ -757,6 +815,11 @@
             menuData = mergeMissingDefaultProducts(menuData);
         }
 
+        if (record.iceCreamStock && typeof record.iceCreamStock === 'object') {
+            iceCreamStock = normalizeIceCreamStock(record.iceCreamStock);
+            try { localStorage.setItem(ICE_CREAM_STOCK_KEY, JSON.stringify(iceCreamStock)); } catch {}
+        }
+
         if (record.updatedAt) setLocalUpdatedAt(record.updatedAt);
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData)); } catch {}
         return true;
@@ -782,6 +845,7 @@
         if (msg) msg.textContent = 'Menü, stok ve kategori sırası buluta kaydediliyor...';
         try {
             menuData = mergeMissingDefaultProducts(menuData);
+            iceCreamStock = normalizeIceCreamStock(iceCreamStock);
             const nowIso = new Date().toISOString();
             setLocalUpdatedAt(nowIso);
             const payload = buildCloudPayload();
@@ -811,6 +875,7 @@
     }
 
     let menuData = loadMenu();
+    let iceCreamStock = loadIceCreamStock();
     applyExternalImages();
     let cart = [], tempItem = null, searchQuery = '', orderMode = 'masa', paymentMethod = 'Kredi Kartı', qrLockedLocation = '', gpsLink = '', logoClickCount = 0, logoClickTimer = null;
 
@@ -941,12 +1006,15 @@
             const isKg = isOneKgIceCream(item.n);
             const scoopItem = (menuData.products['ozsut_dondurma'] || []).find(p => normalizeTR(p.n).includes('top'));
             const scoopPrice = Number(scoopItem?.p) || 92;
+            const availableFlavors = ICE_CREAM_FLAVORS.filter(flavor => iceCreamStock[flavor] !== false);
 
             return {
                 mode: isKg ? 'flavor_only' : 'flavor_paid',
                 title: 'Dondurma Çeşitleri',
-                subtitle: isKg ? 'Dilediğiniz çeşitleri seçin' : `Her eklenen çeşit +${formatTL(scoopPrice)} olarak hesaplanır`,
-                items: ICE_CREAM_FLAVORS.map(flavor => ({ name: flavor, price: isKg ? 0 : scoopPrice, hidePrice: isKg, img: heroImg }))
+                subtitle: availableFlavors.length === 0
+                    ? 'Şu an seçilebilir dondurma çeşidi bulunmuyor'
+                    : (isKg ? 'Dilediğiniz çeşitleri seçin' : `Her eklenen çeşit +${formatTL(scoopPrice)} olarak hesaplanır`),
+                items: availableFlavors.map(flavor => ({ name: flavor, price: isKg ? 0 : scoopPrice, hidePrice: isKg, img: heroImg }))
             };
         }
         const list = [];
@@ -1042,22 +1110,26 @@
 
         const wrap = document.getElementById('m-addons-list');
         wrap.innerHTML = '';
-        addonCfg.items.forEach((ad, i) => {
-            const row = document.createElement('label');
-            row.className = 'addon-row';
-            const priceText = ad.hidePrice ? '' : `<span class="addon-price">+${formatTL(ad.price)}</span>`;
-            row.innerHTML = `
-                <div class="addon-left">
-                    <img class="addon-img" src="${escapeHtml(ad.img)}" alt="${escapeHtml(ad.name)}" onerror="handleImgError(this)">
-                    <span class="addon-name">${escapeHtml(ad.name)}</span>
-                </div>
-                <div class="addon-right">
-                    ${priceText}
-                    <input type="checkbox" class="addon-check" data-addon-idx="${i}" onchange="recalcDetailTotal()">
-                </div>
-            `;
-            wrap.appendChild(row);
-        });
+        if (addonCfg.items.length === 0) {
+            wrap.innerHTML = '<div style="font-size:12px; color:#888; padding:6px 0;">Seçilebilir çeşit bulunmuyor.</div>';
+        } else {
+            addonCfg.items.forEach((ad, i) => {
+                const row = document.createElement('label');
+                row.className = 'addon-row';
+                const priceText = ad.hidePrice ? '' : `<span class="addon-price">+${formatTL(ad.price)}</span>`;
+                row.innerHTML = `
+                    <div class="addon-left">
+                        <img class="addon-img" src="${escapeHtml(ad.img)}" alt="${escapeHtml(ad.name)}" onerror="handleImgError(this)">
+                        <span class="addon-name">${escapeHtml(ad.name)}</span>
+                    </div>
+                    <div class="addon-right">
+                        ${priceText}
+                        <input type="checkbox" class="addon-check" data-addon-idx="${i}" onchange="recalcDetailTotal()">
+                    </div>
+                `;
+                wrap.appendChild(row);
+            });
+        }
 
         recalcDetailTotal();
         document.getElementById('modal-note').style.display = 'flex';
@@ -1155,7 +1227,14 @@
         window.open(`https://wa.me/${TENANT_CONFIG.whatsappPhone}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
     }
     function handleLogoClick() { logoClickCount++; clearTimeout(logoClickTimer); logoClickTimer = setTimeout(() => { logoClickCount = 0; }, 1200); if (logoClickCount >= 5) { logoClickCount = 0; requestAdminUnlock(); } }
-    function openAdminModal() { document.getElementById('admin-logo-url').value = getLogoUrl(); renderQrList(); renderAdminCatList(); renderAdminProductList(); document.getElementById('modal-admin').style.display = 'flex'; }
+    function openAdminModal() {
+        document.getElementById('admin-logo-url').value = getLogoUrl();
+        renderQrList();
+        renderAdminCatList();
+        renderAdminIceCreamList();
+        renderAdminProductList();
+        document.getElementById('modal-admin').style.display = 'flex';
+    }
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
     function addCategory() { const inp = document.getElementById('admin-new-cat-name'), name = inp.value.trim(); if (!name) return; const id = 'cat_' + Date.now(); menuData.categories.push({ id, name }); menuData.products[id] = []; inp.value = ''; saveMenuToStorage(); renderAdminCatList(); renderAdminProductList(); }
     function renderAdminCatList() {
@@ -1246,7 +1325,17 @@
         document.getElementById('admin-p-desc').value = item.d || ''; document.getElementById('admin-p-img').value = item.i || '';
     }
     function deleteProduct(catId, idx) { if (!confirm('Bu ürünü silmek istiyor musunuz?')) return; menuData.products[catId].splice(idx, 1); saveMenuToStorage(); renderAdminProductList(); }
-    function exportMenuJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ tenant: TENANT_CONFIG, updatedAt: getLocalUpdatedAt(), menu: menuData }, null, 2)], { type: 'application/json' })); a.download = `${TENANT_CONFIG.slug}-menu.json`; a.click(); }
+    function exportMenuJSON() {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify({
+            tenant: TENANT_CONFIG,
+            updatedAt: getLocalUpdatedAt(),
+            menu: menuData,
+            iceCreamStock: normalizeIceCreamStock(iceCreamStock)
+        }, null, 2)], { type: 'application/json' }));
+        a.download = `${TENANT_CONFIG.slug}-menu.json`;
+        a.click();
+    }
     function importMenuJSON(event) {
         const file = event.target.files?.[0]; if (!file) return;
         const r = new FileReader(); r.onload = () => {
@@ -1254,7 +1343,16 @@
                 const raw = JSON.parse(r.result);
                 const p = raw.menu && raw.menu.categories ? raw.menu : raw;
                 if (!Array.isArray(p.categories) || !p.products) throw new Error();
-                menuData = mergeMissingDefaultProducts(p); saveMenuToStorage(); renderAdminCatList(); renderAdminProductList(); alert('Menü JSON içe aktarıldı.');
+                if (raw.iceCreamStock && typeof raw.iceCreamStock === 'object') {
+                    iceCreamStock = normalizeIceCreamStock(raw.iceCreamStock);
+                    try { localStorage.setItem(ICE_CREAM_STOCK_KEY, JSON.stringify(iceCreamStock)); } catch {}
+                }
+                menuData = mergeMissingDefaultProducts(p);
+                saveMenuToStorage();
+                renderAdminCatList();
+                renderAdminIceCreamList();
+                renderAdminProductList();
+                alert('Menü JSON içe aktarıldı.');
             } catch { alert('Geçersiz JSON dosyası.'); }
         }; r.readAsText(file);
     }
@@ -1274,10 +1372,13 @@
         clearTimeout(cloudSaveTimer);
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem(META_KEY);
+        localStorage.removeItem(ICE_CREAM_STOCK_KEY);
         menuData = cloneDefault();
+        iceCreamStock = normalizeIceCreamStock({});
         applyExternalImages();
         saveMenuToStorage(false);
         renderAdminCatList();
+        renderAdminIceCreamList();
         renderAdminProductList();
     }
 

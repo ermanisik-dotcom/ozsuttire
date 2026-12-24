@@ -396,7 +396,7 @@
         plan: 'pro-annual'
     };
 
-    const STORAGE_KEY = `menu_v5_${TENANT_CONFIG.slug}`;
+    const STORAGE_KEY = `menu_v6_${TENANT_CONFIG.slug}`;
     const META_KEY = `menu_meta_v1_${TENANT_CONFIG.slug}`;
     const PROFILE_KEY = `profile_v1_${TENANT_CONFIG.slug}`;
     const LOGO_STORAGE_KEY = `logo_v1_${TENANT_CONFIG.slug}`;
@@ -621,13 +621,48 @@
     };
 
     function cloneDefault() { return JSON.parse(JSON.stringify(DEFAULT_MENU)); }
+
+    function mergeMissingDefaultProducts(targetMenu) {
+        const baseProducts = DEFAULT_MENU.products || {};
+        const baseCategories = DEFAULT_MENU.categories || [];
+        if (!targetMenu || typeof targetMenu !== 'object') return cloneDefault();
+
+        if (!Array.isArray(targetMenu.categories)) targetMenu.categories = [...baseCategories];
+        const existingCatIds = new Set(targetMenu.categories.map(c => c.id));
+        baseCategories.forEach(cat => {
+            if (!existingCatIds.has(cat.id)) targetMenu.categories.push({ ...cat });
+        });
+
+        if (!targetMenu.products || typeof targetMenu.products !== 'object') {
+            targetMenu.products = cloneDefault().products;
+            return targetMenu;
+        }
+
+        Object.keys(baseProducts).forEach(catId => {
+            if (!Array.isArray(targetMenu.products[catId])) {
+                targetMenu.products[catId] = baseProducts[catId].map(item => ({ ...item }));
+                return;
+            }
+            const existingNames = new Set(
+                targetMenu.products[catId].map(item => normalizeTR(item?.n || ''))
+            );
+            baseProducts[catId].forEach(defaultItem => {
+                if (!existingNames.has(normalizeTR(defaultItem.n))) {
+                    targetMenu.products[catId].push({ ...defaultItem });
+                }
+            });
+        });
+
+        return targetMenu;
+    }
+
     function loadMenu() {
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
             if (!raw) return cloneDefault();
             const parsed = JSON.parse(raw);
             if (!Array.isArray(parsed.categories) || !parsed.products) return cloneDefault();
-            return parsed;
+            return mergeMissingDefaultProducts(parsed);
         } catch { return cloneDefault(); }
     }
     function applyExternalImages() {
@@ -686,18 +721,21 @@
         const localTs = parseTimestamp(getLocalUpdatedAt());
 
         if (!force && localTs > 0 && cloudTs > 0 && localTs > cloudTs) {
+            menuData = mergeMissingDefaultProducts(menuData);
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData)); } catch {}
             return false;
         }
 
         if (Array.isArray(record.categories) && record.products && typeof record.products === 'object') {
-            menuData = {
+            menuData = mergeMissingDefaultProducts({
                 categories: record.categories,
                 products: record.products
-            };
+            });
         } else {
             applyStockMap(record.stock && typeof record.stock === 'object' ? record.stock : record);
             if (Array.isArray(record.categoryOrder)) applyCategoryOrder(record.categoryOrder);
             if (record.categoryNames && typeof record.categoryNames === 'object') applyCategoryNames(record.categoryNames);
+            menuData = mergeMissingDefaultProducts(menuData);
         }
 
         if (record.updatedAt) setLocalUpdatedAt(record.updatedAt);
@@ -724,6 +762,7 @@
         if (!isCloudConfigured()) { if (msg) msg.textContent = 'JSONBin ayarı eksik.'; return; }
         if (msg) msg.textContent = 'Menü, stok ve kategori sırası buluta kaydediliyor...';
         try {
+            menuData = mergeMissingDefaultProducts(menuData);
             const nowIso = new Date().toISOString();
             setLocalUpdatedAt(nowIso);
             const payload = buildCloudPayload();
@@ -844,6 +883,7 @@
     }
     function onManualTableChange() { const val = document.getElementById('table-select').value; if (val) document.getElementById('header-location-pill').textContent = val; }
     function saveMenuToStorage(syncCloud = true) {
+        menuData = mergeMissingDefaultProducts(menuData);
         if (syncCloud) setLocalUpdatedAt(new Date().toISOString());
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData)); } catch {}
         initUI();
@@ -1136,7 +1176,7 @@
                 const raw = JSON.parse(r.result);
                 const p = raw.menu && raw.menu.categories ? raw.menu : raw;
                 if (!Array.isArray(p.categories) || !p.products) throw new Error();
-                menuData = p; saveMenuToStorage(); renderAdminCatList(); renderAdminProductList(); alert('Menü JSON içe aktarıldı.');
+                menuData = mergeMissingDefaultProducts(p); saveMenuToStorage(); renderAdminCatList(); renderAdminProductList(); alert('Menü JSON içe aktarıldı.');
             } catch { alert('Geçersiz JSON dosyası.'); }
         }; r.readAsText(file);
     }

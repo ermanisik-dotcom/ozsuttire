@@ -17,7 +17,7 @@
         }
         .hero-cover {
             width: 100%; height: 170px; background-color: #d8d8d8;
-            background-image: url('cover.jpg'); background-size: cover; background-position: center;
+            background-image: url('Cover.PNG'); background-size: cover; background-position: center;
         }
         .hero-logo-card {
             width: 92px; height: 92px; margin: -46px auto 10px;
@@ -397,6 +397,7 @@
     };
 
     const STORAGE_KEY = `menu_v5_${TENANT_CONFIG.slug}`;
+    const META_KEY = `menu_meta_v1_${TENANT_CONFIG.slug}`;
     const PROFILE_KEY = `profile_v1_${TENANT_CONFIG.slug}`;
     const LOGO_STORAGE_KEY = `logo_v1_${TENANT_CONFIG.slug}`;
     const ADMIN_PIN_HASH_KEY = `pin_hash_v1_${TENANT_CONFIG.slug}`;
@@ -429,6 +430,26 @@
         if (!img || img.dataset.fallbackApplied) return;
         img.dataset.fallbackApplied = '1';
         img.src = FALLBACK_IMG;
+    }
+
+    function parseTimestamp(iso) {
+        const ms = Date.parse(iso || '');
+        return Number.isFinite(ms) ? ms : 0;
+    }
+
+    function getLocalUpdatedAt() {
+        try {
+            const raw = localStorage.getItem(META_KEY);
+            if (!raw) return '';
+            const meta = JSON.parse(raw);
+            return typeof meta?.updatedAt === 'string' ? meta.updatedAt : '';
+        } catch { return ''; }
+    }
+
+    function setLocalUpdatedAt(iso) {
+        try {
+            localStorage.setItem(META_KEY, JSON.stringify({ updatedAt: iso || new Date().toISOString() }));
+        } catch {}
     }
 
     function getLogoUrl() { return (localStorage.getItem(LOGO_STORAGE_KEY) || DEFAULT_LOGO_URL || '').trim(); }
@@ -643,13 +664,14 @@
     }
     function buildCloudPayload() {
         const stock = {}, categoryNames = {};
+        const updatedAt = getLocalUpdatedAt() || new Date().toISOString();
         menuData.categories.forEach(cat => {
             categoryNames[cat.id] = cat.name;
             (menuData.products[cat.id] || []).forEach(item => { stock[`${cat.id}:${item.n}`] = item.available !== false; });
         });
         return {
             tenant: TENANT_CONFIG.slug,
-            updatedAt: new Date().toISOString(),
+            updatedAt,
             categories: menuData.categories,
             products: menuData.products,
             stock,
@@ -657,8 +679,16 @@
             categoryNames
         };
     }
-    function applyCloudRecord(record) {
-        if (!record || typeof record !== 'object') return;
+    function applyCloudRecord(record, options = {}) {
+        if (!record || typeof record !== 'object') return false;
+        const force = !!options.force;
+        const cloudTs = parseTimestamp(record.updatedAt);
+        const localTs = parseTimestamp(getLocalUpdatedAt());
+
+        if (!force && localTs > 0 && cloudTs > 0 && localTs > cloudTs) {
+            return false;
+        }
+
         if (Array.isArray(record.categories) && record.products && typeof record.products === 'object') {
             menuData = {
                 categories: record.categories,
@@ -669,7 +699,10 @@
             if (Array.isArray(record.categoryOrder)) applyCategoryOrder(record.categoryOrder);
             if (record.categoryNames && typeof record.categoryNames === 'object') applyCategoryNames(record.categoryNames);
         }
+
+        if (record.updatedAt) setLocalUpdatedAt(record.updatedAt);
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData)); } catch {}
+        return true;
     }
     async function fetchCloudConfig() {
         const ind = document.getElementById('cloud-sync-indicator');
@@ -679,9 +712,9 @@
             if (!res.ok) { if (ind) ind.textContent = 'Bulut: Uyarı'; return; }
             const data = await res.json();
             if (data && data.record && typeof data.record === 'object') {
-                applyCloudRecord(data.record);
+                const applied = applyCloudRecord(data.record);
                 initUI();
-                if (ind) ind.textContent = 'Bulut: Güncel';
+                if (ind) ind.textContent = applied ? 'Bulut: Güncel' : 'Bulut: Yerel Yeni';
             }
         } catch { if (ind) ind.textContent = 'Bulut: Çevrimdışı'; }
     }
@@ -691,10 +724,14 @@
         if (!isCloudConfigured()) { if (msg) msg.textContent = 'JSONBin ayarı eksik.'; return; }
         if (msg) msg.textContent = 'Menü, stok ve kategori sırası buluta kaydediliyor...';
         try {
+            const nowIso = new Date().toISOString();
+            setLocalUpdatedAt(nowIso);
+            const payload = buildCloudPayload();
+            payload.updatedAt = nowIso;
             const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_ID}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_API_KEY },
-                body: JSON.stringify(buildCloudPayload())
+                body: JSON.stringify(payload)
             });
             if (!res.ok) throw new Error('HTTP ' + res.status);
             if (msg) msg.textContent = '✓ Menü, stok durumu ve kategori sırası tüm cihazlar için kaydedildi.';
@@ -807,6 +844,7 @@
     }
     function onManualTableChange() { const val = document.getElementById('table-select').value; if (val) document.getElementById('header-location-pill').textContent = val; }
     function saveMenuToStorage(syncCloud = true) {
+        if (syncCloud) setLocalUpdatedAt(new Date().toISOString());
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData)); } catch {}
         initUI();
         if (syncCloud) scheduleCloudSave();
@@ -1090,7 +1128,7 @@
         document.getElementById('admin-p-desc').value = item.d || ''; document.getElementById('admin-p-img').value = item.i || '';
     }
     function deleteProduct(catId, idx) { if (!confirm('Bu ürünü silmek istiyor musunuz?')) return; menuData.products[catId].splice(idx, 1); saveMenuToStorage(); renderAdminProductList(); }
-    function exportMenuJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ tenant: TENANT_CONFIG, menu: menuData }, null, 2)], { type: 'application/json' })); a.download = `${TENANT_CONFIG.slug}-menu.json`; a.click(); }
+    function exportMenuJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ tenant: TENANT_CONFIG, updatedAt: getLocalUpdatedAt(), menu: menuData }, null, 2)], { type: 'application/json' })); a.download = `${TENANT_CONFIG.slug}-menu.json`; a.click(); }
     function importMenuJSON(event) {
         const file = event.target.files?.[0]; if (!file) return;
         const r = new FileReader(); r.onload = () => {
@@ -1117,6 +1155,7 @@
         if (!confirm('Menüyü yerel olarak varsayılan Özsüt listesine sıfırlamak istiyor musunuz? (Bulut kaydı silinmez)')) return;
         clearTimeout(cloudSaveTimer);
         localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(META_KEY);
         menuData = cloneDefault();
         applyExternalImages();
         saveMenuToStorage(false);

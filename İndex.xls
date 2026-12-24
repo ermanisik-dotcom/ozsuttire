@@ -10,18 +10,34 @@
         * { box-sizing: border-box; font-family: 'Open Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
         body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 120px; }
 
-        .header-container {
-            background: white; padding: 20px; text-align: center;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-bottom: 1px solid #f0f0f0;
+        .hero-header {
+            position: relative; background: #ffffff; text-align: center;
+            padding-bottom: 18px; border-bottom: 1px solid #f0f0f0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
         }
-        .brand-logo-wrap {
-            display: inline-flex; align-items: center; justify-content: center;
-            min-height: 44px; cursor: pointer; user-select: none;
+        .hero-cover {
+            width: 100%; height: 170px; background-color: #d8d8d8;
+            background-image: url('Cover.PNG'); background-size: cover; background-position: center;
         }
-        .brand-logo-img { max-height: 54px; max-width: 220px; object-fit: contain; display: none; }
-        .brand-logo-img.visible { display: block; }
-        .header-title { font-size: 26px; font-weight: 800; color: var(--primary); letter-spacing: 0.6px; line-height: 1.1; }
-        .header-sub { font-size: 12px; color: var(--gray); margin-top: 6px; font-weight: 600; }
+        .hero-logo-card {
+            width: 92px; height: 92px; margin: -46px auto 10px;
+            background: #ffffff; border-radius: 20px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.14); border: 1px solid #eee;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 8px; cursor: pointer; user-select: none; position: relative; z-index: 2;
+        }
+        .hero-logo-card img { width: 100%; height: 100%; object-fit: contain; display: none; }
+        .hero-logo-card img.visible { display: block; }
+        .hero-logo-fallback { font-family: Georgia, serif; color: #111; line-height: 1; text-align: center; }
+        .hero-logo-fallback .logo-main { font-size: 19px; font-weight: 700; letter-spacing: 0.5px; display: block; }
+        .hero-logo-fallback .logo-year {
+            font-size: 10px; color: #555; margin-top: 5px;
+            display: flex; align-items: center; justify-content: center; gap: 4px;
+        }
+        .hero-logo-fallback .logo-year::before, .hero-logo-fallback .logo-year::after {
+            content: ""; width: 14px; height: 1px; background: #999;
+        }
+        .header-sub { font-size: 12px; color: var(--gray); margin-top: 4px; font-weight: 600; }
         .status-badge {
             display: inline-block; margin-top: 10px; background: #e8f5e9; color: #2e7d32;
             padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; border: 1px solid #c8e6c9;
@@ -156,10 +172,14 @@
 </head>
 <body>
 
-<div class="header-container">
-    <div class="brand-logo-wrap" onclick="handleLogoClick()" title="Yönetici paneli için 5 kez dokunun">
-        <img id="brand-logo-img" class="brand-logo-img" alt="Özsüt Logo" onload="onBrandLogoLoad()" onerror="onBrandLogoError()">
-        <div id="brand-logo-text" class="header-title">ÖZSÜT</div>
+<div class="hero-header">
+    <div class="hero-cover" id="hero-cover"></div>
+    <div class="hero-logo-card" onclick="handleLogoClick()" title="Yönetici paneli için 5 kez dokunun">
+        <img id="brand-logo-img" src="logo.png" alt="Özsüt Logo" onload="onBrandLogoLoad()" onerror="onBrandLogoError()">
+        <div id="brand-logo-text" class="hero-logo-fallback">
+            <span class="logo-main">ÖZSÜT</span>
+            <span class="logo-year">1938</span>
+        </div>
     </div>
     <div class="header-sub" id="brand-subtitle">1938'den Beri Tatlı &amp; Pastane</div>
     <div>
@@ -297,7 +317,7 @@
         <hr style="border:0; border-top:1px solid #eee; margin:10px 0;">
 
         <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
-            <button class="btn-sync-save" onclick="syncCloudConfig()">Stok ve Sırayı Herkese Kaydet</button>
+            <button class="btn-sync-save" onclick="syncCloudConfig()">Menü, Stok ve Sırayı Herkese Kaydet</button>
             <button class="btn-io" onclick="exportMenuJSON()">JSON İndir</button>
             <button class="btn-io" onclick="document.getElementById('json-file-input').click()">JSON Yükle</button>
             <input type="file" id="json-file-input" accept="application/json,.json" style="display:none" onchange="importMenuJSON(event)">
@@ -306,7 +326,7 @@
 
         <h4>🖼️ Üst Logo Görseli (Opsiyonel)</h4>
         <div style="display:flex; gap:6px; margin-bottom:12px;">
-            <input type="text" id="admin-logo-url" placeholder="Logo görsel linki (boş bırakılırsa ÖZSÜT yazısı görünür)" style="margin:0;">
+            <input type="text" id="admin-logo-url" placeholder="Logo görsel linki (boş bırakılırsa logo.png / 1938 kartı görünür)" style="margin:0;">
             <button type="button" class="admin-btn-sm btn-copy" style="white-space:nowrap; padding:0 12px;" onclick="saveLogoUrl()">Kaydet</button>
         </div>
 
@@ -350,7 +370,7 @@
         <select id="admin-filter-cat" onchange="renderAdminProductList()" style="margin-bottom:8px;"></select>
         <div id="admin-product-list" style="max-height: 240px; overflow-y: auto;"></div>
 
-        <button onclick="resetMenuToDefault()" style="background:#e74c3c; color:white; border:none; padding:8px; border-radius:8px; width:100%; margin-top:15px; font-size:12px; cursor:pointer;">Varsayılan Özsüt Menüsüne Sıfırla</button>
+        <button onclick="resetMenuToDefault()" style="background:#e74c3c; color:white; border:none; padding:8px; border-radius:8px; width:100%; margin-top:15px; font-size:12px; cursor:pointer;">Varsayılan Özsüt Menüsüne Sıfırla (Yerel)</button>
     </div>
 </div>
 
@@ -376,13 +396,14 @@
         plan: 'pro-annual'
     };
 
-    const STORAGE_KEY = `menu_v5_${TENANT_CONFIG.slug}`;
+    const STORAGE_KEY = `menu_v6_${TENANT_CONFIG.slug}`;
+    const META_KEY = `menu_meta_v1_${TENANT_CONFIG.slug}`;
     const PROFILE_KEY = `profile_v1_${TENANT_CONFIG.slug}`;
     const LOGO_STORAGE_KEY = `logo_v1_${TENANT_CONFIG.slug}`;
     const ADMIN_PIN_HASH_KEY = `pin_hash_v1_${TENANT_CONFIG.slug}`;
     const ADMIN_SESSION_KEY = `admin_unlocked_v1_${TENANT_CONFIG.slug}`;
 
-    const DEFAULT_LOGO_URL = '';
+    const DEFAULT_LOGO_URL = 'logo.png';
     const HARDCODED_PIN_HASH = '';
 
     const JSONBIN_ID = '6b2aad7820bef432c73f7b29';
@@ -411,14 +432,36 @@
         img.src = FALLBACK_IMG;
     }
 
+    function parseTimestamp(iso) {
+        const ms = Date.parse(iso || '');
+        return Number.isFinite(ms) ? ms : 0;
+    }
+
+    function getLocalUpdatedAt() {
+        try {
+            const raw = localStorage.getItem(META_KEY);
+            if (!raw) return '';
+            const meta = JSON.parse(raw);
+            return typeof meta?.updatedAt === 'string' ? meta.updatedAt : '';
+        } catch { return ''; }
+    }
+
+    function setLocalUpdatedAt(iso) {
+        try {
+            localStorage.setItem(META_KEY, JSON.stringify({ updatedAt: iso || new Date().toISOString() }));
+        } catch {}
+    }
+
     function getLogoUrl() { return (localStorage.getItem(LOGO_STORAGE_KEY) || DEFAULT_LOGO_URL || '').trim(); }
     function applyBrandLogo() {
         const url = getLogoUrl();
         const img = document.getElementById('brand-logo-img');
         const txt = document.getElementById('brand-logo-text');
         if (!img || !txt) return;
+        img.classList.remove('visible');
+        txt.style.display = 'block';
         if (url) img.src = url;
-        else { img.removeAttribute('src'); img.classList.remove('visible'); txt.style.display = 'block'; }
+        else img.removeAttribute('src');
     }
     function onBrandLogoLoad() {
         const img = document.getElementById('brand-logo-img');
@@ -435,7 +478,7 @@
         if (val) localStorage.setItem(LOGO_STORAGE_KEY, val);
         else localStorage.removeItem(LOGO_STORAGE_KEY);
         applyBrandLogo();
-        alert(val ? 'Üst logo görseli güncellendi.' : 'Üst logo metnine geri dönüldü.');
+        alert(val ? 'Üst logo görseli güncellendi.' : 'Varsayılan logo kartına dönüldü.');
     }
 
     async function sha256Hex(text) {
@@ -488,7 +531,10 @@
                 {n: "Karaorman Fıstık (6'lık)", p: 1750, oldP: 0, badge: "", d: "Bitter çikolata ve Antep fıstığı ile süslenmiş kakaolu genoise kek katları arasında krema", i: "", available: true},
                 {n: "Karaorman Fıstık (4 Kişilik)", p: 1360, oldP: 0, badge: "", d: "Bitter çikolata ve Antep fıstığı ile süslenmiş kakaolu genoise kek katları arasında krema", i: "", available: true},
                 {n: "Çikolata Trio (6-8 Kişilik)", p: 1360, oldP: 0, badge: "", d: "Kakaolu kek katları arasında bitter, sütlü ve fildişi çikolatalı 3 kat krema", i: "", available: true},
-                {n: "Özsüt'ün Aynası (4'lük)", p: 1350, oldP: 0, badge: "", d: "Kakaolu kek katları arasında yaban mersini ile hazırlanmış özel mus, meyve katmanları (4 Kişilik)", i: "", available: true}
+                {n: "Özsüt'ün Aynası (4'lük)", p: 1350, oldP: 0, badge: "", d: "Kakaolu kek katları arasında yaban mersini ile hazırlanmış özel mus, meyve katmanları (4 Kişilik)", i: "", available: true},
+                {n: "Dubai Twist (6-8 Kişilik)", p: 1350, oldP: 0, badge: "", d: "Kakaolu kek katmanları arasında çikolatalı krema ve Antep fıstıklı çıtır kadayıf; üzerinde bitter ganaj, kek kırıntısı, Antep fıstıklı ganaj ve Antep fıstığı parçaları", i: "", available: true},
+                {n: "Tropik Twist (6-8 Kişilik)", p: 1350, oldP: 0, badge: "", d: "Hindistan cevizli kek katmanları arasında bademli hindistan cevizi kreması ve ananas sosu; üzerinde beyaz çikolatalı crumble, şanti ve hindistan cevizi", i: "", available: true},
+                {n: "Karaorman Muz (6-8 Kişilik)", p: 1750, oldP: 0, badge: "", d: "Muzlu şurupla ıslatılmış kakaolu kek katları, çikolatalı mus, parça çikolata ve özel krema ile", i: "", available: true}
             ],
             ozsut_sutlu: [
                 {n: "Kazandibi", p: 280, oldP: 0, badge: "Klasik", d: "Süt, şeker, sübye, süt kreması", i: "", available: true},
@@ -575,13 +621,48 @@
     };
 
     function cloneDefault() { return JSON.parse(JSON.stringify(DEFAULT_MENU)); }
+
+    function mergeMissingDefaultProducts(targetMenu) {
+        const baseProducts = DEFAULT_MENU.products || {};
+        const baseCategories = DEFAULT_MENU.categories || [];
+        if (!targetMenu || typeof targetMenu !== 'object') return cloneDefault();
+
+        if (!Array.isArray(targetMenu.categories)) targetMenu.categories = [...baseCategories];
+        const existingCatIds = new Set(targetMenu.categories.map(c => c.id));
+        baseCategories.forEach(cat => {
+            if (!existingCatIds.has(cat.id)) targetMenu.categories.push({ ...cat });
+        });
+
+        if (!targetMenu.products || typeof targetMenu.products !== 'object') {
+            targetMenu.products = cloneDefault().products;
+            return targetMenu;
+        }
+
+        Object.keys(baseProducts).forEach(catId => {
+            if (!Array.isArray(targetMenu.products[catId])) {
+                targetMenu.products[catId] = baseProducts[catId].map(item => ({ ...item }));
+                return;
+            }
+            const existingNames = new Set(
+                targetMenu.products[catId].map(item => normalizeTR(item?.n || ''))
+            );
+            baseProducts[catId].forEach(defaultItem => {
+                if (!existingNames.has(normalizeTR(defaultItem.n))) {
+                    targetMenu.products[catId].push({ ...defaultItem });
+                }
+            });
+        });
+
+        return targetMenu;
+    }
+
     function loadMenu() {
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
             if (!raw) return cloneDefault();
             const parsed = JSON.parse(raw);
             if (!Array.isArray(parsed.categories) || !parsed.products) return cloneDefault();
-            return parsed;
+            return mergeMissingDefaultProducts(parsed);
         } catch { return cloneDefault(); }
     }
     function applyExternalImages() {
@@ -618,18 +699,48 @@
     }
     function buildCloudPayload() {
         const stock = {}, categoryNames = {};
+        const updatedAt = getLocalUpdatedAt() || new Date().toISOString();
         menuData.categories.forEach(cat => {
             categoryNames[cat.id] = cat.name;
             (menuData.products[cat.id] || []).forEach(item => { stock[`${cat.id}:${item.n}`] = item.available !== false; });
         });
-        return { tenant: TENANT_CONFIG.slug, updatedAt: new Date().toISOString(), stock, categoryOrder: menuData.categories.map(cat => cat.id), categoryNames };
+        return {
+            tenant: TENANT_CONFIG.slug,
+            updatedAt,
+            categories: menuData.categories,
+            products: menuData.products,
+            stock,
+            categoryOrder: menuData.categories.map(cat => cat.id),
+            categoryNames
+        };
     }
-    function applyCloudRecord(record) {
-        if (!record || typeof record !== 'object') return;
-        applyStockMap(record.stock && typeof record.stock === 'object' ? record.stock : record);
-        if (Array.isArray(record.categoryOrder)) applyCategoryOrder(record.categoryOrder);
-        if (record.categoryNames && typeof record.categoryNames === 'object') applyCategoryNames(record.categoryNames);
+    function applyCloudRecord(record, options = {}) {
+        if (!record || typeof record !== 'object') return false;
+        const force = !!options.force;
+        const cloudTs = parseTimestamp(record.updatedAt);
+        const localTs = parseTimestamp(getLocalUpdatedAt());
+
+        if (!force && localTs > 0 && cloudTs > 0 && localTs > cloudTs) {
+            menuData = mergeMissingDefaultProducts(menuData);
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData)); } catch {}
+            return false;
+        }
+
+        if (Array.isArray(record.categories) && record.products && typeof record.products === 'object') {
+            menuData = mergeMissingDefaultProducts({
+                categories: record.categories,
+                products: record.products
+            });
+        } else {
+            applyStockMap(record.stock && typeof record.stock === 'object' ? record.stock : record);
+            if (Array.isArray(record.categoryOrder)) applyCategoryOrder(record.categoryOrder);
+            if (record.categoryNames && typeof record.categoryNames === 'object') applyCategoryNames(record.categoryNames);
+            menuData = mergeMissingDefaultProducts(menuData);
+        }
+
+        if (record.updatedAt) setLocalUpdatedAt(record.updatedAt);
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData)); } catch {}
+        return true;
     }
     async function fetchCloudConfig() {
         const ind = document.getElementById('cloud-sync-indicator');
@@ -639,27 +750,44 @@
             if (!res.ok) { if (ind) ind.textContent = 'Bulut: Uyarı'; return; }
             const data = await res.json();
             if (data && data.record && typeof data.record === 'object') {
-                applyCloudRecord(data.record);
+                const applied = applyCloudRecord(data.record);
                 initUI();
-                if (ind) ind.textContent = 'Bulut: Güncel';
+                if (ind) ind.textContent = applied ? 'Bulut: Güncel' : 'Bulut: Yerel Yeni';
             }
         } catch { if (ind) ind.textContent = 'Bulut: Çevrimdışı'; }
     }
     async function syncCloudConfig() {
         const msg = document.getElementById('sync-status-msg');
         const ind = document.getElementById('cloud-sync-indicator');
-        if (!isCloudConfigured()) { msg.textContent = 'JSONBin ayarı eksik.'; return; }
-        msg.textContent = 'Stok ve kategori sırası buluta kaydediliyor...';
+        if (!isCloudConfigured()) { if (msg) msg.textContent = 'JSONBin ayarı eksik.'; return; }
+        if (msg) msg.textContent = 'Menü, stok ve kategori sırası buluta kaydediliyor...';
         try {
+            menuData = mergeMissingDefaultProducts(menuData);
+            const nowIso = new Date().toISOString();
+            setLocalUpdatedAt(nowIso);
+            const payload = buildCloudPayload();
+            payload.updatedAt = nowIso;
             const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_ID}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_API_KEY },
-                body: JSON.stringify(buildCloudPayload())
+                body: JSON.stringify(payload)
             });
             if (!res.ok) throw new Error('HTTP ' + res.status);
-            msg.textContent = '✓ Stok durumu ve kategori sırası tüm cihazlar için kaydedildi.';
+            if (msg) msg.textContent = '✓ Menü, stok durumu ve kategori sırası tüm cihazlar için kaydedildi.';
             if (ind) ind.textContent = 'Bulut: Güncel';
-        } catch (err) { msg.textContent = 'Kayıt hatası: ' + err.message; if (ind) ind.textContent = 'Bulut: Hata'; }
+        } catch (err) {
+            if (msg) msg.textContent = 'Kayıt hatası: ' + err.message;
+            if (ind) ind.textContent = 'Bulut: Hata';
+        }
+    }
+
+    let cloudSaveTimer = null;
+    function scheduleCloudSave() {
+        if (!isCloudConfigured()) return;
+        clearTimeout(cloudSaveTimer);
+        const ind = document.getElementById('cloud-sync-indicator');
+        if (ind) ind.textContent = 'Bulut: Kaydediliyor...';
+        cloudSaveTimer = setTimeout(() => { syncCloudConfig(); }, 1200);
     }
 
     let menuData = loadMenu();
@@ -709,7 +837,6 @@
         document.getElementById('pay-nakit').classList.toggle('active', paymentMethod === 'Nakit');
     }
     function initQrContext() {
-        document.getElementById('brand-logo-text').textContent = TENANT_CONFIG.brandName;
         document.getElementById('brand-subtitle').textContent = TENANT_CONFIG.subtitle;
         document.getElementById('tenant-meta').textContent = `Tenant: ${TENANT_CONFIG.slug} · V1 Pro`;
         populateTableSelect(); loadSavedProfile();
@@ -755,7 +882,13 @@
         );
     }
     function onManualTableChange() { const val = document.getElementById('table-select').value; if (val) document.getElementById('header-location-pill').textContent = val; }
-    function saveMenuToStorage() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData)); } catch {} initUI(); }
+    function saveMenuToStorage(syncCloud = true) {
+        menuData = mergeMissingDefaultProducts(menuData);
+        if (syncCloud) setLocalUpdatedAt(new Date().toISOString());
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData)); } catch {}
+        initUI();
+        if (syncCloud) scheduleCloudSave();
+    }
     function onSearchInput() { searchQuery = normalizeTR(document.getElementById('menu-search').value); document.getElementById('search-clear').style.display = searchQuery ? 'block' : 'none'; initUI(); }
     function clearSearch() { document.getElementById('menu-search').value = ''; searchQuery = ''; document.getElementById('search-clear').style.display = 'none'; initUI(); }
 
@@ -777,15 +910,8 @@
             return {
                 mode: isKg ? 'flavor_only' : 'flavor_paid',
                 title: 'Dondurma Çeşitleri',
-                subtitle: isKg
-                    ? 'Dilediğiniz çeşitleri seçin'
-                    : `Her eklenen çeşit +${formatTL(scoopPrice)} olarak hesaplanır`,
-                items: ICE_CREAM_FLAVORS.map(flavor => ({
-                    name: flavor,
-                    price: isKg ? 0 : scoopPrice,
-                    hidePrice: isKg,
-                    img: heroImg
-                }))
+                subtitle: isKg ? 'Dilediğiniz çeşitleri seçin' : `Her eklenen çeşit +${formatTL(scoopPrice)} olarak hesaplanır`,
+                items: ICE_CREAM_FLAVORS.map(flavor => ({ name: flavor, price: isKg ? 0 : scoopPrice, hidePrice: isKg, img: heroImg }))
             };
         }
         const list = [];
@@ -1042,7 +1168,7 @@
         document.getElementById('admin-p-desc').value = item.d || ''; document.getElementById('admin-p-img').value = item.i || '';
     }
     function deleteProduct(catId, idx) { if (!confirm('Bu ürünü silmek istiyor musunuz?')) return; menuData.products[catId].splice(idx, 1); saveMenuToStorage(); renderAdminProductList(); }
-    function exportMenuJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ tenant: TENANT_CONFIG, menu: menuData }, null, 2)], { type: 'application/json' })); a.download = `${TENANT_CONFIG.slug}-menu.json`; a.click(); }
+    function exportMenuJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ tenant: TENANT_CONFIG, updatedAt: getLocalUpdatedAt(), menu: menuData }, null, 2)], { type: 'application/json' })); a.download = `${TENANT_CONFIG.slug}-menu.json`; a.click(); }
     function importMenuJSON(event) {
         const file = event.target.files?.[0]; if (!file) return;
         const r = new FileReader(); r.onload = () => {
@@ -1050,7 +1176,7 @@
                 const raw = JSON.parse(r.result);
                 const p = raw.menu && raw.menu.categories ? raw.menu : raw;
                 if (!Array.isArray(p.categories) || !p.products) throw new Error();
-                menuData = p; saveMenuToStorage(); renderAdminCatList(); renderAdminProductList(); alert('Menü JSON içe aktarıldı.');
+                menuData = mergeMissingDefaultProducts(p); saveMenuToStorage(); renderAdminCatList(); renderAdminProductList(); alert('Menü JSON içe aktarıldı.');
             } catch { alert('Geçersiz JSON dosyası.'); }
         }; r.readAsText(file);
     }
@@ -1065,7 +1191,17 @@
     }
     function showQrPreview(label, encodedUrl) { const url = decodeURIComponent(encodedUrl); document.getElementById('qr-preview-box').style.display = 'block'; document.getElementById('qr-preview-label').textContent = label; document.getElementById('qr-preview-url').textContent = url; document.getElementById('qr-preview-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(url)}`; }
     function copyText(encodedUrl) { const text = decodeURIComponent(encodedUrl); if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => alert('Link kopyalandı.'), () => prompt('Linki kopyala:', text)); else prompt('Linki kopyala:', text); }
-    function resetMenuToDefault() { if (!confirm('Menüyü varsayılan Özsüt listesine sıfırlamak istiyor musunuz?')) return; localStorage.removeItem(STORAGE_KEY); menuData = cloneDefault(); applyExternalImages(); saveMenuToStorage(); fetchCloudConfig(); renderAdminCatList(); renderAdminProductList(); }
+    function resetMenuToDefault() {
+        if (!confirm('Menüyü yerel olarak varsayılan Özsüt listesine sıfırlamak istiyor musunuz? (Bulut kaydı silinmez)')) return;
+        clearTimeout(cloudSaveTimer);
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(META_KEY);
+        menuData = cloneDefault();
+        applyExternalImages();
+        saveMenuToStorage(false);
+        renderAdminCatList();
+        renderAdminProductList();
+    }
 
     try {
         applyBrandLogo();

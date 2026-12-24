@@ -437,6 +437,7 @@
     const PROFILE_KEY = `profile_v1_${TENANT_CONFIG.slug}`;
     const LOGO_STORAGE_KEY = `logo_v1_${TENANT_CONFIG.slug}`;
     const ADMIN_TOKEN_KEY = `admin_token_v1_${TENANT_CONFIG.slug}`;
+    const ADMIN_PIN_KEY = `admin_pin_v1_${TENANT_CONFIG.slug}`;
     const ICE_CREAM_STOCK_KEY = `icecream_stock_v1_${TENANT_CONFIG.slug}`;
     const ICE_CREAM_FLAVORS_KEY = `icecream_flavors_v1_${TENANT_CONFIG.slug}`;
 
@@ -479,12 +480,51 @@
     }
 
     function getAdminToken() {
-        return (sessionStorage.getItem(ADMIN_TOKEN_KEY) || '').trim();
+        try {
+            return (localStorage.getItem(ADMIN_TOKEN_KEY) || sessionStorage.getItem(ADMIN_TOKEN_KEY) || '').trim();
+        } catch {
+            return (sessionStorage.getItem(ADMIN_TOKEN_KEY) || '').trim();
+        }
     }
 
     function setAdminToken(token) {
-        if (token) sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
-        else sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+        const clean = String(token || '').trim();
+        try {
+            if (clean) {
+                localStorage.setItem(ADMIN_TOKEN_KEY, clean);
+                sessionStorage.setItem(ADMIN_TOKEN_KEY, clean);
+            } else {
+                localStorage.removeItem(ADMIN_TOKEN_KEY);
+                sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+            }
+        } catch {
+            if (clean) sessionStorage.setItem(ADMIN_TOKEN_KEY, clean);
+            else sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+        }
+    }
+
+    function getAdminPin() {
+        try {
+            return (localStorage.getItem(ADMIN_PIN_KEY) || sessionStorage.getItem(ADMIN_PIN_KEY) || '').trim();
+        } catch {
+            return (sessionStorage.getItem(ADMIN_PIN_KEY) || '').trim();
+        }
+    }
+
+    function setAdminPin(pin) {
+        const clean = String(pin || '').trim();
+        try {
+            if (clean) {
+                localStorage.setItem(ADMIN_PIN_KEY, clean);
+                sessionStorage.setItem(ADMIN_PIN_KEY, clean);
+            } else {
+                localStorage.removeItem(ADMIN_PIN_KEY);
+                sessionStorage.removeItem(ADMIN_PIN_KEY);
+            }
+        } catch {
+            if (clean) sessionStorage.setItem(ADMIN_PIN_KEY, clean);
+            else sessionStorage.removeItem(ADMIN_PIN_KEY);
+        }
     }
 
     function normalizeIceCreamFlavors(raw) {
@@ -651,21 +691,27 @@
     }
 
     async function requestAdminUnlock() {
-        if (getAdminToken()) { openAdminModal(); return; }
+        if (getAdminToken() || getAdminPin()) { openAdminModal(); return; }
         const pin = prompt('Yönetici PIN kodunu girin:');
         if (pin === null || !pin.trim()) return;
+        const cleanPin = pin.trim();
         try {
             const res = await fetch(`${API_BASE}/api/auth/login`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ tenant: TENANT_CONFIG.slug, pin: pin.trim() })
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Tenant': TENANT_CONFIG.slug
+                },
+                body: JSON.stringify({ tenant: TENANT_CONFIG.slug, pin: cleanPin })
             });
             const data = await res.json().catch(() => ({}));
-            if (!res.ok || !data.token) {
+            const token = String(data.token || data.accessToken || '').trim();
+            if (!res.ok || !token) {
                 alert(data.error || 'PIN hatalı veya giriş başarısız.');
                 return;
             }
-            setAdminToken(data.token);
+            setAdminToken(token);
+            setAdminPin(cleanPin);
             openAdminModal();
         } catch (err) {
             alert('Giriş hatası: ' + (err?.message || 'Sunucuya ulaşılamadı'));
@@ -674,6 +720,7 @@
 
     function lockAdminPanel() {
         setAdminToken('');
+        setAdminPin('');
         closeModal('modal-admin');
     }
 
@@ -941,12 +988,20 @@
     async function syncCloudConfig() {
         const msg = document.getElementById('sync-status-msg');
         const ind = document.getElementById('cloud-sync-indicator');
-        const token = getAdminToken();
-        if (!token) {
-            if (msg) msg.textContent = '⚠ Kaydetmek için yönetici girişi gerekli.';
-            if (ind) ind.textContent = 'Bulut: Kilitli';
-            return;
+        let token = getAdminToken();
+        let pin = getAdminPin();
+
+        if (!token && !pin) {
+            const input = prompt('Kaydetmek için yönetici PIN kodunu girin:');
+            if (input === null || !input.trim()) {
+                if (msg) msg.textContent = '⚠ Kaydetmek için yönetici girişi gerekli.';
+                if (ind) ind.textContent = 'Bulut: Kilitli';
+                return;
+            }
+            pin = input.trim();
+            setAdminPin(pin);
         }
+
         if (msg) msg.textContent = 'Menü, stok ve kategori sırası buluta kaydediliyor...';
         try {
             menuData = mergeMissingDefaultProducts(menuData);
@@ -956,16 +1011,46 @@
             setLocalUpdatedAt(nowIso);
             const payload = buildCloudPayload();
             payload.updatedAt = nowIso;
-            const res = await fetch(`${API_BASE}/api/menu?tenant=${encodeURIComponent(TENANT_CONFIG.slug)}`, {
+            if (pin) payload.pin = pin;
+
+            const headers = {
+                'Content-Type': 'application/json',
+                'X-Tenant': TENANT_CONFIG.slug
+            };
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+            if (pin) headers['X-Admin-Pin'] = pin;
+
+            let res = await fetch(`${API_BASE}/api/menu?tenant=${encodeURIComponent(TENANT_CONFIG.slug)}`, {
                 method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                },
+                headers,
                 body: JSON.stringify(payload)
             });
+
+            if (res.status === 401 && pin) {
+                const loginRes = await fetch(`${API_BASE}/api/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Tenant': TENANT_CONFIG.slug
+                    },
+                    body: JSON.stringify({ tenant: TENANT_CONFIG.slug, pin })
+                });
+                const loginData = await loginRes.json().catch(() => ({}));
+                if (loginRes.ok && loginData.token) {
+                    token = String(loginData.token).trim();
+                    setAdminToken(token);
+                    headers['Authorization'] = `Bearer ${token}`;
+                    res = await fetch(`${API_BASE}/api/menu?tenant=${encodeURIComponent(TENANT_CONFIG.slug)}`, {
+                        method: 'PUT',
+                        headers,
+                        body: JSON.stringify(payload)
+                    });
+                }
+            }
+
             if (res.status === 401) {
                 setAdminToken('');
+                setAdminPin('');
                 if (msg) msg.textContent = 'Oturum süresi doldu, lütfen yeniden PIN girin.';
                 if (ind) ind.textContent = 'Bulut: Oturum Kapandı';
                 return;
@@ -982,7 +1067,7 @@
 
     let cloudSaveTimer = null;
     function scheduleCloudSave() {
-        if (!getAdminToken()) return;
+        if (!getAdminToken() && !getAdminPin()) return;
         clearTimeout(cloudSaveTimer);
         const ind = document.getElementById('cloud-sync-indicator');
         if (ind) ind.textContent = 'Bulut: Kaydediliyor...';

@@ -317,7 +317,7 @@
         <hr style="border:0; border-top:1px solid #eee; margin:10px 0;">
 
         <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
-            <button class="btn-sync-save" onclick="syncCloudConfig()">Stok ve Sırayı Herkese Kaydet</button>
+            <button class="btn-sync-save" onclick="syncCloudConfig()">Menü, Stok ve Sırayı Herkese Kaydet</button>
             <button class="btn-io" onclick="exportMenuJSON()">JSON İndir</button>
             <button class="btn-io" onclick="document.getElementById('json-file-input').click()">JSON Yükle</button>
             <input type="file" id="json-file-input" accept="application/json,.json" style="display:none" onchange="importMenuJSON(event)">
@@ -370,7 +370,7 @@
         <select id="admin-filter-cat" onchange="renderAdminProductList()" style="margin-bottom:8px;"></select>
         <div id="admin-product-list" style="max-height: 240px; overflow-y: auto;"></div>
 
-        <button onclick="resetMenuToDefault()" style="background:#e74c3c; color:white; border:none; padding:8px; border-radius:8px; width:100%; margin-top:15px; font-size:12px; cursor:pointer;">Varsayılan Özsüt Menüsüne Sıfırla</button>
+        <button onclick="resetMenuToDefault()" style="background:#e74c3c; color:white; border:none; padding:8px; border-radius:8px; width:100%; margin-top:15px; font-size:12px; cursor:pointer;">Varsayılan Özsüt Menüsüne Sıfırla (Yerel)</button>
     </div>
 </div>
 
@@ -510,7 +510,10 @@
                 {n: "Karaorman Fıstık (6'lık)", p: 1750, oldP: 0, badge: "", d: "Bitter çikolata ve Antep fıstığı ile süslenmiş kakaolu genoise kek katları arasında krema", i: "", available: true},
                 {n: "Karaorman Fıstık (4 Kişilik)", p: 1360, oldP: 0, badge: "", d: "Bitter çikolata ve Antep fıstığı ile süslenmiş kakaolu genoise kek katları arasında krema", i: "", available: true},
                 {n: "Çikolata Trio (6-8 Kişilik)", p: 1360, oldP: 0, badge: "", d: "Kakaolu kek katları arasında bitter, sütlü ve fildişi çikolatalı 3 kat krema", i: "", available: true},
-                {n: "Özsüt'ün Aynası (4'lük)", p: 1350, oldP: 0, badge: "", d: "Kakaolu kek katları arasında yaban mersini ile hazırlanmış özel mus, meyve katmanları (4 Kişilik)", i: "", available: true}
+                {n: "Özsüt'ün Aynası (4'lük)", p: 1350, oldP: 0, badge: "", d: "Kakaolu kek katları arasında yaban mersini ile hazırlanmış özel mus, meyve katmanları (4 Kişilik)", i: "", available: true},
+                {n: "Dubai Twist (6-8 Kişilik)", p: 1350, oldP: 0, badge: "", d: "Kakaolu kek katmanları arasında çikolatalı krema ve Antep fıstıklı çıtır kadayıf; üzerinde bitter ganaj, kek kırıntısı, Antep fıstıklı ganaj ve Antep fıstığı parçaları", i: "", available: true},
+                {n: "Tropik Twist (6-8 Kişilik)", p: 1350, oldP: 0, badge: "", d: "Hindistan cevizli kek katmanları arasında bademli hindistan cevizi kreması ve ananas sosu; üzerinde beyaz çikolatalı crumble, şanti ve hindistan cevizi", i: "", available: true},
+                {n: "Karaorman Muz (6-8 Kişilik)", p: 1750, oldP: 0, badge: "", d: "Muzlu şurupla ıslatılmış kakaolu kek katları, çikolatalı mus, parça çikolata ve özel krema ile", i: "", available: true}
             ],
             ozsut_sutlu: [
                 {n: "Kazandibi", p: 280, oldP: 0, badge: "Klasik", d: "Süt, şeker, sübye, süt kreması", i: "", available: true},
@@ -644,13 +647,28 @@
             categoryNames[cat.id] = cat.name;
             (menuData.products[cat.id] || []).forEach(item => { stock[`${cat.id}:${item.n}`] = item.available !== false; });
         });
-        return { tenant: TENANT_CONFIG.slug, updatedAt: new Date().toISOString(), stock, categoryOrder: menuData.categories.map(cat => cat.id), categoryNames };
+        return {
+            tenant: TENANT_CONFIG.slug,
+            updatedAt: new Date().toISOString(),
+            categories: menuData.categories,
+            products: menuData.products,
+            stock,
+            categoryOrder: menuData.categories.map(cat => cat.id),
+            categoryNames
+        };
     }
     function applyCloudRecord(record) {
         if (!record || typeof record !== 'object') return;
-        applyStockMap(record.stock && typeof record.stock === 'object' ? record.stock : record);
-        if (Array.isArray(record.categoryOrder)) applyCategoryOrder(record.categoryOrder);
-        if (record.categoryNames && typeof record.categoryNames === 'object') applyCategoryNames(record.categoryNames);
+        if (Array.isArray(record.categories) && record.products && typeof record.products === 'object') {
+            menuData = {
+                categories: record.categories,
+                products: record.products
+            };
+        } else {
+            applyStockMap(record.stock && typeof record.stock === 'object' ? record.stock : record);
+            if (Array.isArray(record.categoryOrder)) applyCategoryOrder(record.categoryOrder);
+            if (record.categoryNames && typeof record.categoryNames === 'object') applyCategoryNames(record.categoryNames);
+        }
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData)); } catch {}
     }
     async function fetchCloudConfig() {
@@ -670,8 +688,8 @@
     async function syncCloudConfig() {
         const msg = document.getElementById('sync-status-msg');
         const ind = document.getElementById('cloud-sync-indicator');
-        if (!isCloudConfigured()) { msg.textContent = 'JSONBin ayarı eksik.'; return; }
-        msg.textContent = 'Stok ve kategori sırası buluta kaydediliyor...';
+        if (!isCloudConfigured()) { if (msg) msg.textContent = 'JSONBin ayarı eksik.'; return; }
+        if (msg) msg.textContent = 'Menü, stok ve kategori sırası buluta kaydediliyor...';
         try {
             const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_ID}`, {
                 method: 'PUT',
@@ -679,9 +697,21 @@
                 body: JSON.stringify(buildCloudPayload())
             });
             if (!res.ok) throw new Error('HTTP ' + res.status);
-            msg.textContent = '✓ Stok durumu ve kategori sırası tüm cihazlar için kaydedildi.';
+            if (msg) msg.textContent = '✓ Menü, stok durumu ve kategori sırası tüm cihazlar için kaydedildi.';
             if (ind) ind.textContent = 'Bulut: Güncel';
-        } catch (err) { msg.textContent = 'Kayıt hatası: ' + err.message; if (ind) ind.textContent = 'Bulut: Hata'; }
+        } catch (err) {
+            if (msg) msg.textContent = 'Kayıt hatası: ' + err.message;
+            if (ind) ind.textContent = 'Bulut: Hata';
+        }
+    }
+
+    let cloudSaveTimer = null;
+    function scheduleCloudSave() {
+        if (!isCloudConfigured()) return;
+        clearTimeout(cloudSaveTimer);
+        const ind = document.getElementById('cloud-sync-indicator');
+        if (ind) ind.textContent = 'Bulut: Kaydediliyor...';
+        cloudSaveTimer = setTimeout(() => { syncCloudConfig(); }, 1200);
     }
 
     let menuData = loadMenu();
@@ -776,7 +806,11 @@
         );
     }
     function onManualTableChange() { const val = document.getElementById('table-select').value; if (val) document.getElementById('header-location-pill').textContent = val; }
-    function saveMenuToStorage() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData)); } catch {} initUI(); }
+    function saveMenuToStorage(syncCloud = true) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData)); } catch {}
+        initUI();
+        if (syncCloud) scheduleCloudSave();
+    }
     function onSearchInput() { searchQuery = normalizeTR(document.getElementById('menu-search').value); document.getElementById('search-clear').style.display = searchQuery ? 'block' : 'none'; initUI(); }
     function clearSearch() { document.getElementById('menu-search').value = ''; searchQuery = ''; document.getElementById('search-clear').style.display = 'none'; initUI(); }
 
@@ -1079,7 +1113,16 @@
     }
     function showQrPreview(label, encodedUrl) { const url = decodeURIComponent(encodedUrl); document.getElementById('qr-preview-box').style.display = 'block'; document.getElementById('qr-preview-label').textContent = label; document.getElementById('qr-preview-url').textContent = url; document.getElementById('qr-preview-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(url)}`; }
     function copyText(encodedUrl) { const text = decodeURIComponent(encodedUrl); if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => alert('Link kopyalandı.'), () => prompt('Linki kopyala:', text)); else prompt('Linki kopyala:', text); }
-    function resetMenuToDefault() { if (!confirm('Menüyü varsayılan Özsüt listesine sıfırlamak istiyor musunuz?')) return; localStorage.removeItem(STORAGE_KEY); menuData = cloneDefault(); applyExternalImages(); saveMenuToStorage(); fetchCloudConfig(); renderAdminCatList(); renderAdminProductList(); }
+    function resetMenuToDefault() {
+        if (!confirm('Menüyü yerel olarak varsayılan Özsüt listesine sıfırlamak istiyor musunuz? (Bulut kaydı silinmez)')) return;
+        clearTimeout(cloudSaveTimer);
+        localStorage.removeItem(STORAGE_KEY);
+        menuData = cloneDefault();
+        applyExternalImages();
+        saveMenuToStorage(false);
+        renderAdminCatList();
+        renderAdminProductList();
+    }
 
     try {
         applyBrandLogo();

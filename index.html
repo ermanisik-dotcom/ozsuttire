@@ -226,7 +226,6 @@
 
 <div class="container" id="main-container"></div>
 
-<!-- ÜRÜN DETAY + EKLENTİ / DONDURMA ÇEŞİTLERİ MODALI -->
 <div class="modal" id="modal-note" onclick="if(event.target===this) closeModal('modal-note')">
     <div class="modal-box sheet-flush">
         <div class="detail-hero-wrap">
@@ -272,7 +271,6 @@
     </div>
 </div>
 
-<!-- SEPET MODALI -->
 <div class="modal" id="modal-cart" onclick="if(event.target===this) closeModal('modal-cart')">
     <div class="modal-box">
         <div class="sheet-handle" title="Aşağı kaydırarak kapat"></div>
@@ -327,12 +325,12 @@
     </div>
 </div>
 
-<!-- YÖNETİCİ PANELİ MODALI -->
 <div class="modal" id="modal-admin" onclick="if(event.target===this) closeModal('modal-admin')">
     <div class="modal-box">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <h3 style="margin:0; color:var(--primary);">⚙️ Özsüt Yönetici Paneli</h3>
             <div style="display:flex; align-items:center; gap:6px;">
+                <button class="admin-btn-sm btn-edit" onclick="changeAdminPin()">PIN Değiştir</button>
                 <button class="btn-lock" onclick="lockAdminPanel()">Kilitle</button>
                 <button onclick="closeModal('modal-admin')" style="border:none; background:none; font-size:22px; cursor:pointer;">✕</button>
             </div>
@@ -342,8 +340,8 @@
         <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
             <button class="btn-sync-save" onclick="syncCloudConfig()">Menü, Stok ve Sırayı Herkese Kaydet</button>
             <button class="btn-io" onclick="exportMenuJSON()">JSON İndir</button>
-            <button class="btn-io" onclick="document.getElementById('json-file-input').click()">Excel / JSON Yükle</button>
-            <input type="file" id="json-file-input" accept=".xlsx,.xls,.csv,application/json,.json" style="display:none" onchange="importMenuJSON(event)">
+            <button class="btn-io" onclick="document.getElementById('json-file-input').click()">JSON Yükle</button>
+            <input type="file" id="json-file-input" accept="application/json,.json" style="display:none" onchange="importMenuJSON(event)">
         </div>
         <div id="sync-status-msg" style="font-size:12px; color:#555; margin-bottom:10px;"></div>
 
@@ -413,14 +411,8 @@
 </div>
 
 <script>
-(function () {
-    const s = document.createElement('script');
-    s.src = 'images.js';
-    s.onerror = function () { window.MENU_IMAGES = window.MENU_IMAGES || {}; };
-    document.head.appendChild(s);
-})();
-</script>
-<script>
+    window.MENU_IMAGES = window.MENU_IMAGES || {};
+
     const TENANT_CONFIG = {
         slug: 'ozsut-tire',
         brandName: 'ÖZSÜT',
@@ -429,18 +421,22 @@
         plan: 'pro-annual'
     };
 
-    const API_BASE = 'https://ozsut-menu-api.ermanisik.workers.dev';
-
     const STORAGE_KEY = `menu_v6_${TENANT_CONFIG.slug}`;
     const META_KEY = `menu_meta_v1_${TENANT_CONFIG.slug}`;
     const PROFILE_KEY = `profile_v1_${TENANT_CONFIG.slug}`;
     const LOGO_STORAGE_KEY = `logo_v1_${TENANT_CONFIG.slug}`;
-    const ADMIN_TOKEN_KEY = `admin_token_v1_${TENANT_CONFIG.slug}`;
-    const ADMIN_PIN_KEY = `admin_pin_v1_${TENANT_CONFIG.slug}`;
+    const ADMIN_PIN_HASH_KEY = `pin_hash_v1_${TENANT_CONFIG.slug}`;
+    const ADMIN_PIN_RESET_KEY = `pin_reset_tag_v1_${TENANT_CONFIG.slug}`;
+    const ADMIN_SESSION_KEY = `admin_unlocked_v1_${TENANT_CONFIG.slug}`;
     const ICE_CREAM_STOCK_KEY = `icecream_stock_v1_${TENANT_CONFIG.slug}`;
     const ICE_CREAM_FLAVORS_KEY = `icecream_flavors_v1_${TENANT_CONFIG.slug}`;
 
+    const PIN_RESET_TAG = 'reset-2026-12-25';
     const DEFAULT_LOGO_URL = 'logo.png';
+    const HARDCODED_PIN_HASH = '';
+
+    const JSONBIN_ID = '6b2aad7820bef432c73f7b29';
+    const JSONBIN_API_KEY = '$2a$10$JtYi9rAiksYZcx6gaym2eeSae2VkPJ12bqqa.jgajAcEYa8wXa1Ki';
 
     const ADDON_KEYS = [
         'ozsut_sutlu:Kaymak',
@@ -476,54 +472,6 @@
         if (!cleaned) return NaN;
         const num = Number(cleaned);
         return Number.isFinite(num) ? num : NaN;
-    }
-
-    function getAdminToken() {
-        try {
-            return (localStorage.getItem(ADMIN_TOKEN_KEY) || sessionStorage.getItem(ADMIN_TOKEN_KEY) || '').trim();
-        } catch {
-            return (sessionStorage.getItem(ADMIN_TOKEN_KEY) || '').trim();
-        }
-    }
-
-    function setAdminToken(token) {
-        const clean = String(token || '').trim();
-        try {
-            if (clean) {
-                localStorage.setItem(ADMIN_TOKEN_KEY, clean);
-                sessionStorage.setItem(ADMIN_TOKEN_KEY, clean);
-            } else {
-                localStorage.removeItem(ADMIN_TOKEN_KEY);
-                sessionStorage.removeItem(ADMIN_TOKEN_KEY);
-            }
-        } catch {
-            if (clean) sessionStorage.setItem(ADMIN_TOKEN_KEY, clean);
-            else sessionStorage.removeItem(ADMIN_TOKEN_KEY);
-        }
-    }
-
-    function getAdminPin() {
-        try {
-            return (localStorage.getItem(ADMIN_PIN_KEY) || sessionStorage.getItem(ADMIN_PIN_KEY) || '').trim();
-        } catch {
-            return (sessionStorage.getItem(ADMIN_PIN_KEY) || '').trim();
-        }
-    }
-
-    function setAdminPin(pin) {
-        const clean = String(pin || '').trim();
-        try {
-            if (clean) {
-                localStorage.setItem(ADMIN_PIN_KEY, clean);
-                sessionStorage.setItem(ADMIN_PIN_KEY, clean);
-            } else {
-                localStorage.removeItem(ADMIN_PIN_KEY);
-                sessionStorage.removeItem(ADMIN_PIN_KEY);
-            }
-        } catch {
-            if (clean) sessionStorage.setItem(ADMIN_PIN_KEY, clean);
-            else sessionStorage.removeItem(ADMIN_PIN_KEY);
-        }
     }
 
     function normalizeIceCreamFlavors(raw) {
@@ -689,39 +637,48 @@
         }
     }
 
-    async function requestAdminUnlock() {
-        if (getAdminToken() || getAdminPin()) { openAdminModal(); return; }
-        const pin = prompt('Yönetici PIN kodunu girin:');
-        if (pin === null || !pin.trim()) return;
-        const cleanPin = pin.trim();
+    function applyPinResetTagOnce() {
         try {
-            const res = await fetch(`${API_BASE}/api/auth/login`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Tenant': TENANT_CONFIG.slug
-                },
-                body: JSON.stringify({ tenant: TENANT_CONFIG.slug, pin: cleanPin })
-            });
-            const data = await res.json().catch(() => ({}));
-            const token = String(data.token || data.accessToken || '').trim();
-            if (!res.ok || !token) {
-                alert(data.error || 'PIN hatalı veya giriş başarısız.');
-                return;
+            if (localStorage.getItem(ADMIN_PIN_RESET_KEY) !== PIN_RESET_TAG) {
+                localStorage.removeItem(ADMIN_PIN_HASH_KEY);
+                sessionStorage.removeItem(ADMIN_SESSION_KEY);
+                localStorage.setItem(ADMIN_PIN_RESET_KEY, PIN_RESET_TAG);
             }
-            setAdminToken(token);
-            setAdminPin(cleanPin);
-            openAdminModal();
-        } catch (err) {
-            alert('Giriş hatası: ' + (err?.message || 'Sunucuya ulaşılamadı'));
-        }
+        } catch {}
     }
 
-    function lockAdminPanel() {
-        setAdminToken('');
-        setAdminPin('');
-        closeModal('modal-admin');
+    async function sha256Hex(text) {
+        if (window.crypto && crypto.subtle && typeof TextEncoder !== 'undefined') {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+        return 'plain:' + text;
     }
+    function getActivePinHash() { return (localStorage.getItem(ADMIN_PIN_HASH_KEY) || HARDCODED_PIN_HASH || '').trim(); }
+    async function requestAdminUnlock() {
+        if (sessionStorage.getItem(ADMIN_SESSION_KEY) === '1') { openAdminModal(); return; }
+        const savedHash = getActivePinHash();
+        if (!savedHash) {
+            const newPin = prompt('Yeni yönetici PIN kodunu belirleyin (en az 4 karakter):');
+            if (!newPin || newPin.trim().length < 4) { alert('En az 4 karakterlik PIN girin.'); return; }
+            localStorage.setItem(ADMIN_PIN_HASH_KEY, await sha256Hex(newPin.trim()));
+            sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+            alert('PIN kaydedildi.');
+            openAdminModal();
+            return;
+        }
+        const pin = prompt('Yönetici PIN kodunu girin:');
+        if (pin === null) return;
+        if (await sha256Hex(pin.trim()) === savedHash) { sessionStorage.setItem(ADMIN_SESSION_KEY, '1'); openAdminModal(); }
+        else alert('PIN hatalı.');
+    }
+    async function changeAdminPin() {
+        const nextPin = prompt('Yeni yönetici PIN kodunu girin (en az 4 karakter):');
+        if (!nextPin || nextPin.trim().length < 4) { alert('En az 4 karakterlik PIN girin.'); return; }
+        localStorage.setItem(ADMIN_PIN_HASH_KEY, await sha256Hex(nextPin.trim()));
+        alert('Yeni PIN bu cihazda kaydedildi.');
+    }
+    function lockAdminPanel() { sessionStorage.removeItem(ADMIN_SESSION_KEY); closeModal('modal-admin'); }
 
     const DEFAULT_MENU = {
         categories: [
@@ -889,6 +846,9 @@
         });
     }
 
+    function isCloudConfigured() {
+        return JSONBIN_ID && !JSONBIN_ID.startsWith('BURAYA_') && JSONBIN_API_KEY && !JSONBIN_API_KEY.startsWith('BURAYA_');
+    }
     function applyStockMap(stockMap) {
         if (!stockMap || typeof stockMap !== 'object') return;
         Object.keys(menuData.products || {}).forEach(catId => {
@@ -966,41 +926,24 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData)); } catch {}
         return true;
     }
-
     async function fetchCloudConfig() {
         const ind = document.getElementById('cloud-sync-indicator');
+        if (!isCloudConfigured()) { if (ind) ind.textContent = 'Bulut: Yerel'; return; }
         try {
-            const res = await fetch(`${API_BASE}/api/menu?tenant=${encodeURIComponent(TENANT_CONFIG.slug)}`, {
-                cache: 'no-store'
-            });
+            const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_ID}/latest`, { headers: { 'X-Master-Key': JSONBIN_API_KEY } });
             if (!res.ok) { if (ind) ind.textContent = 'Bulut: Uyarı'; return; }
             const data = await res.json();
-            const record = data?.record || data;
-            if (record && typeof record === 'object') {
-                const applied = applyCloudRecord(record);
+            if (data && data.record && typeof data.record === 'object') {
+                const applied = applyCloudRecord(data.record);
                 initUI();
                 if (ind) ind.textContent = applied ? 'Bulut: Güncel' : 'Bulut: Yerel Yeni';
             }
         } catch { if (ind) ind.textContent = 'Bulut: Çevrimdışı'; }
     }
-
     async function syncCloudConfig() {
         const msg = document.getElementById('sync-status-msg');
         const ind = document.getElementById('cloud-sync-indicator');
-        let token = getAdminToken();
-        let pin = getAdminPin();
-
-        if (!token && !pin) {
-            const input = prompt('Kaydetmek için yönetici PIN kodunu girin:');
-            if (input === null || !input.trim()) {
-                if (msg) msg.textContent = '⚠ Kaydetmek için yönetici girişi gerekli.';
-                if (ind) ind.textContent = 'Bulut: Kilitli';
-                return;
-            }
-            pin = input.trim();
-            setAdminPin(pin);
-        }
-
+        if (!isCloudConfigured()) { if (msg) msg.textContent = 'JSONBin ayarı eksik.'; return; }
         if (msg) msg.textContent = 'Menü, stok ve kategori sırası buluta kaydediliyor...';
         try {
             menuData = mergeMissingDefaultProducts(menuData);
@@ -1010,50 +953,11 @@
             setLocalUpdatedAt(nowIso);
             const payload = buildCloudPayload();
             payload.updatedAt = nowIso;
-            if (pin) payload.pin = pin;
-
-            const headers = {
-                'Content-Type': 'application/json',
-                'X-Tenant': TENANT_CONFIG.slug
-            };
-            if (token) headers['Authorization'] = `Bearer ${token}`;
-            if (pin) headers['X-Admin-Pin'] = pin;
-
-            let res = await fetch(`${API_BASE}/api/menu?tenant=${encodeURIComponent(TENANT_CONFIG.slug)}`, {
+            const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_ID}`, {
                 method: 'PUT',
-                headers,
+                headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_API_KEY },
                 body: JSON.stringify(payload)
             });
-
-            if (res.status === 401 && pin) {
-                const loginRes = await fetch(`${API_BASE}/api/auth/login`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-Tenant': TENANT_CONFIG.slug
-                    },
-                    body: JSON.stringify({ tenant: TENANT_CONFIG.slug, pin })
-                });
-                const loginData = await loginRes.json().catch(() => ({}));
-                if (loginRes.ok && loginData.token) {
-                    token = String(loginData.token).trim();
-                    setAdminToken(token);
-                    headers['Authorization'] = `Bearer ${token}`;
-                    res = await fetch(`${API_BASE}/api/menu?tenant=${encodeURIComponent(TENANT_CONFIG.slug)}`, {
-                        method: 'PUT',
-                        headers,
-                        body: JSON.stringify(payload)
-                    });
-                }
-            }
-
-            if (res.status === 401) {
-                setAdminToken('');
-                setAdminPin('');
-                if (msg) msg.textContent = 'Oturum süresi doldu, lütfen yeniden PIN girin.';
-                if (ind) ind.textContent = 'Bulut: Oturum Kapandı';
-                return;
-            }
             if (!res.ok) throw new Error('HTTP ' + res.status);
             if (msg) msg.textContent = '✓ Menü, stok durumu ve kategori sırası tüm cihazlar için kaydedildi.';
             if (ind) ind.textContent = 'Bulut: Güncel';
@@ -1066,8 +970,14 @@
 
     let cloudSaveTimer = null;
     function scheduleCloudSave() {
-        return;
+        if (!isCloudConfigured()) return;
+        clearTimeout(cloudSaveTimer);
+        const ind = document.getElementById('cloud-sync-indicator');
+        if (ind) ind.textContent = 'Bulut: Kaydediliyor...';
+        cloudSaveTimer = setTimeout(() => { syncCloudConfig(); }, 1200);
     }
+
+    applyPinResetTagOnce();
 
     let menuData = loadMenu();
     let iceCreamFlavors = loadIceCreamFlavors();
@@ -1554,131 +1464,30 @@
         a.download = `${TENANT_CONFIG.slug}-menu.json`;
         a.click();
     }
-
-    function parseExcelBool(val) {
-        const s = String(val ?? 'Evet').trim().toLowerCase();
-        return !['hayır', 'hayir', 'no', 'false', '0', 'yok'].includes(s);
-    }
-
-    function ensureXlsxLib() {
-        if (window.XLSX) return Promise.resolve(window.XLSX);
-        return new Promise((resolve, reject) => {
-            const s = document.createElement('script');
-            s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
-            s.onload = () => window.XLSX ? resolve(window.XLSX) : reject(new Error('XLSX yüklenemedi'));
-            s.onerror = () => reject(new Error('Excel kütüphanesine ulaşılamadı'));
-            document.head.appendChild(s);
-        });
-    }
-
-    function applyImportedMenuPayload(raw) {
-        const p = raw.menu && raw.menu.categories ? raw.menu : raw;
-        if (!Array.isArray(p.categories) || !p.products) throw new Error('Geçersiz menü yapısı');
-        if (Array.isArray(raw.iceCreamFlavors) && raw.iceCreamFlavors.length > 0) {
-            iceCreamFlavors = normalizeIceCreamFlavors(raw.iceCreamFlavors);
-            try { localStorage.setItem(ICE_CREAM_FLAVORS_KEY, JSON.stringify(iceCreamFlavors)); } catch {}
-        }
-        if (raw.iceCreamStock && typeof raw.iceCreamStock === 'object') {
-            iceCreamStock = normalizeIceCreamStock(raw.iceCreamStock);
-            try { localStorage.setItem(ICE_CREAM_STOCK_KEY, JSON.stringify(iceCreamStock)); } catch {}
-        }
-        menuData = mergeMissingDefaultProducts(p);
-        saveMenuToStorage();
-        renderAdminCatList();
-        renderAdminIceCreamList();
-        renderAdminProductList();
-    }
-
-    async function importMenuJSON(event) {
-        const file = event.target.files?.[0];
-        if (!file) return;
-        const msg = document.getElementById('sync-status-msg');
-        const isExcel = /\.(xlsx|xls|csv)$/i.test(file.name);
-
-        try {
-            if (!isExcel) {
-                const text = await file.text();
-                applyImportedMenuPayload(JSON.parse(text));
+    function importMenuJSON(event) {
+        const file = event.target.files?.[0]; if (!file) return;
+        const r = new FileReader(); r.onload = () => {
+            try {
+                const raw = JSON.parse(r.result);
+                const p = raw.menu && raw.menu.categories ? raw.menu : raw;
+                if (!Array.isArray(p.categories) || !p.products) throw new Error();
+                if (Array.isArray(raw.iceCreamFlavors) && raw.iceCreamFlavors.length > 0) {
+                    iceCreamFlavors = normalizeIceCreamFlavors(raw.iceCreamFlavors);
+                    try { localStorage.setItem(ICE_CREAM_FLAVORS_KEY, JSON.stringify(iceCreamFlavors)); } catch {}
+                }
+                if (raw.iceCreamStock && typeof raw.iceCreamStock === 'object') {
+                    iceCreamStock = normalizeIceCreamStock(raw.iceCreamStock);
+                    try { localStorage.setItem(ICE_CREAM_STOCK_KEY, JSON.stringify(iceCreamStock)); } catch {}
+                }
+                menuData = mergeMissingDefaultProducts(p);
+                saveMenuToStorage();
+                renderAdminCatList();
+                renderAdminIceCreamList();
+                renderAdminProductList();
                 alert('Menü JSON içe aktarıldı.');
-                if (msg) msg.textContent = '✓ JSON içe aktarıldı. Buluta yazmak için Kaydet butonuna basın.';
-                return;
-            }
-
-            if (msg) msg.textContent = 'Excel dosyası okunuyor...';
-            const XLSX = await ensureXlsxLib();
-            const buf = await file.arrayBuffer();
-            const wb = XLSX.read(new Uint8Array(buf), { type: 'array' });
-
-            const categories = [];
-            const catSheet = wb.SheetNames.find(n => n.toLowerCase() === 'kategoriler');
-            if (catSheet) {
-                const rows = XLSX.utils.sheet_to_json(wb.Sheets[catSheet], { header: 1, defval: '' });
-                for (let i = 1; i < rows.length; i++) {
-                    const cid = String(rows[i][0] || '').trim();
-                    const cname = String(rows[i][1] || '').trim();
-                    if (cid && cname) categories.push({ id: cid, name: cname });
-                }
-            }
-
-            const prodSheet = wb.SheetNames.find(n => n.toLowerCase() === 'urunler') || wb.SheetNames[0];
-            const prodRows = XLSX.utils.sheet_to_json(wb.Sheets[prodSheet], { header: 1, defval: '' });
-            const products = {};
-            const catSeen = new Set(categories.map(c => c.id));
-            categories.forEach(c => { products[c.id] = []; });
-
-            let prodCount = 0;
-            for (let i = 1; i < prodRows.length; i++) {
-                const row = prodRows[i];
-                const cid = String(row[0] || '').trim();
-                const name = String(row[1] || '').trim();
-                if (!cid || !name) continue;
-                if (!catSeen.has(cid)) {
-                    catSeen.add(cid);
-                    categories.push({ id: cid, name: cid });
-                    products[cid] = [];
-                }
-                const pVal = parseDecimal(row[2]);
-                const oldPVal = parseDecimal(row[3]);
-                products[cid].push({
-                    n: name,
-                    p: Number.isFinite(pVal) ? pVal : 0,
-                    oldP: Number.isFinite(oldPVal) && oldPVal > 0 ? oldPVal : 0,
-                    badge: String(row[4] || '').trim(),
-                    d: String(row[5] || '').trim(),
-                    i: String(row[6] || '').trim(),
-                    available: parseExcelBool(row[7])
-                });
-                prodCount++;
-            }
-
-            const iceFlavors = [];
-            const iceStock = {};
-            const iceSheet = wb.SheetNames.find(n => n.toLowerCase().includes('dondurma'));
-            if (iceSheet) {
-                const rows = XLSX.utils.sheet_to_json(wb.Sheets[iceSheet], { header: 1, defval: '' });
-                for (let i = 1; i < rows.length; i++) {
-                    const fname = String(rows[i][0] || '').trim();
-                    if (!fname) continue;
-                    iceFlavors.push(fname);
-                    iceStock[fname] = parseExcelBool(rows[i][1]);
-                }
-            }
-
-            applyImportedMenuPayload({
-                menu: { categories, products },
-                ...(iceFlavors.length ? { iceCreamFlavors: iceFlavors, iceCreamStock: iceStock } : {})
-            });
-
-            alert(`Excel menüsü içe aktarıldı (${prodCount} ürün).`);
-            if (msg) msg.textContent = `✓ Excel içe aktarıldı (${prodCount} ürün). Yaymak için "Menü, Stok ve Sırayı Herkese Kaydet"e basın.`;
-        } catch (err) {
-            alert('Dosya içe aktarılamadı: ' + (err?.message || 'Geçersiz dosya'));
-            if (msg) msg.textContent = '⚠ İçe aktarma hatası: ' + (err?.message || '');
-        } finally {
-            event.target.value = '';
-        }
+            } catch { alert('Geçersiz JSON dosyası.'); }
+        }; r.readAsText(file);
     }
-
     function renderQrList() {
         const group = document.getElementById('qr-group-select').value, wrap = document.getElementById('admin-qr-list'), base = window.location.origin + window.location.pathname; wrap.innerHTML = '';
         const items = group === 'ic' ? Array.from({ length: 10 }, (_, i) => ({ label: `İç Masa ${i + 1}`, url: `${base}?masa=${i + 1}` })) : group === 'balkon' ? Array.from({ length: 14 }, (_, i) => ({ label: `Balkon ${i + 11}`, url: `${base}?masa=${i + 11}` })) : [{ label: 'Ev / Paket QR', url: `${base}?tip=paket` }];

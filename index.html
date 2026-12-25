@@ -226,7 +226,6 @@
 
 <div class="container" id="main-container"></div>
 
-<!-- ÜRÜN DETAY + EKLENTİ / DONDURMA ÇEŞİTLERİ MODALI -->
 <div class="modal" id="modal-note" onclick="if(event.target===this) closeModal('modal-note')">
     <div class="modal-box sheet-flush">
         <div class="detail-hero-wrap">
@@ -272,7 +271,6 @@
     </div>
 </div>
 
-<!-- SEPET MODALI -->
 <div class="modal" id="modal-cart" onclick="if(event.target===this) closeModal('modal-cart')">
     <div class="modal-box">
         <div class="sheet-handle" title="Aşağı kaydırarak kapat"></div>
@@ -327,7 +325,6 @@
     </div>
 </div>
 
-<!-- YÖNETİCİ PANELİ MODALI (kaydırarak kapatma yok) -->
 <div class="modal" id="modal-admin" onclick="if(event.target===this) closeModal('modal-admin')">
     <div class="modal-box">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
@@ -442,8 +439,8 @@
     const DEFAULT_LOGO_URL = 'logo.png';
     const HARDCODED_PIN_HASH = '';
 
-    const JSONBIN_ID = '6b2aad7820bef432c73f7b29';
-    const JSONBIN_API_KEY = '$2a$10$JtYi9rAiksYZcx6gaym2eeSae2VkPJ12bqqa.jgajAcEYa8wXa1Ki';
+    const API_BASE = 'https://ozsut-menu-api.ermanisik.workers.dev';
+    const MENU_ENDPOINT = `${API_BASE}/api/menu?tenant=${encodeURIComponent(TENANT_CONFIG.slug)}`;
 
     const ADDON_KEYS = [
         'ozsut_sutlu:Kaymak',
@@ -841,7 +838,7 @@
     }
 
     function isCloudConfigured() {
-        return JSONBIN_ID && !JSONBIN_ID.startsWith('BURAYA_') && JSONBIN_API_KEY && !JSONBIN_API_KEY.startsWith('BURAYA_');
+        return Boolean(API_BASE);
     }
     function applyStockMap(stockMap) {
         if (!stockMap || typeof stockMap !== 'object') return;
@@ -924,11 +921,12 @@
         const ind = document.getElementById('cloud-sync-indicator');
         if (!isCloudConfigured()) { if (ind) ind.textContent = 'Bulut: Yerel'; return; }
         try {
-            const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_ID}/latest`, { headers: { 'X-Master-Key': JSONBIN_API_KEY } });
+            const res = await fetch(MENU_ENDPOINT, { cache: 'no-store' });
             if (!res.ok) { if (ind) ind.textContent = 'Bulut: Uyarı'; return; }
             const data = await res.json();
-            if (data && data.record && typeof data.record === 'object') {
-                const applied = applyCloudRecord(data.record);
+            const record = data?.record || data?.menu || data;
+            if (record && typeof record === 'object') {
+                const applied = applyCloudRecord(record);
                 initUI();
                 if (ind) ind.textContent = applied ? 'Bulut: Güncel' : 'Bulut: Yerel Yeni';
             }
@@ -937,7 +935,7 @@
     async function syncCloudConfig() {
         const msg = document.getElementById('sync-status-msg');
         const ind = document.getElementById('cloud-sync-indicator');
-        if (!isCloudConfigured()) { if (msg) msg.textContent = 'JSONBin ayarı eksik.'; return; }
+        if (!isCloudConfigured()) { if (msg) msg.textContent = 'Worker ayarı eksik.'; return; }
         if (msg) msg.textContent = 'Menü, stok ve kategori sırası buluta kaydediliyor...';
         try {
             menuData = mergeMissingDefaultProducts(menuData);
@@ -947,9 +945,9 @@
             setLocalUpdatedAt(nowIso);
             const payload = buildCloudPayload();
             payload.updatedAt = nowIso;
-            const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_ID}`, {
+            const res = await fetch(MENU_ENDPOINT, {
                 method: 'PUT',
-                headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_API_KEY },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
             if (!res.ok) throw new Error('HTTP ' + res.status);

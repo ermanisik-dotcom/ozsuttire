@@ -327,7 +327,7 @@
     </div>
 </div>
 
-<!-- YÖNETİCİ PANELİ MODALI (kaydırarak kapatma yok) -->
+<!-- YÖNETİCİ PANELİ MODALI -->
 <div class="modal" id="modal-admin" onclick="if(event.target===this) closeModal('modal-admin')">
     <div class="modal-box">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
@@ -342,8 +342,8 @@
         <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
             <button class="btn-sync-save" onclick="syncCloudConfig()">Menü, Stok ve Sırayı Herkese Kaydet</button>
             <button class="btn-io" onclick="exportMenuJSON()">JSON İndir</button>
-            <button class="btn-io" onclick="document.getElementById('json-file-input').click()">JSON Yükle</button>
-            <input type="file" id="json-file-input" accept="application/json,.json" style="display:none" onchange="importMenuJSON(event)">
+            <button class="btn-io" onclick="document.getElementById('json-file-input').click()">Excel / JSON Yükle</button>
+            <input type="file" id="json-file-input" accept=".xlsx,.xls,.csv,application/json,.json" style="display:none" onchange="importMenuJSON(event)">
         </div>
         <div id="sync-status-msg" style="font-size:12px; color:#555; margin-bottom:10px;"></div>
 
@@ -429,7 +429,6 @@
         plan: 'pro-annual'
     };
 
-    // Cloudflare Worker Proxy (İstemcide hiçbir JSONBin anahtarı tutulmaz)
     const API_BASE = 'https://ozsut-menu-api.ermanisik.workers.dev';
 
     const STORAGE_KEY = `menu_v6_${TENANT_CONFIG.slug}`;
@@ -1555,30 +1554,131 @@
         a.download = `${TENANT_CONFIG.slug}-menu.json`;
         a.click();
     }
-    function importMenuJSON(event) {
-        const file = event.target.files?.[0]; if (!file) return;
-        const r = new FileReader(); r.onload = () => {
-            try {
-                const raw = JSON.parse(r.result);
-                const p = raw.menu && raw.menu.categories ? raw.menu : raw;
-                if (!Array.isArray(p.categories) || !p.products) throw new Error();
-                if (Array.isArray(raw.iceCreamFlavors) && raw.iceCreamFlavors.length > 0) {
-                    iceCreamFlavors = normalizeIceCreamFlavors(raw.iceCreamFlavors);
-                    try { localStorage.setItem(ICE_CREAM_FLAVORS_KEY, JSON.stringify(iceCreamFlavors)); } catch {}
-                }
-                if (raw.iceCreamStock && typeof raw.iceCreamStock === 'object') {
-                    iceCreamStock = normalizeIceCreamStock(raw.iceCreamStock);
-                    try { localStorage.setItem(ICE_CREAM_STOCK_KEY, JSON.stringify(iceCreamStock)); } catch {}
-                }
-                menuData = mergeMissingDefaultProducts(p);
-                saveMenuToStorage();
-                renderAdminCatList();
-                renderAdminIceCreamList();
-                renderAdminProductList();
-                alert('Menü JSON içe aktarıldı.');
-            } catch { alert('Geçersiz JSON dosyası.'); }
-        }; r.readAsText(file);
+
+    function parseExcelBool(val) {
+        const s = String(val ?? 'Evet').trim().toLowerCase();
+        return !['hayır', 'hayir', 'no', 'false', '0', 'yok'].includes(s);
     }
+
+    function ensureXlsxLib() {
+        if (window.XLSX) return Promise.resolve(window.XLSX);
+        return new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+            s.onload = () => window.XLSX ? resolve(window.XLSX) : reject(new Error('XLSX yüklenemedi'));
+            s.onerror = () => reject(new Error('Excel kütüphanesine ulaşılamadı'));
+            document.head.appendChild(s);
+        });
+    }
+
+    function applyImportedMenuPayload(raw) {
+        const p = raw.menu && raw.menu.categories ? raw.menu : raw;
+        if (!Array.isArray(p.categories) || !p.products) throw new Error('Geçersiz menü yapısı');
+        if (Array.isArray(raw.iceCreamFlavors) && raw.iceCreamFlavors.length > 0) {
+            iceCreamFlavors = normalizeIceCreamFlavors(raw.iceCreamFlavors);
+            try { localStorage.setItem(ICE_CREAM_FLAVORS_KEY, JSON.stringify(iceCreamFlavors)); } catch {}
+        }
+        if (raw.iceCreamStock && typeof raw.iceCreamStock === 'object') {
+            iceCreamStock = normalizeIceCreamStock(raw.iceCreamStock);
+            try { localStorage.setItem(ICE_CREAM_STOCK_KEY, JSON.stringify(iceCreamStock)); } catch {}
+        }
+        menuData = mergeMissingDefaultProducts(p);
+        saveMenuToStorage();
+        renderAdminCatList();
+        renderAdminIceCreamList();
+        renderAdminProductList();
+    }
+
+    async function importMenuJSON(event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        const msg = document.getElementById('sync-status-msg');
+        const isExcel = /\.(xlsx|xls|csv)$/i.test(file.name);
+
+        try {
+            if (!isExcel) {
+                const text = await file.text();
+                applyImportedMenuPayload(JSON.parse(text));
+                alert('Menü JSON içe aktarıldı.');
+                if (msg) msg.textContent = '✓ JSON içe aktarıldı. Buluta yazmak için Kaydet butonuna basın.';
+                return;
+            }
+
+            if (msg) msg.textContent = 'Excel dosyası okunuyor...';
+            const XLSX = await ensureXlsxLib();
+            const buf = await file.arrayBuffer();
+            const wb = XLSX.read(new Uint8Array(buf), { type: 'array' });
+
+            const categories = [];
+            const catSheet = wb.SheetNames.find(n => n.toLowerCase() === 'kategoriler');
+            if (catSheet) {
+                const rows = XLSX.utils.sheet_to_json(wb.Sheets[catSheet], { header: 1, defval: '' });
+                for (let i = 1; i < rows.length; i++) {
+                    const cid = String(rows[i][0] || '').trim();
+                    const cname = String(rows[i][1] || '').trim();
+                    if (cid && cname) categories.push({ id: cid, name: cname });
+                }
+            }
+
+            const prodSheet = wb.SheetNames.find(n => n.toLowerCase() === 'urunler') || wb.SheetNames[0];
+            const prodRows = XLSX.utils.sheet_to_json(wb.Sheets[prodSheet], { header: 1, defval: '' });
+            const products = {};
+            const catSeen = new Set(categories.map(c => c.id));
+            categories.forEach(c => { products[c.id] = []; });
+
+            let prodCount = 0;
+            for (let i = 1; i < prodRows.length; i++) {
+                const row = prodRows[i];
+                const cid = String(row[0] || '').trim();
+                const name = String(row[1] || '').trim();
+                if (!cid || !name) continue;
+                if (!catSeen.has(cid)) {
+                    catSeen.add(cid);
+                    categories.push({ id: cid, name: cid });
+                    products[cid] = [];
+                }
+                const pVal = parseDecimal(row[2]);
+                const oldPVal = parseDecimal(row[3]);
+                products[cid].push({
+                    n: name,
+                    p: Number.isFinite(pVal) ? pVal : 0,
+                    oldP: Number.isFinite(oldPVal) && oldPVal > 0 ? oldPVal : 0,
+                    badge: String(row[4] || '').trim(),
+                    d: String(row[5] || '').trim(),
+                    i: String(row[6] || '').trim(),
+                    available: parseExcelBool(row[7])
+                });
+                prodCount++;
+            }
+
+            const iceFlavors = [];
+            const iceStock = {};
+            const iceSheet = wb.SheetNames.find(n => n.toLowerCase().includes('dondurma'));
+            if (iceSheet) {
+                const rows = XLSX.utils.sheet_to_json(wb.Sheets[iceSheet], { header: 1, defval: '' });
+                for (let i = 1; i < rows.length; i++) {
+                    const fname = String(rows[i][0] || '').trim();
+                    if (!fname) continue;
+                    iceFlavors.push(fname);
+                    iceStock[fname] = parseExcelBool(rows[i][1]);
+                }
+            }
+
+            applyImportedMenuPayload({
+                menu: { categories, products },
+                ...(iceFlavors.length ? { iceCreamFlavors: iceFlavors, iceCreamStock: iceStock } : {})
+            });
+
+            alert(`Excel menüsü içe aktarıldı (${prodCount} ürün).`);
+            if (msg) msg.textContent = `✓ Excel içe aktarıldı (${prodCount} ürün). Yaymak için "Menü, Stok ve Sırayı Herkese Kaydet"e basın.`;
+        } catch (err) {
+            alert('Dosya içe aktarılamadı: ' + (err?.message || 'Geçersiz dosya'));
+            if (msg) msg.textContent = '⚠ İçe aktarma hatası: ' + (err?.message || '');
+        } finally {
+            event.target.value = '';
+        }
+    }
+
     function renderQrList() {
         const group = document.getElementById('qr-group-select').value, wrap = document.getElementById('admin-qr-list'), base = window.location.origin + window.location.pathname; wrap.innerHTML = '';
         const items = group === 'ic' ? Array.from({ length: 10 }, (_, i) => ({ label: `İç Masa ${i + 1}`, url: `${base}?masa=${i + 1}` })) : group === 'balkon' ? Array.from({ length: 14 }, (_, i) => ({ label: `Balkon ${i + 11}`, url: `${base}?masa=${i + 11}` })) : [{ label: 'Ev / Paket QR', url: `${base}?tip=paket` }];

@@ -226,6 +226,7 @@
 
 <div class="container" id="main-container"></div>
 
+<!-- ÜRÜN DETAY + EKLENTİ / DONDURMA ÇEŞİTLERİ MODALI -->
 <div class="modal" id="modal-note" onclick="if(event.target===this) closeModal('modal-note')">
     <div class="modal-box sheet-flush">
         <div class="detail-hero-wrap">
@@ -271,6 +272,7 @@
     </div>
 </div>
 
+<!-- SEPET MODALI -->
 <div class="modal" id="modal-cart" onclick="if(event.target===this) closeModal('modal-cart')">
     <div class="modal-box">
         <div class="sheet-handle" title="Aşağı kaydırarak kapat"></div>
@@ -325,12 +327,12 @@
     </div>
 </div>
 
+<!-- YÖNETİCİ PANELİ MODALI (kaydırarak kapatma yok) -->
 <div class="modal" id="modal-admin" onclick="if(event.target===this) closeModal('modal-admin')">
     <div class="modal-box">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <h3 style="margin:0; color:var(--primary);">⚙️ Özsüt Yönetici Paneli</h3>
             <div style="display:flex; align-items:center; gap:6px;">
-                <button class="admin-btn-sm btn-edit" onclick="changeAdminPin()">PIN Değiştir</button>
                 <button class="btn-lock" onclick="lockAdminPanel()">Kilitle</button>
                 <button onclick="closeModal('modal-admin')" style="border:none; background:none; font-size:22px; cursor:pointer;">✕</button>
             </div>
@@ -427,20 +429,19 @@
         plan: 'pro-annual'
     };
 
+    // Cloudflare Worker Proxy (İstemcide hiçbir JSONBin anahtarı tutulmaz)
+    const API_BASE = 'https://ozsut-menu-api.ermanisik.workers.dev';
+
     const STORAGE_KEY = `menu_v6_${TENANT_CONFIG.slug}`;
     const META_KEY = `menu_meta_v1_${TENANT_CONFIG.slug}`;
     const PROFILE_KEY = `profile_v1_${TENANT_CONFIG.slug}`;
     const LOGO_STORAGE_KEY = `logo_v1_${TENANT_CONFIG.slug}`;
-    const ADMIN_PIN_HASH_KEY = `pin_hash_v1_${TENANT_CONFIG.slug}`;
-    const ADMIN_SESSION_KEY = `admin_unlocked_v1_${TENANT_CONFIG.slug}`;
+    const ADMIN_TOKEN_KEY = `admin_token_v1_${TENANT_CONFIG.slug}`;
+    const ADMIN_PIN_KEY = `admin_pin_v1_${TENANT_CONFIG.slug}`;
     const ICE_CREAM_STOCK_KEY = `icecream_stock_v1_${TENANT_CONFIG.slug}`;
     const ICE_CREAM_FLAVORS_KEY = `icecream_flavors_v1_${TENANT_CONFIG.slug}`;
 
     const DEFAULT_LOGO_URL = 'logo.png';
-    const HARDCODED_PIN_HASH = '';
-
-    const JSONBIN_ID = '6b2aad7820bef432c73f7b29';
-    const JSONBIN_API_KEY = '$2a$10$JtYi9rAiksYZcx6gaym2eeSae2VkPJ12bqqa.jgajAcEYa8wXa1Ki';
 
     const ADDON_KEYS = [
         'ozsut_sutlu:Kaymak',
@@ -476,6 +477,54 @@
         if (!cleaned) return NaN;
         const num = Number(cleaned);
         return Number.isFinite(num) ? num : NaN;
+    }
+
+    function getAdminToken() {
+        try {
+            return (localStorage.getItem(ADMIN_TOKEN_KEY) || sessionStorage.getItem(ADMIN_TOKEN_KEY) || '').trim();
+        } catch {
+            return (sessionStorage.getItem(ADMIN_TOKEN_KEY) || '').trim();
+        }
+    }
+
+    function setAdminToken(token) {
+        const clean = String(token || '').trim();
+        try {
+            if (clean) {
+                localStorage.setItem(ADMIN_TOKEN_KEY, clean);
+                sessionStorage.setItem(ADMIN_TOKEN_KEY, clean);
+            } else {
+                localStorage.removeItem(ADMIN_TOKEN_KEY);
+                sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+            }
+        } catch {
+            if (clean) sessionStorage.setItem(ADMIN_TOKEN_KEY, clean);
+            else sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+        }
+    }
+
+    function getAdminPin() {
+        try {
+            return (localStorage.getItem(ADMIN_PIN_KEY) || sessionStorage.getItem(ADMIN_PIN_KEY) || '').trim();
+        } catch {
+            return (sessionStorage.getItem(ADMIN_PIN_KEY) || '').trim();
+        }
+    }
+
+    function setAdminPin(pin) {
+        const clean = String(pin || '').trim();
+        try {
+            if (clean) {
+                localStorage.setItem(ADMIN_PIN_KEY, clean);
+                sessionStorage.setItem(ADMIN_PIN_KEY, clean);
+            } else {
+                localStorage.removeItem(ADMIN_PIN_KEY);
+                sessionStorage.removeItem(ADMIN_PIN_KEY);
+            }
+        } catch {
+            if (clean) sessionStorage.setItem(ADMIN_PIN_KEY, clean);
+            else sessionStorage.removeItem(ADMIN_PIN_KEY);
+        }
     }
 
     function normalizeIceCreamFlavors(raw) {
@@ -641,35 +690,39 @@
         }
     }
 
-    async function sha256Hex(text) {
-        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-    function getActivePinHash() { return (localStorage.getItem(ADMIN_PIN_HASH_KEY) || HARDCODED_PIN_HASH || '').trim(); }
     async function requestAdminUnlock() {
-        if (sessionStorage.getItem(ADMIN_SESSION_KEY) === '1') { openAdminModal(); return; }
-        const savedHash = getActivePinHash();
-        if (!savedHash) {
-            const newPin = prompt('İlk kurulum: Yeni yönetici PIN kodunu belirleyin (en az 4 karakter):');
-            if (!newPin || newPin.trim().length < 4) { alert('En az 4 karakterlik PIN girin.'); return; }
-            localStorage.setItem(ADMIN_PIN_HASH_KEY, await sha256Hex(newPin.trim()));
-            sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
-            alert('PIN kaydedildi.');
-            openAdminModal();
-            return;
-        }
+        if (getAdminToken() || getAdminPin()) { openAdminModal(); return; }
         const pin = prompt('Yönetici PIN kodunu girin:');
-        if (pin === null) return;
-        if (await sha256Hex(pin.trim()) === savedHash) { sessionStorage.setItem(ADMIN_SESSION_KEY, '1'); openAdminModal(); }
-        else alert('PIN hatalı.');
+        if (pin === null || !pin.trim()) return;
+        const cleanPin = pin.trim();
+        try {
+            const res = await fetch(`${API_BASE}/api/auth/login`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Tenant': TENANT_CONFIG.slug
+                },
+                body: JSON.stringify({ tenant: TENANT_CONFIG.slug, pin: cleanPin })
+            });
+            const data = await res.json().catch(() => ({}));
+            const token = String(data.token || data.accessToken || '').trim();
+            if (!res.ok || !token) {
+                alert(data.error || 'PIN hatalı veya giriş başarısız.');
+                return;
+            }
+            setAdminToken(token);
+            setAdminPin(cleanPin);
+            openAdminModal();
+        } catch (err) {
+            alert('Giriş hatası: ' + (err?.message || 'Sunucuya ulaşılamadı'));
+        }
     }
-    async function changeAdminPin() {
-        const nextPin = prompt('Yeni yönetici PIN kodunu girin (en az 4 karakter):');
-        if (!nextPin || nextPin.trim().length < 4) { alert('En az 4 karakterlik PIN girin.'); return; }
-        localStorage.setItem(ADMIN_PIN_HASH_KEY, await sha256Hex(nextPin.trim()));
-        alert('Yeni PIN bu cihazda kaydedildi.');
+
+    function lockAdminPanel() {
+        setAdminToken('');
+        setAdminPin('');
+        closeModal('modal-admin');
     }
-    function lockAdminPanel() { sessionStorage.removeItem(ADMIN_SESSION_KEY); closeModal('modal-admin'); }
 
     const DEFAULT_MENU = {
         categories: [
@@ -837,9 +890,6 @@
         });
     }
 
-    function isCloudConfigured() {
-        return JSONBIN_ID && !JSONBIN_ID.startsWith('BURAYA_') && JSONBIN_API_KEY && !JSONBIN_API_KEY.startsWith('BURAYA_');
-    }
     function applyStockMap(stockMap) {
         if (!stockMap || typeof stockMap !== 'object') return;
         Object.keys(menuData.products || {}).forEach(catId => {
@@ -917,24 +967,41 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData)); } catch {}
         return true;
     }
+
     async function fetchCloudConfig() {
         const ind = document.getElementById('cloud-sync-indicator');
-        if (!isCloudConfigured()) { if (ind) ind.textContent = 'Bulut: Yerel'; return; }
         try {
-            const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_ID}/latest`, { headers: { 'X-Master-Key': JSONBIN_API_KEY } });
+            const res = await fetch(`${API_BASE}/api/menu?tenant=${encodeURIComponent(TENANT_CONFIG.slug)}`, {
+                cache: 'no-store'
+            });
             if (!res.ok) { if (ind) ind.textContent = 'Bulut: Uyarı'; return; }
             const data = await res.json();
-            if (data && data.record && typeof data.record === 'object') {
-                const applied = applyCloudRecord(data.record);
+            const record = data?.record || data;
+            if (record && typeof record === 'object') {
+                const applied = applyCloudRecord(record);
                 initUI();
                 if (ind) ind.textContent = applied ? 'Bulut: Güncel' : 'Bulut: Yerel Yeni';
             }
         } catch { if (ind) ind.textContent = 'Bulut: Çevrimdışı'; }
     }
+
     async function syncCloudConfig() {
         const msg = document.getElementById('sync-status-msg');
         const ind = document.getElementById('cloud-sync-indicator');
-        if (!isCloudConfigured()) { if (msg) msg.textContent = 'JSONBin ayarı eksik.'; return; }
+        let token = getAdminToken();
+        let pin = getAdminPin();
+
+        if (!token && !pin) {
+            const input = prompt('Kaydetmek için yönetici PIN kodunu girin:');
+            if (input === null || !input.trim()) {
+                if (msg) msg.textContent = '⚠ Kaydetmek için yönetici girişi gerekli.';
+                if (ind) ind.textContent = 'Bulut: Kilitli';
+                return;
+            }
+            pin = input.trim();
+            setAdminPin(pin);
+        }
+
         if (msg) msg.textContent = 'Menü, stok ve kategori sırası buluta kaydediliyor...';
         try {
             menuData = mergeMissingDefaultProducts(menuData);
@@ -944,11 +1011,50 @@
             setLocalUpdatedAt(nowIso);
             const payload = buildCloudPayload();
             payload.updatedAt = nowIso;
-            const res = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_ID}`, {
+            if (pin) payload.pin = pin;
+
+            const headers = {
+                'Content-Type': 'application/json',
+                'X-Tenant': TENANT_CONFIG.slug
+            };
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+            if (pin) headers['X-Admin-Pin'] = pin;
+
+            let res = await fetch(`${API_BASE}/api/menu?tenant=${encodeURIComponent(TENANT_CONFIG.slug)}`, {
                 method: 'PUT',
-                headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_API_KEY },
+                headers,
                 body: JSON.stringify(payload)
             });
+
+            if (res.status === 401 && pin) {
+                const loginRes = await fetch(`${API_BASE}/api/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Tenant': TENANT_CONFIG.slug
+                    },
+                    body: JSON.stringify({ tenant: TENANT_CONFIG.slug, pin })
+                });
+                const loginData = await loginRes.json().catch(() => ({}));
+                if (loginRes.ok && loginData.token) {
+                    token = String(loginData.token).trim();
+                    setAdminToken(token);
+                    headers['Authorization'] = `Bearer ${token}`;
+                    res = await fetch(`${API_BASE}/api/menu?tenant=${encodeURIComponent(TENANT_CONFIG.slug)}`, {
+                        method: 'PUT',
+                        headers,
+                        body: JSON.stringify(payload)
+                    });
+                }
+            }
+
+            if (res.status === 401) {
+                setAdminToken('');
+                setAdminPin('');
+                if (msg) msg.textContent = 'Oturum süresi doldu, lütfen yeniden PIN girin.';
+                if (ind) ind.textContent = 'Bulut: Oturum Kapandı';
+                return;
+            }
             if (!res.ok) throw new Error('HTTP ' + res.status);
             if (msg) msg.textContent = '✓ Menü, stok durumu ve kategori sırası tüm cihazlar için kaydedildi.';
             if (ind) ind.textContent = 'Bulut: Güncel';
@@ -961,11 +1067,7 @@
 
     let cloudSaveTimer = null;
     function scheduleCloudSave() {
-        if (!isCloudConfigured()) return;
-        clearTimeout(cloudSaveTimer);
-        const ind = document.getElementById('cloud-sync-indicator');
-        if (ind) ind.textContent = 'Bulut: Kaydediliyor...';
-        cloudSaveTimer = setTimeout(() => { syncCloudConfig(); }, 1200);
+        return;
     }
 
     let menuData = loadMenu();

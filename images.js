@@ -11,7 +11,8 @@ window.MENU_IMAGES = {
     "ozsut_butun:Tropik Twist (6-8 Kişilik)": "Tropik Twist.PNG",
     "ozsut_butun:Karaorman Muz (6-8 Kişilik)": "Karaorman Muz.jpg",
     "ozsut_butun:Karaorman Vişne (6-8 Kişilik)": "Karaorman vişne.jpeg",
-
+    "ozsut_butun:Kanaş (6-8 Kişilik)": "Kanaş.jpg",
+    
     // Sütlü & Şerbetli Tatlılar
     "ozsut_sutlu:Kazandibi": "Kazandibi.jpeg",
     "ozsut_sutlu:Fıstıklı Kazandibi": "",

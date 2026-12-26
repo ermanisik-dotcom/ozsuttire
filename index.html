@@ -384,7 +384,7 @@
         </div>
         <input type="text" id="admin-p-badge" placeholder="Etiket (Opsiyonel - Örn: Çok Satan, Yeni)">
         <input type="text" id="admin-p-desc" placeholder="Açıklama / İçerik">
-        <input type="text" id="admin-p-img" placeholder="Görsel Linki veya Dosya Adı (Örn: Dubai Twist 6.jpeg)">
+        <input type="text" id="admin-p-img" placeholder="Görsel Linki veya Dosya Adı (Örn: Dubai Twist.jpeg)">
         <div style="display:flex; gap:6px;">
             <button class="btn-admin" onclick="saveProduct()">Ürünü Kaydet</button>
             <button type="button" class="btn-lock" style="margin-top:10px; padding:10px 14px;" onclick="clearProductForm()">Temizle</button>
@@ -411,8 +411,36 @@
 </div>
 
 <script>
-    window.MENU_IMAGES = window.MENU_IMAGES || {};
+(function () {
+    const LOCAL_SRC = 'images.js';
+    const RAW_FALLBACK = 'https://raw.githubusercontent.com/ermanisik-dotcom/ozsuttire/main/images.js';
 
+    function loadScript(src, onFail) {
+        const s = document.createElement('script');
+        s.src = src + (src.includes('?') ? '&' : '?') + 'v=' + Date.now();
+        s.async = false;
+        s.onload = function () {
+            if (typeof applyExternalImages === 'function' && typeof initUI === 'function') {
+                applyExternalImages();
+                initUI();
+            }
+        };
+        s.onerror = function () {
+            if (typeof onFail === 'function') onFail();
+        };
+        document.head.appendChild(s);
+    }
+
+    window.MENU_IMAGES = window.MENU_IMAGES || {};
+    loadScript(LOCAL_SRC, function () {
+        loadScript(RAW_FALLBACK, function () {
+            window.MENU_IMAGES = window.MENU_IMAGES || {};
+        });
+    });
+})();
+</script>
+
+<script>
     const TENANT_CONFIG = {
         slug: 'ozsut-tire',
         brandName: 'ÖZSÜT',
@@ -837,11 +865,24 @@
 
     function applyExternalImages() {
         const map = window.MENU_IMAGES || {};
+        const normalizedMap = {};
+        Object.keys(map).forEach(k => {
+            const val = map[k];
+            if (typeof val === 'string' && val.trim() !== '') {
+                normalizedMap[normalizeTR(k)] = val.trim();
+            }
+        });
+
         Object.keys(menuData.products || {}).forEach(catId => {
             (menuData.products[catId] || []).forEach(item => {
-                if (item && typeof item.i === 'string' && item.i.trim() !== '') return;
-                const key = `${catId}:${item.n}`;
-                if (map[key]) item.i = map[key];
+                if (!item) return;
+                const exactKey = `${catId}:${item.n}`;
+                const rawVal = map[exactKey] || map[item.n];
+                const matched =
+                    (typeof rawVal === 'string' && rawVal.trim() !== '' ? rawVal.trim() : '') ||
+                    normalizedMap[normalizeTR(exactKey)] ||
+                    normalizedMap[normalizeTR(item.n)];
+                if (matched) item.i = matched;
             });
         });
     }
@@ -935,6 +976,7 @@
             const data = await res.json();
             if (data && data.record && typeof data.record === 'object') {
                 const applied = applyCloudRecord(data.record);
+                applyExternalImages();
                 initUI();
                 if (ind) ind.textContent = applied ? 'Bulut: Güncel' : 'Bulut: Yerel Yeni';
             }

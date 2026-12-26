@@ -204,7 +204,7 @@
             <span class="logo-year">1938</span>
         </div>
     </div>
-    <div class="header-sub" id="brand-subtitle">1938'den Beri Tatlı &amp; Pastane</div>
+    <div class="header-sub" id="brand-subtitle">Mutluluk Tadında</div>
     <div>
         <div class="status-badge" id="status-badge">● Açık</div>
         <div class="location-pill" id="header-location-pill">Genel Menü</div>
@@ -393,15 +393,13 @@
         <h4 style="margin-top:20px;">📝 Stok Durumu, Sıralama &amp; Ürün Yönetimi</h4>
         <select id="admin-filter-cat" onchange="renderAdminProductList()" style="margin-bottom:8px;"></select>
         <div id="admin-product-list" style="max-height: 240px; overflow-y: auto;"></div>
-        
+
         <h4 style="margin-top:20px;">🍦 Dondurma Çeşitleri (Ekle / Sil / Var-Yok)</h4>
         <div style="display:flex; gap:6px; margin-bottom:8px;">
             <input type="text" id="admin-new-flavor-name" placeholder="Yeni dondurma çeşidi... (Örn: Kavunlu, Bitter)" style="margin:0;">
             <button type="button" class="admin-btn-sm btn-copy" style="white-space:nowrap; padding:0 12px;" onclick="addIceCreamFlavor()">+ Ekle</button>
         </div>
         <div id="admin-icecream-list" style="max-height: 200px; overflow-y: auto; background:#fdfdfd; border:1px solid #eee; padding:6px 8px; border-radius:8px;"></div>
-
-        
 
         <button onclick="resetMenuToDefault()" style="background:#e74c3c; color:white; border:none; padding:8px; border-radius:8px; width:100%; margin-top:15px; font-size:12px; cursor:pointer;">Varsayılan Özsüt Menüsüne Sıfırla (Yerel)</button>
     </div>
@@ -878,6 +876,8 @@
         Object.keys(menuData.products || {}).forEach(catId => {
             (menuData.products[catId] || []).forEach(item => {
                 if (!item) return;
+                if (typeof item.i === 'string' && item.i.trim() !== '') return;
+
                 const exactKey = `${catId}:${item.n}`;
                 const rawVal = map[exactKey] || map[item.n];
                 const matched =
@@ -1392,8 +1392,8 @@
         document.getElementById('admin-logo-url').value = getLogoUrl();
         renderQrList();
         renderAdminCatList();
-        renderAdminIceCreamList();
         renderAdminProductList();
+        renderAdminIceCreamList();
         const modal = document.getElementById('modal-admin');
         const box = modal.querySelector('.modal-box');
         if (box) box.scrollTop = 0;
@@ -1526,8 +1526,8 @@
                 menuData = mergeMissingDefaultProducts(p);
                 saveMenuToStorage();
                 renderAdminCatList();
-                renderAdminIceCreamList();
                 renderAdminProductList();
+                renderAdminIceCreamList();
                 alert('Menü JSON içe aktarıldı.');
             } catch { alert('Geçersiz JSON dosyası.'); }
         }; r.readAsText(file);
@@ -1556,8 +1556,8 @@
         applyExternalImages();
         saveMenuToStorage(false);
         renderAdminCatList();
-        renderAdminIceCreamList();
         renderAdminProductList();
+        renderAdminIceCreamList();
     }
 
     function attachSheetSwipeToClose(modalId, handleSelector = '.sheet-handle') {

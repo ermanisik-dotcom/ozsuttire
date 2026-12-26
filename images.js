@@ -9,7 +9,7 @@ window.MENU_IMAGES = {
     "ozsut_butun:Özsüt'ün Aynası (4'lük)": "Özsütün Aynası 4lük.jpeg",
     "ozsut_butun:Dubai Twist (6-8 Kişilik)": "Dubai Twist.PNG",
     "ozsut_butun:Tropik Twist (6-8 Kişilik)": "Tropik Twist.PNG",
-    "ozsut_butun:Karaorman Muz (6-8 Kişilik)": "Karaorman Muz.jpg",
+    "ozsut_butun:Karaorman Muz (6-8 Kişilik)": "Karaorman Muz .jpg",
     "ozsut_butun:Karaorman Vişne (6-8 Kişilik)": "Karaorman vişne.jpeg",
 
     // Sütlü & Şerbetli Tatlılar

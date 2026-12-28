@@ -20,22 +20,18 @@
             background-image: url('Cover.PNG'); background-size: cover; background-position: center;
         }
         .hero-logo-card {
-            width: 112px; height: 124px; margin: -62px auto 10px;
-            background: #ffffff; border-radius: 22px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); border: 1px solid #f2f2f2;
-            display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-            padding: 6px 4px 10px; cursor: pointer; user-select: none; position: relative; z-index: 2;
-            overflow: hidden;
+            width: 92px; height: 92px; margin: -46px auto 10px;
+            background: #ffffff; border-radius: 20px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.14); border: 1px solid #eee;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 8px; cursor: pointer; user-select: none; position: relative; z-index: 2;
         }
-        .hero-logo-card img {
-            width: 100%; height: 100%; object-fit: contain; object-position: center top;
-            display: none; background: #ffffff;
-        }
+        .hero-logo-card img { width: 100%; height: 100%; object-fit: contain; display: none; }
         .hero-logo-card img.visible { display: block; }
-        .hero-logo-fallback { font-family: Georgia, serif; color: #111; line-height: 1; text-align: center; margin-top: 14px; }
-        .hero-logo-fallback .logo-main { font-size: 21px; font-weight: 700; letter-spacing: 0.5px; display: block; }
+        .hero-logo-fallback { font-family: Georgia, serif; color: #111; line-height: 1; text-align: center; }
+        .hero-logo-fallback .logo-main { font-size: 19px; font-weight: 700; letter-spacing: 0.5px; display: block; }
         .hero-logo-fallback .logo-year {
-            font-size: 11px; color: #555; margin-top: 6px;
+            font-size: 10px; color: #555; margin-top: 5px;
             display: flex; align-items: center; justify-content: center; gap: 4px;
         }
         .hero-logo-fallback .logo-year::before, .hero-logo-fallback .logo-year::after {

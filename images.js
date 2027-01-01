@@ -1,12 +1,15 @@
 window.MENU_IMAGES = {
-    // Bütün Pastalar (6'lık: 1750 TL, 4'lük: 1350 TL)
-    "ozsut_butun:Karaorman Frambuaz (6'lık)": "Karaorman Frambuaz 6.jpeg",
-    "ozsut_butun:Karaorman Krokan (6'lık)": "Karaorman Krokan 6.jpeg",
-    "ozsut_butun:Karaorman Krokan (4 Kişilik)": "Karaorman Krokan 4.jpeg",
-    "ozsut_butun:Karaorman Fıstık (6'lık)": "Karaorman Fıstık 6lık.jpeg",
-    "ozsut_butun:Karaorman Fıstık (4 Kişilik)": "Karaorman Fıstık 4lük.jpeg",
+    // Bütün Pastalar (6-8 Kişilik: 1750 TL, 4-6 Kişilik: 1350 TL)
+    "ozsut_butun:Karaorman Frambuaz (6-8 Kişilik)": "Karaorman Frambuaz 6.jpeg",
+    "ozsut_butun:Karaorman Frambuaz (4-6 Kişilik)": "Karaorman Frambuaz 6.jpeg",
+    "ozsut_butun:Karaorman Krokan (6-8 Kişilik)": "Karaorman Krokan 6.jpeg",
+    "ozsut_butun:Karaorman Krokan (4-6 Kişilik)": "Karaorman Krokan 4.jpeg",
+    "ozsut_butun:Karaorman Fıstık (6-8 Kişilik)": "Karaorman Fıstık 6lık.jpeg",
+    "ozsut_butun:Karaorman Fıstık (4-6 Kişilik)": "Karaorman Fıstık 4lük.jpeg",
     "ozsut_butun:Çikolata Trio (6-8 Kişilik)": "Trio 6.jpeg",
-    "ozsut_butun:Özsüt'ün Aynası (4'lük)": "Özsütün Aynası 4lük.jpeg",
+    "ozsut_butun:Çikolata Trio (4-6 Kişilik)": "Trio 6.jpeg",
+    "ozsut_butun:Özsüt'ün Aynası (6-8 Kişilik)": "Özsütün Aynası 4lük.jpeg",
+    "ozsut_butun:Özsüt'ün Aynası (4-6 Kişilik)": "Özsütün Aynası 4lük.jpeg",
     "ozsut_butun:Dubai Twist (6-8 Kişilik)": "Dubai Twist.PNG",
     "ozsut_butun:Tropik Twist (6-8 Kişilik)": "Tropik Twist.PNG",
     "ozsut_butun:Karaorman Muz (6-8 Kişilik)": "Karaorman Muz.jpg",

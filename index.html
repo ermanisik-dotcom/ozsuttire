@@ -20,18 +20,18 @@
             background-image: url('Cover.PNG'); background-size: cover; background-position: center;
         }
         .hero-logo-card {
-    width: 112px; height: 112px; margin: -56px auto 10px;
-    background: #ffffff; border-radius: 22px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); border: 1px solid #f2f2f2;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 2px; cursor: pointer; user-select: none; position: relative; z-index: 2;
-    overflow: hidden;
-}
-.hero-logo-card img {
-    width: 100%; height: 100%; object-fit: cover; display: none;
-    transform: scale(1.18);
-    background: #ffffff;
-}
+            width: 112px; height: 112px; margin: -56px auto 10px;
+            background: #ffffff; border-radius: 22px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); border: 1px solid #f2f2f2;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 2px; cursor: pointer; user-select: none; position: relative; z-index: 2;
+            overflow: hidden;
+        }
+        .hero-logo-card img {
+            width: 100%; height: 100%; object-fit: cover; display: none;
+            transform: scale(1.18);
+            background: #ffffff;
+        }
         .hero-logo-card img.visible { display: block; }
         .hero-logo-fallback { font-family: Georgia, serif; color: #111; line-height: 1; text-align: center; }
         .hero-logo-fallback .logo-main { font-size: 19px; font-weight: 700; letter-spacing: 0.5px; display: block; }
@@ -212,9 +212,9 @@
     <div class="header-sub" id="brand-subtitle">Mutluluk Tadında</div>
     <div>
         <div class="location-pill" id="header-location-pill">Genel Menü</div>
-    <div>  
-     <div class="status-badge" id="status-badge">Min. Sepet Tutarı 600 tl - 14:00-23:00 </div>   
-        
+        <div>
+            <div class="status-badge" id="status-badge">Min. Sepet Tutarı 600 tl - 14:00-23:00</div>
+        </div>
     </div>
 </div>
 <div class="callout" id="callout-text">🍰 Masanızdan tatlı ve pastalarınızı seçin, sepetinizi kontrol edin ve WhatsApp üzerinden gönderin.</div>
@@ -463,6 +463,7 @@
 
     const STORAGE_KEY = `menu_v6_${TENANT_CONFIG.slug}`;
     const META_KEY = `menu_meta_v1_${TENANT_CONFIG.slug}`;
+    const DELETED_DEFAULTS_KEY = `deleted_defaults_v1_${TENANT_CONFIG.slug}`;
     const PROFILE_KEY = `profile_v1_${TENANT_CONFIG.slug}`;
     const LOGO_STORAGE_KEY = `logo_v1_${TENANT_CONFIG.slug}`;
     const ADMIN_PIN_HASH_KEY = `pin_hash_v1_${TENANT_CONFIG.slug}`;
@@ -521,6 +522,22 @@
         if (!cleaned) return NaN;
         const num = Number(cleaned);
         return Number.isFinite(num) ? num : NaN;
+    }
+
+    function getDeletedDefaultKeys() {
+        try {
+            return new Set(JSON.parse(localStorage.getItem(DELETED_DEFAULTS_KEY) || '[]'));
+        } catch {
+            return new Set();
+        }
+    }
+
+    function addDeletedDefaultKey(catId, name) {
+        const set = getDeletedDefaultKeys();
+        set.add(`${catId}:${normalizeTR(name)}`);
+        try {
+            localStorage.setItem(DELETED_DEFAULTS_KEY, JSON.stringify([...set]));
+        } catch {}
     }
 
     function normalizeIceCreamFlavors(raw) {
@@ -755,8 +772,8 @@
                 {n: "Özsüt'ün Aynası (4-6 Kişilik)", p: 1265, oldP: 0, badge: "", d: "Kakaolu kek katları arasında yaban mersini ile hazırlanmış özel mus, meyve katmanları (4-6 Kişilik)", i: "", iManual: false, available: true},
                 {n: "Dubai Twist (6-8 Kişilik)", p: 1350, oldP: 0, badge: "", d: "Kakaolu kek katmanları arasında çikolatalı krema ve Antep fıstıklı çıtır kadayıf; üzerinde bitter ganaj, kek kırıntısı, Antep fıstıklı ganaj ve Antep fıstığı parçaları", i: "", iManual: false, available: true},
                 {n: "Tropik Twist (6-8 Kişilik)", p: 1350, oldP: 0, badge: "", d: "Hindistan cevizli kek katmanları arasında bademli hindistan cevizi kreması ve ananas sosu; üzerinde beyaz çikolatalı crumble, şanti ve hindistan cevizi", i: "", iManual: false, available: true},
-                {n: "Karaorman Muz (6-8 Kişilik)", p: 1750, oldP: 0, badge: "", d: "Muzlu şurupla ıslatılmış kakaolu kek katları, çikolatalı mus, parça çikolata ve özel krema ile", i: "", iManual: false, available: true}
-                {n: "Karaorman Vişne (6-8 Kişilik)", p: 1750, oldP: 0, badge: "", d: "Bitter çikolata ve vişne taneleri ile süslenmiş, vişne suyu ile lezzetlendirilmiş, çikolata kaplı kakaolu genoise kek katları arasında çikolatalı mus, vişne taneleri", i: "", iManual: false, available: true}
+                {n: "Karaorman Muz (6-8 Kişilik)", p: 1750, oldP: 0, badge: "", d: "Muzlu şurupla ıslatılmış kakaolu kek katları, çikolatalı mus, parça çikolata ve özel krema ile", i: "", iManual: false, available: true},
+                {n: "Karaorman Vişne (6-8 Kişilik)", p: 1750, oldP: 0, badge: "", d: "Bitter çikolata ve vişne taneleri ile süslenmiş, vişne suyu ile lezzetlendirilmiş, çikolata kaplı kakaolu genoise kek katları arasında çikolatalı mus, vişne taneleri", i: "", iManual: false, available: true},
                 {n: "Kanaş (6-8 Kişilik)", p: 1750, oldP: 0, badge: "", d: "Kakaolu kek katları arasında bitter çikolatalı özel krema ve çikolata parçacıkları", i: "", iManual: false, available: true}
             ],
             ozsut_sutlu: [
@@ -795,16 +812,16 @@
                 {n: "Mini Miss Tin Ananas & Badem", p: 750, oldP: 0, badge: "", d: "Porsiyon Özel Sunum", i: "", iManual: false, available: true}
             ],
             ozsut_dilim: [
-                {n: "Karaorman Frambuaz", p: 345, oldP: 0, badge: "", d: "Yaprak beyaz çikolata ile süslenmiş, sade genoise kek katları arasında frambuaz ve kremaPorsiyon Dilim Pasta", i: "", iManual: false, available: true},
-                {n: "Karaorman Krokan", p: 345, oldP: 0, badge: "", d: "Fındıklı çikolata ile kaplı, kakaolu genoise kek katları arasında çikolatalı mus Dilim Pasta", i: "", iManual: false, available: true},
-                {n: "Karaorman Fıstık", p: 395, oldP: 0, badge: "", d: "Bitter çikolata ve Antep fıstığı ile süslenmiş kakaolu genoise kek katları arasında krema Dilim Pasta", i: "", iManual: false, available: true},
-                {n: "Karaorman Muz", p: 345, oldP: 0, badge: "", d: "Muzlu şurupla ıslatılmış kakaolu kek katları, çikolatalı mus, parça çikolata ve özel krema ile Dilim Pasta", i: "", iManual: false, available: true},
-                {n: "Karaorman Vişne", p: 345, oldP: 0, badge: "", d: "Bitter çikolata ve vişne taneleri ile süslenmiş, vişne suyu ile lezzetlendirilmiş, çikolata kaplı kakaolu genoise kek katları arasında çikolatalı mus, vişne taneleri Dilim Pasta", i: "", iManual: false, available: true},
-                {n: "Kanaş", p: 350, oldP: 0, badge: "", d: "Kakaolu kek katları arasında bitter çikolatalı özel krema ve çikolata parçacıkları Dilim Pasta", i: "", iManual: false, available: true},
+                {n: "Karaorman Frambuaz", p: 345, oldP: 0, badge: "", d: "Yaprak beyaz çikolata ile süslenmiş, sade genoise kek katları arasında frambuaz ve krema", i: "", iManual: false, available: true},
+                {n: "Karaorman Krokan", p: 345, oldP: 0, badge: "", d: "Fındıklı çikolata ile kaplı, kakaolu genoise kek katları arasında çikolatalı mus (Dilim Pasta)", i: "", iManual: false, available: true},
+                {n: "Karaorman Fıstık", p: 395, oldP: 0, badge: "", d: "Bitter çikolata ve Antep fıstığı ile süslenmiş kakaolu genoise kek katları arasında krema (Dilim Pasta)", i: "", iManual: false, available: true},
+                {n: "Karaorman Muz", p: 345, oldP: 0, badge: "", d: "Muzlu şurupla ıslatılmış kakaolu kek katları, çikolatalı mus, parça çikolata ve özel krema ile (Dilim Pasta)", i: "", iManual: false, available: true},
+                {n: "Karaorman Vişne", p: 345, oldP: 0, badge: "", d: "Bitter çikolata ve vişne taneleri ile süslenmiş, vişne suyu ile lezzetlendirilmiş, çikolata kaplı kakaolu genoise kek katları arasında çikolatalı mus, vişne taneleri (Dilim Pasta)", i: "", iManual: false, available: true},
+                {n: "Kanaş", p: 350, oldP: 0, badge: "", d: "Kakaolu kek katları arasında bitter çikolatalı özel krema ve çikolata parçacıkları (Dilim Pasta)", i: "", iManual: false, available: true},
                 {n: "Meyve Bahçesi", p: 350, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", iManual: false, available: true},
                 {n: "Tiramisu", p: 345, oldP: 0, badge: "", d: "Kahveli şurup ile ıslatılmış sade tiramisu keki, orijinal mascarpone peyniri ile", i: "", iManual: false, available: true},
                 {n: "Özsüt'ün Aynası", p: 345, oldP: 0, badge: "", d: "Kakaolu kek katları arasında yaban mersini ile hazırlanmış özel mus, meyve katmanları", i: "", iManual: false, available: true},
-                {n: "Çikolata Trio", p: 345, oldP: 0, badge: "", d: "Kakaolu kek katları arasında bitter, sütlü ve fildişi çikolatalı 3 kat krema Dilim Pasta", i: "", iManual: false, available: true},
+                {n: "Çikolata Trio", p: 345, oldP: 0, badge: "", d: "Kakaolu kek katları arasında bitter, sütlü ve fildişi çikolatalı 3 kat krema (Dilim Pasta)", i: "", iManual: false, available: true},
                 {n: "Çilek & Badem", p: 345, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", iManual: false, available: true},
                 {n: "Yaban Mersini & Limon", p: 345, oldP: 0, badge: "", d: "Porsiyon Dilim Pasta", i: "", iManual: false, available: true}
             ],
@@ -848,6 +865,7 @@
     function mergeMissingDefaultProducts(targetMenu) {
         const baseProducts = DEFAULT_MENU.products || {};
         const baseCategories = DEFAULT_MENU.categories || [];
+        const deletedKeys = getDeletedDefaultKeys();
         if (!targetMenu || typeof targetMenu !== 'object') return cloneDefault();
 
         if (!Array.isArray(targetMenu.categories)) targetMenu.categories = [...baseCategories];
@@ -863,14 +881,18 @@
 
         Object.keys(baseProducts).forEach(catId => {
             if (!Array.isArray(targetMenu.products[catId])) {
-                targetMenu.products[catId] = baseProducts[catId].map(item => ({ ...item }));
+                targetMenu.products[catId] = baseProducts[catId]
+                    .filter(item => !deletedKeys.has(`${catId}:${normalizeTR(item.n)}`))
+                    .map(item => ({ ...item }));
                 return;
             }
             const existingNames = new Set(
                 targetMenu.products[catId].map(item => normalizeTR(item?.n || ''))
             );
             baseProducts[catId].forEach(defaultItem => {
-                if (!existingNames.has(normalizeTR(defaultItem.n))) {
+                const normName = normalizeTR(defaultItem.n);
+                if (deletedKeys.has(`${catId}:${normName}`)) return;
+                if (!existingNames.has(normName)) {
                     targetMenu.products[catId].push({ ...defaultItem });
                 }
             });
@@ -1539,7 +1561,15 @@
         document.getElementById('admin-p-old-price').value = item.oldP || ''; document.getElementById('admin-p-badge').value = item.badge || '';
         document.getElementById('admin-p-desc').value = item.d || ''; document.getElementById('admin-p-img').value = item.i || '';
     }
-    function deleteProduct(catId, idx) { if (!confirm('Bu ürünü silmek istiyor musunuz?')) return; menuData.products[catId].splice(idx, 1); saveMenuToStorage(); renderAdminProductList(); }
+    function deleteProduct(catId, idx) {
+        const item = menuData.products[catId]?.[idx];
+        if (!item) return;
+        if (!confirm(`"${item.n}" ürününü silmek istiyor musunuz?`)) return;
+        addDeletedDefaultKey(catId, item.n);
+        menuData.products[catId].splice(idx, 1);
+        saveMenuToStorage(true);
+        renderAdminProductList();
+    }
     function exportMenuJSON() {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([JSON.stringify({
@@ -1592,6 +1622,7 @@
         clearTimeout(cloudSaveTimer);
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem(META_KEY);
+        localStorage.removeItem(DELETED_DEFAULTS_KEY);
         localStorage.removeItem(ICE_CREAM_FLAVORS_KEY);
         localStorage.removeItem(ICE_CREAM_STOCK_KEY);
         menuData = cloneDefault();

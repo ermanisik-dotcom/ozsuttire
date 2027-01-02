@@ -36,7 +36,7 @@ window.MENU_IMAGES = {
     "ozsut_sutlu:Ekmek Kadayıfı": "Ekmek Kadayıfı.jpeg",
     "ozsut_sutlu:Peynir Tatlısı": "Peynir Tatlısı.jpeg",
     "ozsut_sutlu:Asansör": "Asansör.jpeg",
-    "ozsut_sutlu:Nostalji": "Nostalji.jpeg",
+    "ozsut_sutlu:Nostalji": "Nostalji.jpg",
     "ozsut_sutlu:Kaymak": "Kaymak.jpeg",
 
     // Adet Pastalar
@@ -93,4 +93,8 @@ window.MENU_IMAGES = {
     // Unlu Mamuller
     "ozsut_unlu:Çikolatalı Kruvasan": "Çikolatalı Kruvasan.jpeg"
     "ozsut_unlu:Tereyağlı Su Böreği": "Suböreği.jpg"
+
+    // Dondurmalar
+    "ozsut_dondurma:Dondurma (Top)": "Dondurma.jpeg"
+    "ozsut_dondurma:Dondurma (1kg)": "Dondurma.jpeg"
 };

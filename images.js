@@ -41,7 +41,7 @@ window.MENU_IMAGES = {
 
     // Adet Pastalar
     "ozsut_adet:Mozaik Pasta": "Mozaik.jpeg",
-    "ozsut_adet:Frambuaz Küpü": "Frambuaz Küpü.jpeg",
+    "ozsut_adet:Frambuaz Küpü": "Frambuazküpü.jpg",
     "ozsut_adet:Meyve Küpü": "Meyve Küpü.jpeg",
     "ozsut_adet:Özsüt'ün Aynası": "Ayna Adet.jpg",
     "ozsut_adet:Gülücük": "Gülücük.jpeg",
